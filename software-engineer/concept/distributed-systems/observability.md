@@ -4,11 +4,14 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Nov 12, 2026               |
-| Last Updated  | Nov 12, 2026               |
+| Last Updated  | Dec 4, 2026                |
 
 ## References
 
 - [OpenTelemetry Go Documentation](https://opentelemetry.io/docs/languages/go/): Official OpenTelemetry Go SDK guide for tracing, metrics, and context propagation
+- [OpenTelemetry JS Browser Instrumentation](https://opentelemetry.io/docs/languages/js/getting-started/browser/): Frontend `WebTracerProvider`, Fetch/XHR instrumentation, and CORS `traceparent` propagation
+- [OpenTelemetry Sampling Specification](https://opentelemetry.io/docs/specs/otel/trace/sdk/#sampling): Head sampling, `ParentBased` sampler rules, and `trace-flags` propagation
+- [OpenTelemetry Collector Tail Sampling Processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor): `decision_wait`, policy evaluation, and stateful trace buffering
 - [Grafana Loki Documentation](https://grafana.com/docs/loki/latest/): Architecture, log stream indexing model, and LogQL syntax
 - [Prometheus Documentation](https://prometheus.io/docs/introduction/overview/): Dimensional metrics data model, instrument types, and PromQL fundamentals
 - [W3C Trace Context Specification](https://www.w3.org/TR/trace-context/): Standard HTTP headers (`traceparent`, `tracestate`) for distributed context propagation
@@ -62,40 +65,96 @@ sequenceDiagram
 
 Spans model nested units of execution, carrying trace context across network boundaries to construct an end-to-end distributed execution graph.
 
-- **Trace and Span Hierarchy**: A trace consists of a single root span created when a request enters the edge service, followed by child spans created by downstream functions, databases, and microservices.
-- **W3C Trace Context**: Distributed context is propagated across HTTP/gRPC boundaries using standard HTTP headers:
-  - `traceparent`: Encodes version, 16-byte `trace_id`, 8-byte `parent_span_id`, and 1-byte trace flags (e.g., `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`).
-  - `tracestate`: Vendor-specific state key-value pairs.
+- **Trace and Span Hierarchy**: A trace consists of a single root span created when a request enters the system (either in the frontend browser or at the edge gateway), followed by child spans created by downstream functions, databases, and microservices.
+- **W3C Trace Context**: Distributed context is propagated across HTTP/gRPC boundaries using standard headers:
+  - `traceparent`: Fixed 4-field hyphen-delimited header (`version-trace_id-parent_span_id-trace_flags`), e.g., `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`:
+    - `version` (`00`): W3C spec version (1 byte).
+    - `trace_id` (16 bytes / 32 hex chars): Globally unique ID shared by every span in the trace.
+    - `parent_span_id` (8 bytes / 16 hex chars): Span ID of the immediate caller; replaced at every hop.
+    - `trace_flags` (1 byte / 2 hex chars): Bitfield where `01` means **sampled** (caller recorded this trace) and `00` means **not sampled**.
+  - `tracestate`: Vendor-specific key-value pairs propagated alongside `traceparent`.
 - **Context Passing in Go**: `context.Context` is the universal vehicle for in-process trace propagation. Never discard or recreate `context.Background()` inside an active request pipeline.
-- **Sampling Strategies**:
-  - **Head-Based Sampling**: The root service decides whether to record the trace when it starts (e.g., 5% random sampling). Low collector overhead, but may miss rare intermittent errors.
-  - **Tail-Based Sampling**: The OpenTelemetry Collector buffers all spans in a trace and decides whether to persist it after completion, ensuring 100% of errors and slow requests are saved.
 
 > [!IMPORTANT]
 > Always end child spans with `defer span.End()` immediately after creation. Failing to end a span causes memory leaks in the tracer's in-memory batch processor and drops telemetry.
 
-#### Interaction
+#### a. Frontend-to-Backend `traceparent` Propagation
+
+Propagating `traceparent` from the browser links user interactions (page loads, button clicks, `fetch`/XHR calls) directly to backend service spans and database queries in a single waterfall trace.
+
+- **Browser Root Span & Auto-Injection**: `@opentelemetry/sdk-trace-web` with `@opentelemetry/instrumentation-fetch` (or `XMLHttpRequestInstrumentation`) patches `window.fetch` / `XMLHttpRequest`, starts a client span per outgoing request, and uses `W3CTraceContextPropagator` to attach the `traceparent` header automatically.
+- **CORS Allowlist (Both Sides Required)**: Adding `traceparent` makes cross-origin requests non-simple, triggering a browser `OPTIONS` preflight:
+  - **Frontend**: Configure `propagateTraceHeaderCorsUrls` with an explicit regex/origin allowlist for your own APIs so `traceparent` is never leaked to third-party domains (which may reject unknown headers).
+  - **Backend / API Gateway**: Include `traceparent` and `tracestate` in `Access-Control-Allow-Headers` on CORS responses; otherwise the browser blocks the request.
+- **Hop-by-Hop Header Mutation**: Every service extracts `traceparent`, preserves the same `trace_id`, creates a new child `span_id`, and injects a **new** `traceparent` containing its own `span_id` as `parent_span_id` on downstream calls.
+- **Untrusted Client Boundary**: Public browsers are untrusted—a malicious or buggy client can send `traceparent` with `trace_flags=01` on every request to force 100% sampling (telemetry DoS) or reuse a static `trace_id`. At public API gateways, either override the remote sampling decision with a bounded sampler (see Section 3b) or start a fresh backend root trace linked to the browser span via an OTel **Span Link**.
+
+##### Interaction
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Client as "HTTP Client"
-    participant Gateway as "API Gateway (Go)"
+    participant FE as "Browser SPA (OTel JS)"
+    participant GW as "API Gateway (Go)"
     participant OrderSvc as "Order Service (Go)"
     participant DB as "PostgreSQL"
 
-    Client ->> Gateway: HTTP POST /api/v1/orders
-    Note over Gateway: Start Root Span: "HTTP POST /api/v1/orders"<br/>Generate TraceID & SpanID
-    Gateway ->> OrderSvc: HTTP POST /orders (with traceparent header)
-    Note over OrderSvc: Extract Context from HTTP Headers<br/>Start Child Span: "process_order"
+    Note over FE: User clicks "Checkout"<br/>Root Span: "click -> POST /api/v1/orders"<br/>trace_id=4bf9..., span_id=aaaa..., flags=01
+    FE ->> GW: OPTIONS /api/v1/orders (CORS preflight)
+    GW -->> FE: 204 (Access-Control-Allow-Headers: traceparent, tracestate)
+    FE ->> GW: POST /api/v1/orders<br/>traceparent: 00-4bf9...-aaaa...-01
+    Note over GW: Extract trace_id=4bf9..., parent=aaaa...<br/>Start Server Span (span_id=bbbb...)
+    GW ->> OrderSvc: POST /orders<br/>traceparent: 00-4bf9...-bbbb...-01
+    Note over OrderSvc: Extract trace_id=4bf9..., parent=bbbb...<br/>Start Server Span (span_id=cccc...)
     OrderSvc ->> DB: SQL: INSERT INTO orders ...
-    Note over OrderSvc: Start Child Span: "db.query: insert_order"
+    Note over OrderSvc: Child Span "db.query" (parent=cccc...)
     DB -->> OrderSvc: Query complete (OK)
-    OrderSvc -->> Gateway: HTTP 201 Created
-    Gateway -->> Client: HTTP 201 Created
+    OrderSvc -->> GW: HTTP 201 Created
+    GW -->> FE: HTTP 201 Created
 ```
 
-#### a. End-to-End Tracing Implementation in Go
+```ts
+// tracing.ts — Browser OTel initialization with CORS-safe traceparent propagation
+import { WebTracerProvider } from '@opentelemetry/sdk-trace-web';
+import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-base';
+import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
+import { ZoneContextManager } from '@opentelemetry/context-zone';
+import { W3CTraceContextPropagator } from '@opentelemetry/core';
+import { registerInstrumentations } from '@opentelemetry/instrumentation';
+import { FetchInstrumentation } from '@opentelemetry/instrumentation-fetch';
+import { resourceFromAttributes } from '@opentelemetry/resources';
+import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
+
+const exporter = new OTLPTraceExporter({
+  // Route browser spans through a dedicated public/edge collector endpoint
+  url: 'https://otel.example.com/v1/traces',
+});
+
+const provider = new WebTracerProvider({
+  resource: resourceFromAttributes({ [ATTR_SERVICE_NAME]: 'checkout-web-fe' }),
+  spanProcessors: [new BatchSpanProcessor(exporter)],
+});
+
+provider.register({
+  contextManager: new ZoneContextManager(),
+  propagator: new W3CTraceContextPropagator(),
+});
+
+registerInstrumentations({
+  instrumentations: [
+    new FetchInstrumentation({
+      // Only inject `traceparent` on requests to our own backend origins
+      propagateTraceHeaderCorsUrls: [/^https:\/\/api\.example\.com\/.*/],
+      clearTimingResources: true,
+    }),
+  ],
+});
+
+// Any subsequent fetch('https://api.example.com/api/v1/orders', { method: 'POST' })
+// automatically carries: traceparent: 00-<trace_id>-<fe_span_id>-01
+```
+
+#### b. End-to-End Tracing Implementation in Go
 
 This copy-pasteable example demonstrates initializing the OpenTelemetry TracerProvider with an OTLP HTTP exporter, propagating context across an HTTP handler, and recording child spans with error status codes.
 
@@ -145,7 +204,9 @@ func initTracer(ctx context.Context, serviceName string) (*sdktrace.TracerProvid
 		return nil, fmt.Errorf("create resource: %w", err)
 	}
 
-	// 3. Initialize TracerProvider with in-memory batching and head-based sampling policy
+	// 3. Initialize TracerProvider with in-memory batching and sampling policy.
+	// Use AlwaysSample() when delegating sampling to Collector tail_sampling,
+	// or ParentBased(TraceIDRatioBased(0.1)) for head sampling (see Section 3).
 	tp := sdktrace.NewTracerProvider(
 		sdktrace.WithBatcher(exporter),
 		sdktrace.WithResource(res),
@@ -255,7 +316,164 @@ func main() {
 
 ---
 
-### 3. Dimensional Metrics with OpenTelemetry and Prometheus
+### 3. Trace Sampling: Head, Parent-Based, and Tail Sampling
+
+Sampling controls trace ingestion and storage cost by choosing which traces to keep—at trace start (head sampling), by inheriting an upstream flag (parent-based sampling), or after all spans finish at the collector (tail sampling).
+
+| Strategy | Decision Point | Where It Runs | Sees Errors / Latency? | Primary Trade-Off |
+| :--- | :--- | :--- | :--- | :--- |
+| **Head Sampling** | Root span creation | Application SDK (FE / Edge) | No | Lowest CPU/network overhead, but drops rare errors at the same rate as healthy traffic |
+| **Parent-Based Sampling** | Child span creation | Downstream Application SDKs | No (inherits upstream) | Prevents broken/partial traces across services; depends on trusting upstream `trace_flags` |
+| **Tail Sampling** | After `decision_wait` expires | OTel Collector Gateway | Yes (full trace) | Keeps 100% of errors & slow traces, but requires 100% SDK export, RAM buffering, and trace-ID-aware routing |
+
+#### a. Head Sampling
+
+Head sampling decides whether to record a trace the moment the **root span** starts, before any downstream work occurs.
+
+- **Built-In SDK Samplers**:
+  - `AlwaysSample`: Records and exports 100% of traces (required when deferring sampling to Collector tail sampling).
+  - `NeverSample`: Drops all traces.
+  - `TraceIDRatioBased(ratio)`: Deterministically hashes the 16-byte `trace_id` to sample a fixed fraction (e.g., `0.1` = 10%).
+- **Propagating the Decision**: The root SDK writes the decision into `traceparent`'s `trace_flags` byte (`01` = sampled, `00` = not sampled) so downstream services do not have to guess.
+- **Core Limitation**: Because the decision happens at $t = 0$, a 5% head sampler discards 95% of HTTP 500s and p99 latency spikes.
+
+#### b. Parent-Based Sampling (`ParentBased`)
+
+`ParentBased` is a composite head sampler that inspects the incoming `SpanContext` extracted from `traceparent` so every service in a call chain makes the **same** keep/drop decision, preventing orphaned or half-missing traces.
+
+- **Why It Matters**: If Service A and Service B both configure standalone `TraceIDRatioBased(0.1)` (or different ratios), Service A may drop its span while Service B records its child span, breaking waterfall views in Tempo.
+- **Five Delegate Cases**: `ParentBased` routes each span to one of five sub-samplers based on whether a parent exists, whether it is remote (cross-network) or local (in-process), and its `trace_flags` bit:
+
+| Incoming Span Context | Default `ParentBased` Behavior | Purpose |
+| :--- | :--- | :--- |
+| **No Parent (Root Span)** | Delegates to `root` sampler (e.g., `TraceIDRatioBased(0.1)`) | Makes the initial head-sampling decision at the entry point |
+| **Remote Parent, Sampled (`flags=01`)** | `AlwaysSample` | Keeps child spans so the upstream sampled trace stays complete |
+| **Remote Parent, Not Sampled (`flags=00`)** | `NeverSample` | Drops child spans to avoid orphaned fragments |
+| **Local Parent, Sampled** | `AlwaysSample` | Keeps in-process child spans within a sampled request |
+| **Local Parent, Not Sampled** | `NeverSample` | Drops in-process child spans within an unsampled request |
+
+- **Protecting Edge Gateways from Untrusted Frontends**: Public browsers can forge `trace_flags=01` on every request. At a public API Gateway, override `WithRemoteParentSampled` with a bounded ratio sampler so external clients cannot force 100% sampling, while internal microservices keep the default `ParentBased` to honor the gateway's decision.
+
+```go
+package main
+
+import (
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+)
+
+// internalServiceSampler honors upstream traceparent flags and samples 10% of new root traces.
+func internalServiceSampler() sdktrace.Sampler {
+	return sdktrace.ParentBased(
+		sdktrace.TraceIDRatioBased(0.1),
+	)
+}
+
+// publicGatewaySampler caps remote FE-initiated traces at 5% even if the browser sends flags=01.
+func publicGatewaySampler() sdktrace.Sampler {
+	return sdktrace.ParentBased(
+		sdktrace.TraceIDRatioBased(0.05),
+		sdktrace.WithRemoteParentSampled(sdktrace.TraceIDRatioBased(0.05)),
+		sdktrace.WithRemoteParentNotSampled(sdktrace.NeverSample()),
+	)
+}
+```
+
+#### c. Tail Sampling & How the Collector Decides
+
+Tail sampling defers the keep/drop decision to the OpenTelemetry Collector's `tail_sampling` processor until the trace finishes, allowing policies to inspect error codes, total latency, and span attributes across **all** services.
+
+- **SDK Prerequisite**: Services must use `AlwaysSample` (or `ParentBased(AlwaysSample)`) so 100% of spans reach the collector; the collector cannot rescue spans already dropped at the head.
+- **Step-by-Step Collector Decision Lifecycle**:
+  1. **Trace-ID Buffering**: When the first span of a `trace_id` arrives, the `tail_sampling` processor creates an in-memory entry keyed by `trace_id` and starts a countdown timer of `decision_wait` (e.g., `30s`).
+  2. **Span Accumulation**: Subsequent spans sharing that `trace_id` from all microservices are appended to the same buffer while the request completes.
+  3. **Policy Evaluation (Logical OR)**: When `decision_wait` expires, the processor runs every configured policy against the buffered trace:
+     - Top-level policies combine with **OR** semantics—if **any** policy returns `Sampled`, the entire trace is forwarded to exporters (e.g., Tempo). If none match, all buffered spans are dropped.
+     - Common policy types: `status_code` (keep all `ERROR` spans), `latency` (keep traces exceeding `threshold_ms`), `probabilistic` (keep a baseline % of healthy traces), `string_attribute` (keep specific routes/tenants), `and` (require multiple conditions together), and `rate_limiting` (cap spans per second).
+  4. **Decision Cache & Late-Arriving Spans**: After deciding, the collector stores the `trace_id` outcome in an LRU cache (`decision_cache.sampled_cache_size` / `non_sampled_cache_size`). If a slow span arrives **after** `decision_wait`:
+     - Cached as **sampled**: forwarded immediately.
+     - Cached as **not sampled**: dropped immediately.
+     - Evicted from cache (if `num_traces` or cache sizes are too small): treated as a brand-new trace, which can produce partial traces.
+  5. **Trace-ID-Aware Routing Across Multiple Replicas**: Because `tail_sampling` holds per-`trace_id` state in memory, a round-robin load balancer across multiple Gateway Collector replicas scatters spans of the same trace to different pods, causing incomplete evaluations and split decisions. Tier 1 agents (or a routing tier) **must** use the **`loadbalancing` exporter** with `routing_key: traceID` to consistently hash every span of a trace to the exact same Tier 2 Gateway replica.
+
+##### Interaction
+
+```mermaid
+flowchart TD
+    Svc["Services (AlwaysSample SDK)<br/>100% of Spans"] -->|"OTLP"| LB["Tier 1: loadbalancing Exporter<br/>(routing_key: traceID)"]
+    LB -->|"Consistent Hash(trace_id)"| GW["Tier 2: Gateway Collector Replica<br/>(All spans for same trace_id land here)"]
+    GW --> Buf["In-Memory Trace Buffer<br/>Wait decision_wait (e.g., 30s)"]
+    Buf --> Eval{"Policy Engine (Logical OR)<br/>1. status_code == ERROR?<br/>2. latency > 2000ms?<br/>3. probabilistic 5%?"}
+    Eval -->|"Any Policy Matches"| Keep["Export Complete Trace -> Tempo<br/>Cache trace_id = SAMPLED"]
+    Eval -->|"No Policy Matches"| Drop["Discard Buffered Spans<br/>Cache trace_id = NOT_SAMPLED"]
+```
+
+```yaml
+# --- Tier 1 (DaemonSet / Routing Collector) ---
+# Consistently hashes trace_id so all spans of a trace hit the same Tier 2 Gateway pod.
+exporters:
+  loadbalancing:
+    routing_key: traceID
+    protocol:
+      otlp:
+        tls:
+          insecure: true
+    resolver:
+      dns:
+        hostname: otel-gateway-headless.observability.svc.cluster.local
+
+---
+# --- Tier 2 (Gateway Collector) ---
+# Buffers traces for decision_wait, evaluates policies with OR semantics, and caches decisions.
+processors:
+  tail_sampling:
+    decision_wait: 30s
+    num_traces: 100000
+    expected_new_traces_per_sec: 1000
+    decision_cache:
+      sampled_cache_size: 100000
+      non_sampled_cache_size: 100000
+    policies:
+      # 1. Keep 100% of traces containing any ERROR span
+      - name: errors-policy
+        type: status_code
+        status_code:
+          status_codes: [ERROR]
+
+      # 2. Keep 100% of slow traces exceeding 2000ms end-to-end duration
+      - name: slow-traces-policy
+        type: latency
+        latency:
+          threshold_ms: 2000
+
+      # 3. Keep 100% of checkout POST requests for a specific VIP tenant (AND policy)
+      - name: vip-checkout-policy
+        type: and
+        and:
+          and_sub_policy:
+            - name: checkout-route
+              type: string_attribute
+              string_attribute:
+                key: http.route
+                values: ["/api/v1/orders"]
+            - name: vip-tier
+              type: string_attribute
+              string_attribute:
+                key: tenant.tier
+                values: ["enterprise"]
+
+      # 4. Keep a 5% baseline sample of remaining healthy traffic
+      - name: baseline-probabilistic
+        type: probabilistic
+        probabilistic:
+          sampling_percentage: 5
+```
+
+> [!WARNING]
+> **Set `decision_wait` Above Your p99 Trace Duration**: If a trace takes 45s end-to-end while `decision_wait` is `10s`, the collector evaluates the trace before downstream errors arrive and may drop a failing trace. Conversely, setting `decision_wait` too high multiplies collector RAM usage (`expected_new_traces_per_sec * decision_wait`).
+
+---
+
+### 4. Dimensional Metrics with OpenTelemetry and Prometheus
 
 Low-cardinality aggregated counters and histograms track throughput, error ratios, and latency percentiles under the RED method.
 
@@ -418,7 +636,7 @@ func main() {
 
 ---
 
-### 4. Structured Logging & Ingestion with Grafana Loki in Go
+### 5. Structured Logging & Ingestion with Grafana Loki in Go
 
 Loki does not build an inverted full-text index across message bodies; it indexes low-cardinality metadata labels to identify log streams and parses structured payloads dynamically at query time.
 
@@ -581,7 +799,7 @@ func main() {
 
 ---
 
-### 5. OpenTelemetry Collector & Unified Observability Pipeline
+### 6. OpenTelemetry Collector & Unified Observability Pipeline
 
 The OpenTelemetry Collector standardizes data ingestion, batching, scrubbing, and multi-destination dispatching outside application runtimes.
 
@@ -769,8 +987,8 @@ flowchart TD
         Loki[("Grafana Loki (Logs)")]
     end
 
-    Agent1 -->|"Multi-Pod Batched OTLP (gRPC)"| GW
-    Agent2 -->|"Multi-Pod Batched OTLP (gRPC)"| GW
+    Agent1 -->|"Trace-ID Load-Balanced OTLP (gRPC)"| GW
+    Agent2 -->|"Trace-ID Load-Balanced OTLP (gRPC)"| GW
     GW --> Tempo
     GW --> Prom
     GW --> Loki
@@ -784,8 +1002,8 @@ flowchart TD
 - **Tier 1 (DaemonSet Agent)**:
   - **Zero-Latency Ingestion via SDK Batching**: Telemetry is **always sent via batching**. Inside the application pod, the OpenTelemetry SDK enqueues finished spans, metrics, and logs into an in-memory ring buffer (e.g., `sdktrace.WithBatcher`). Application request handlers never block on telemetry I/O (0 ms hot-path overhead). A background SDK worker asynchronously flushes batches over a persistent local gRPC stream to `status.hostIP:4317` on the node.
   - **Local Metadata Enrichment**: Uses the `k8sattributes` processor to query local kubelet endpoints and attach `k8s.pod.name`, `k8s.namespace.name`, and `k8s.node.name` to telemetry without requiring pods to know their own metadata.
-  - **Node-Level Multi-Pod Re-Batching**: The DaemonSet aggregates batched streams across *all* pods sharing the node, applies memory limiters, and merges them into large, compressed payloads (via the collector `batch` processor) before forwarding over the Kubernetes cluster network.
+  - **Node-Level Multi-Pod Re-Batching & Trace-ID Routing**: The DaemonSet aggregates batched streams across *all* pods sharing the node, applies memory limiters, and forwards traces via the `loadbalancing` exporter (`routing_key: traceID`) so every span of the same trace hits the same Tier 2 Gateway replica (required for tail sampling; see Section 3c).
 - **Tier 2 (Gateway Deployment)**:
-  - **Cluster-Wide Tail-Based Sampling**: Buffers all spans of a distributed trace across multiple nodes to ensure 100% of errors and high-latency requests are preserved while safely discarding redundant 200 OK traces.
+  - **Cluster-Wide Tail-Based Sampling**: Buffers all spans of a distributed trace across multiple nodes for `decision_wait`, evaluates policies with OR semantics, and preserves 100% of errors and high-latency requests while discarding redundant 200 OK traces (see Section 3c).
   - **Centralized Metrics & Scrubbing**: Computes `spanmetrics` and scrubs sensitive PII/tokens before data leaves infrastructure.
   - **Secure Egress**: Consolidates storage credentials and network egress firewalls to a single managed pool of replicas.
