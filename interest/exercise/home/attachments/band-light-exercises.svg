@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 634 296" width="634" height="296">
+<rect width="634" height="296" fill="#FFFFFF"/>
+<rect x="18.0" y="18.0" width="290.0" height="260.0" rx="16" fill="#FAFBFC" stroke="#E2E8F0" stroke-width="1.5"/>
+<line x1="40.0" y1="216.0" x2="286.0" y2="216.0" stroke="#CBD5E1" stroke-width="2.0" stroke-linecap="round"/>
+<text x="163.0" y="244.0" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="15" font-weight="700" fill="#0F172A" text-anchor="middle">Overhead Shoulder Press</text>
+<text x="163.0" y="264.0" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="12" font-weight="500" fill="#64748B" text-anchor="middle">Stand on band · Press up</text>
+<polyline points="122.0,64.0 140.0,212.0 186.0,212.0 204.0,64.0" fill="none" stroke="#16A34A" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="140.0" y1="214.0" x2="186.0" y2="214.0" stroke="#EAB308" stroke-width="3.0" stroke-linecap="round"/>
+<polyline points="150.0,158.0 145.0,186.0 140.0,211.0" fill="none" stroke="#1E293B" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="140.0" y1="211.0" x2="130.0" y2="213.0" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/>
+<polyline points="176.0,158.0 181.0,186.0 186.0,211.0" fill="none" stroke="#1E293B" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="186.0" y1="211.0" x2="196.0" y2="213.0" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/>
+<polygon points="144.0,116.0 182.0,116.0 176.0,158.0 150.0,158.0" fill="#1E293B" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<line x1="144.0" y1="116.0" x2="182.0" y2="116.0" stroke="#1E293B" stroke-width="11" stroke-linecap="round"/>
+<line x1="150.0" y1="158.0" x2="176.0" y2="158.0" stroke="#1E293B" stroke-width="12" stroke-linecap="round"/>
+<circle cx="163.0" cy="94.0" r="12.5" fill="#1E293B" stroke="none" stroke-width="0"/>
+<polyline points="144.0,116.0 126.0,94.0 122.0,64.0" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="182.0,116.0 200.0,94.0 204.0,64.0" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="116.0" y1="64.0" x2="128.0" y2="64.0" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/>
+<line x1="198.0" y1="64.0" x2="210.0" y2="64.0" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/>
+<line x1="100.0" y1="94.0" x2="100.0" y2="56.0" stroke="#FF5A52" stroke-width="3.2" stroke-linecap="round"/>
+<polyline points="104.8,63.6 100.0,56.0 95.2,63.6" fill="none" stroke="#FF5A52" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="226.0" y1="94.0" x2="226.0" y2="56.0" stroke="#FF5A52" stroke-width="3.2" stroke-linecap="round"/>
+<polyline points="230.8,63.6 226.0,56.0 221.2,63.6" fill="none" stroke="#FF5A52" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="326.0" y="18.0" width="290.0" height="260.0" rx="16" fill="#FAFBFC" stroke="#E2E8F0" stroke-width="1.5"/>
+<line x1="348.0" y1="216.0" x2="594.0" y2="216.0" stroke="#CBD5E1" stroke-width="2.0" stroke-linecap="round"/>
+<text x="471.0" y="244.0" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="15" font-weight="700" fill="#0F172A" text-anchor="middle">Tricep Pushdown</text>
+<text x="471.0" y="264.0" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="12" font-weight="500" fill="#64748B" text-anchor="middle">Top anchor · Push down</text>
+<line x1="364.0" y1="40.0" x2="364.0" y2="216.0" stroke="#94A3B8" stroke-width="5" stroke-linecap="butt"/>
+<rect x="359.0" y="47.0" width="13.0" height="14.0" rx="3" fill="#111827" stroke="none" stroke-width="1"/>
+<line x1="372.0" y1="54.0" x2="478.0" y2="166.0" stroke="#16A34A" stroke-width="4.2" stroke-linecap="round"/>
+<line x1="372.0" y1="57.0" x2="478.0" y2="169.0" stroke="#EAB308" stroke-width="2.5" stroke-linecap="round"/>
+<polyline points="512.0,156.0 522.0,186.0 528.0,211.0" fill="none" stroke="#64748B" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="528.0" y1="211.0" x2="515.0" y2="213.0" stroke="#64748B" stroke-width="8" stroke-linecap="round"/>
+<polyline points="508.0,110.0 496.0,141.0 471.0,162.0" fill="none" stroke="#64748B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="508.0" y1="110.0" x2="512.0" y2="156.0" stroke="#1E293B" stroke-width="18" stroke-linecap="round"/>
+<circle cx="506.0" cy="84.0" r="12.5" fill="#1E293B" stroke="none" stroke-width="0"/>
+<polyline points="512.0,156.0 510.0,186.0 512.0,211.0" fill="none" stroke="#1E293B" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="512.0" y1="211.0" x2="499.0" y2="213.0" stroke="#1E293B" stroke-width="8.5" stroke-linecap="round"/>
+<polyline points="508.0,110.0 504.0,143.0 478.0,166.0" fill="none" stroke="#1E293B" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="472.0" y1="166.0" x2="484.0" y2="166.0" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/>
+<polyline points="442.9,127.3 442.4,130.0 442.1,132.7 442.0,135.5 442.1,138.2 442.3,140.9 442.7,143.7 443.3,146.3 444.1,149.0 445.0,151.6 446.1,154.1 447.4,156.5 448.8,158.9 450.3,161.1 452.1,163.3 453.9,165.3 455.9,167.2" fill="none" stroke="#FF5A52" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="447.1,165.4 455.9,167.2 453.7,158.5" fill="none" stroke="#FF5A52" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
