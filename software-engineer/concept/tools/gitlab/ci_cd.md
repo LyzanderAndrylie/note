@@ -20,6 +20,7 @@
 - [actions.md](../github/actions.md): Companion beginner's guide to GitHub Actions `.github/workflows/` CI/CD configuration
 - [config.md](../git/config.md): Git configuration scopes, identity settings, and everyday Git workflow defaults
 - [oidc.md](../../auth/oidc.md): Workload OIDC federation for authenticating CI/CD jobs to cloud providers without static secrets
+- [docker.md](../../docker/docker.md): Docker images, multi-stage builds, Docker Compose, and DinD vs DooD vs daemonless CI builds
 
 ## Description
 
@@ -33,7 +34,7 @@ Adding a `.gitlab-ci.yml` file (exact, case-sensitive filename) to the root of a
 
 - **Core Hierarchy (`Pipeline → Stages → Jobs`)**:
   - **Pipeline**: One complete run of your `.gitlab-ci.yml` triggered by a Git push, merge request, tag, schedule, or manual click.
-  - **Stages**: Ordered phases that control *when* groups of jobs run (for example, `build`, then `test`, then `deploy`). If you omit `stages:`, GitLab provides five defaults: `.pre`, `build`, `test`, `deploy`, and `.post`.
+  - **Stages**: Ordered phases that control _when_ groups of jobs run (for example, `build`, then `test`, then `deploy`). If you omit `stages:`, GitLab provides five defaults: `.pre`, `build`, `test`, `deploy`, and `.post`.
   - **Jobs**: Individual units of work (such as `lint`, `unit-test`, or `deploy-prod`). Jobs in the **same stage run in parallel**; the next stage starts only after **all required jobs in the current stage succeed**. A job without a `stage:` keyword defaults to `test`.
 - **GitLab Runners (The Workers)**:
   - GitLab Server orchestrates the pipeline, while **GitLab Runners** are separate worker agents (GitLab-hosted or self-hosted) that actually execute job commands.
@@ -93,18 +94,18 @@ Every top-level YAML key that is not a reserved global keyword (`stages`, `defau
   - **`before_script`** and **`script`** run sequentially inside the **same shell session**, so exported variables and `cd` directory changes carry over. If any command returns a non-zero exit code, the job fails immediately.
   - **`after_script`** runs even if `script` fails (unless the job times out), making it useful for cleanup or summary logs—but it runs in a **separate fresh shell** (reset working directory, default 5-minute timeout), and its exit code **does not fail the job**. Files written in `after_script` are still captured before cache and artifact uploads.
 
-| Job Keyword     | Required? | Purpose                                                                 |
-| :-------------- | :-------- | :---------------------------------------------------------------------- |
-| `script`        | Yes       | Shell commands that perform the job's main task                         |
-| `stage`         | No        | Stage the job belongs to (defaults to `test`)                           |
-| `image`         | No        | Docker image providing the runtime/toolchain for the job                |
-| `before_script` | No        | Setup commands run before `script` in the same shell                    |
-| `after_script`  | No        | Cleanup commands run after `script` in a separate shell                 |
-| `services`      | No        | Sidecar containers (DBs, caches) linked to the job container            |
-| `tags`          | No        | Runner tags required to execute the job                                 |
-| `allow_failure` | No        | If `true`, job failure shows a warning instead of failing the pipeline  |
-| `retry`         | No        | Automatic retry count (`0`–`2`) for transient network or runner errors  |
-| `timeout`       | No        | Maximum job runtime (e.g., `15m`, `1h`) before GitLab aborts it         |
+| Job Keyword     | Required? | Purpose                                                                |
+| :-------------- | :-------- | :--------------------------------------------------------------------- |
+| `script`        | Yes       | Shell commands that perform the job's main task                        |
+| `stage`         | No        | Stage the job belongs to (defaults to `test`)                          |
+| `image`         | No        | Docker image providing the runtime/toolchain for the job               |
+| `before_script` | No        | Setup commands run before `script` in the same shell                   |
+| `after_script`  | No        | Cleanup commands run after `script` in a separate shell                |
+| `services`      | No        | Sidecar containers (DBs, caches) linked to the job container           |
+| `tags`          | No        | Runner tags required to execute the job                                |
+| `allow_failure` | No        | If `true`, job failure shows a warning instead of failing the pipeline |
+| `retry`         | No        | Automatic retry count (`0`–`2`) for transient network or runner errors |
+| `timeout`       | No        | Maximum job runtime (e.g., `15m`, `1h`) before GitLab aborts it        |
 
 ```yaml
 stages:
@@ -153,16 +154,16 @@ CI/CD variables inject configuration values and credentials into jobs as environ
 - **Precedence (Highest to Lowest)**:
   - Trigger / manual run / API variables → Project UI variables → Group UI variables → Instance UI variables → Job `variables:` → Global `variables:` → Predefined variables.
 
-| Predefined Variable    | Example Value                  | Common Use Case                                                 |
-| :--------------------- | :----------------------------- | :-------------------------------------------------------------- |
-| `CI_COMMIT_BRANCH`     | `feature/login`                | Current branch name (empty in MR and tag pipelines)             |
-| `CI_DEFAULT_BRANCH`    | `main`                         | Project's default branch (avoids hardcoding `main` vs `master`) |
-| `CI_COMMIT_TAG`        | `v1.4.0`                       | Git tag name (only set in tag pipelines)                        |
-| `CI_COMMIT_SHORT_SHA`  | `a1b2c3d4`                     | 8-character commit hash for tagging Docker images or builds     |
-| `CI_COMMIT_REF_SLUG`   | `feature-login`                | Lowercase, URL-safe branch/tag name for cache keys & preview URLs|
-| `CI_PIPELINE_SOURCE`   | `push`, `merge_request_event`  | Identifies what triggered the pipeline (`rules` & `workflow`)   |
-| `CI_REGISTRY_IMAGE`    | `registry.gitlab.com/org/app`  | Built-in project Container Registry image path                  |
-| `CI_JOB_TOKEN`         | *(masked short-lived token)*   | Ephemeral token scoped to the running job for GitLab API/registry|
+| Predefined Variable   | Example Value                 | Common Use Case                                                   |
+| :-------------------- | :---------------------------- | :---------------------------------------------------------------- |
+| `CI_COMMIT_BRANCH`    | `feature/login`               | Current branch name (empty in MR and tag pipelines)               |
+| `CI_DEFAULT_BRANCH`   | `main`                        | Project's default branch (avoids hardcoding `main` vs `master`)   |
+| `CI_COMMIT_TAG`       | `v1.4.0`                      | Git tag name (only set in tag pipelines)                          |
+| `CI_COMMIT_SHORT_SHA` | `a1b2c3d4`                    | 8-character commit hash for tagging Docker images or builds       |
+| `CI_COMMIT_REF_SLUG`  | `feature-login`               | Lowercase, URL-safe branch/tag name for cache keys & preview URLs |
+| `CI_PIPELINE_SOURCE`  | `push`, `merge_request_event` | Identifies what triggered the pipeline (`rules` & `workflow`)     |
+| `CI_REGISTRY_IMAGE`   | `registry.gitlab.com/org/app` | Built-in project Container Registry image path                    |
+| `CI_JOB_TOKEN`        | _(masked short-lived token)_  | Ephemeral token scoped to the running job for GitLab API/registry |
 
 ```yaml
 variables:
@@ -189,19 +190,19 @@ build-image:
 
 Every job starts with a clean repository checkout—files generated in `build` disappear unless you explicitly preserve them. GitLab provides two distinct mechanisms, and choosing the right one prevents slow or flaky pipelines.
 
-| Dimension              | `artifacts`                                                        | `cache`                                                             |
-| :--------------------- | :----------------------------------------------------------------- | :------------------------------------------------------------------ |
-| **Primary Purpose**    | Pass **build outputs** between jobs in the *same* pipeline         | Speed up **dependency downloads** across *different* pipelines/jobs |
-| **Typical Files**      | Compiled binaries (`dist/`, `build/`), JUnit test reports, coverage| `node_modules/`, `.npm/`, `.cache/pip/`, `.m2/`, Go module cache    |
-| **Reliability**        | **Guaranteed**: downstream jobs automatically download them        | **Best-effort**: may miss if runner changes or cache expires        |
-| **Where Stored**       | Uploaded to GitLab server (downloadable via Web UI & API)          | Stored on Runner local disk or shared object storage (S3 / GCS)     |
-| **Expiration**         | Controlled by `expire_in` (set explicitly to save storage)         | Evicted by runner/bucket policy (14 days idle on GitLab.com runners)|
-| **Branch Isolation**   | Scoped to the pipeline                                             | Protected and unprotected branches use separate caches by default   |
+| Dimension            | `artifacts`                                                         | `cache`                                                              |
+| :------------------- | :------------------------------------------------------------------ | :------------------------------------------------------------------- |
+| **Primary Purpose**  | Pass **build outputs** between jobs in the _same_ pipeline          | Speed up **dependency downloads** across _different_ pipelines/jobs  |
+| **Typical Files**    | Compiled binaries (`dist/`, `build/`), JUnit test reports, coverage | `node_modules/`, `.npm/`, `.cache/pip/`, `.m2/`, Go module cache     |
+| **Reliability**      | **Guaranteed**: downstream jobs automatically download them         | **Best-effort**: may miss if runner changes or cache expires         |
+| **Where Stored**     | Uploaded to GitLab server (downloadable via Web UI & API)           | Stored on Runner local disk or shared object storage (S3 / GCS)      |
+| **Expiration**       | Controlled by `expire_in` (set explicitly to save storage)          | Evicted by runner/bucket policy (14 days idle on GitLab.com runners) |
+| **Branch Isolation** | Scoped to the pipeline                                              | Protected and unprotected branches use separate caches by default    |
 
 - **Essential Best Practices & Gotchas**:
   - **Paths Must Stay Inside the Project Directory**: Neither `artifacts:paths` nor `cache:paths` can reference files outside `$CI_PROJECT_DIR` (such as `/root/.npm`). Redirect package managers into a local folder like `.npm/` or `.cache/pip/`.
   - **Key Caches on Lockfiles (`cache:key:files`)**: Hashing `package-lock.json`, `poetry.lock`, or `go.sum` reuses the cache across branches whenever dependencies are unchanged and automatically refreshes it when a dependency updates.
-  - **Use `policy: pull` on Read-Only Jobs**: By default (`pull-push`), every job downloads *and* re-uploads the cache. Set `policy: pull` on test/lint jobs that only read dependencies to avoid redundant uploads.
+  - **Use `policy: pull` on Read-Only Jobs**: By default (`pull-push`), every job downloads _and_ re-uploads the cache. Set `policy: pull` on test/lint jobs that only read dependencies to avoid redundant uploads.
   - **Never Overlap Paths**: Runners restore **cache before artifacts**. Storing the same directory in both causes artifacts to overwrite cached files.
   - **Always Set `artifacts:expire_in`**: Without a short retention window (e.g., `1 day` or `1 week`), build artifacts accumulate and consume storage quota (note: GitLab retains artifacts from the latest successful pipeline per ref by default).
 
@@ -293,18 +294,18 @@ Use `rules:` to decide if and how a job enters a pipeline (it replaces the depre
 
 #### b. Preventing Duplicate Pipelines (`workflow:rules`)
 
-A common beginner bug occurs when adding `rules:` to jobs: pushing a commit to a branch with an open Merge Request triggers **two pipelines at once** (a branch push pipeline *and* a merge request pipeline).
+A common beginner bug occurs when adding `rules:` to jobs: pushing a commit to a branch with an open Merge Request triggers **two pipelines at once** (a branch push pipeline _and_ a merge request pipeline).
 
 - Top-level `workflow:rules` runs **before** any job rules and decides whether to create a pipeline at all.
 - The standard pattern below runs MR pipelines once an MR is open, branch pipelines when no MR is open, and tag pipelines on release tags—eliminating duplicates.
 
 #### c. Faster Pipelines with `needs` (DAG Execution)
 
-By default, jobs in stage 2 wait until *every* job in stage 1 finishes. The `needs:` keyword lets a job start the moment its specific upstream jobs finish, forming a **Directed Acyclic Graph (DAG)**.
+By default, jobs in stage 2 wait until _every_ job in stage 1 finishes. The `needs:` keyword lets a job start the moment its specific upstream jobs finish, forming a **Directed Acyclic Graph (DAG)**.
 
 - **`needs: [build-frontend]`**: Starts immediately after `build-frontend` succeeds, even if `build-backend` is still running.
 - **`needs: []`**: Starts immediately at pipeline creation without waiting for earlier stages (ideal for linters or secret scanners that inspect source code directly).
-- **Artifact Gotcha with `needs:`**: Normally a job downloads artifacts from *all* jobs in earlier stages. Once you add `needs:`, GitLab downloads artifacts **only from the jobs listed in `needs:`** (or set `artifacts: false` inside a `needs` entry to skip downloading them).
+- **Artifact Gotcha with `needs:`**: Normally a job downloads artifacts from _all_ jobs in earlier stages. Once you add `needs:`, GitLab downloads artifacts **only from the jobs listed in `needs:`** (or set `artifacts: false` inside a `needs` entry to skip downloading them).
 
 #### Interaction
 
@@ -327,10 +328,10 @@ workflow:
     # 1. Run MR pipelines for open merge requests
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     # 2. Skip branch push pipeline if an MR is already open for this branch
-    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+    - if: "$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS"
       when: never
     # 3. Run branch pipelines (when no MR is open) and tag pipelines
-    - if: '$CI_COMMIT_BRANCH || $CI_COMMIT_TAG'
+    - if: "$CI_COMMIT_BRANCH || $CI_COMMIT_TAG"
 
 stages:
   - build
@@ -371,7 +372,7 @@ deploy-prod:
     name: production
     url: https://app.example.com
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: manual # Blocks until clicked (allow_failure defaults to false in rules)
       allow_failure: true # Makes manual deploy optional so pipeline still passes
   script:
@@ -384,12 +385,12 @@ deploy-prod:
 
 As your repository grows beyond a few jobs, duplicating `image`, `cache`, `before_script`, and `rules` makes updates error-prone. GitLab offers four built-in reuse mechanisms.
 
-| Mechanism            | Scope                | How Merging Works                                                         | Best Used For                                          |
-| :------------------- | :------------------- | :------------------------------------------------------------------------ | :----------------------------------------------------- |
-| **`default:`**       | All jobs in pipeline | Job-level keyword **replaces** the default (arrays do not merge)          | Repo-wide `image`, `retry`, `tags`, or `before_script` |
-| **Hidden job + `extends`** | Same or included files | Deep-merges maps/hashes; overrides arrays (`script`, `before_script`) | Reusable base job templates (`.node-job`, `.deploy-base`)|
-| **`!reference`**     | Same or included files | Injects a specific array/section from another job inline                  | Composing shared `before_script` or `rules` lists      |
-| **`include:`**       | Across files / repos | Merges external YAML files into `.gitlab-ci.yml` at pipeline creation     | Splitting big configs (`local`), shared templates (`project`), CI/CD Catalog (`component`) |
+| Mechanism                  | Scope                  | How Merging Works                                                     | Best Used For                                                                              |
+| :------------------------- | :--------------------- | :-------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
+| **`default:`**             | All jobs in pipeline   | Job-level keyword **replaces** the default (arrays do not merge)      | Repo-wide `image`, `retry`, `tags`, or `before_script`                                     |
+| **Hidden job + `extends`** | Same or included files | Deep-merges maps/hashes; overrides arrays (`script`, `before_script`) | Reusable base job templates (`.node-job`, `.deploy-base`)                                  |
+| **`!reference`**           | Same or included files | Injects a specific array/section from another job inline              | Composing shared `before_script` or `rules` lists                                          |
+| **`include:`**             | Across files / repos   | Merges external YAML files into `.gitlab-ci.yml` at pipeline creation | Splitting big configs (`local`), shared templates (`project`), CI/CD Catalog (`component`) |
 
 - **Hidden Jobs Start with a Dot (`.`)**: Naming a job `.base-node` tells GitLab never to run it directly; it exists purely as a template for `extends` or `!reference`.
 - **Prefer `extends` and `!reference` Over Raw YAML Anchors (`&`/`*`)**: Standard YAML anchors only work inside a single file, whereas `extends` and `!reference` work seamlessly across `include`d files.
@@ -442,9 +443,9 @@ This end-to-end `.gitlab-ci.yml` combines every core concept into a clean starte
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+    - if: "$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS"
       when: never
-    - if: '$CI_COMMIT_BRANCH || $CI_COMMIT_TAG'
+    - if: "$CI_COMMIT_BRANCH || $CI_COMMIT_TAG"
 
 stages:
   - build
@@ -506,7 +507,7 @@ deploy-staging:
     name: staging
     url: https://staging.example.com
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
   script:
     - echo "Deploying dist/ ($CI_COMMIT_SHORT_SHA) to staging..."
 
@@ -517,7 +518,7 @@ deploy-production:
     name: production
     url: https://app.example.com
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       when: manual
       allow_failure: true
   script:
@@ -532,11 +533,11 @@ Always validate edits in **GitLab UI → Build → Pipeline editor** before push
 - **Full Configuration Tab**: Displays the final merged YAML after all `include`, `extends`, and `!reference` directives are expanded—invaluable when debugging why a job inherited unexpected settings.
 - **Visualize Tab**: Renders the stage and `needs` graph so you can verify parallelization and dependencies visually.
 
-| Symptom                                   | Most Likely Cause                                                      | Fix                                                                        |
-| :---------------------------------------- | :--------------------------------------------------------------------- | :------------------------------------------------------------------------- |
-| **Two pipelines run on every MR push**    | Job has `rules:` without top-level `workflow:rules`                    | Add `workflow:rules` blocking branch push pipelines when `$CI_OPEN_MERGE_REQUESTS` is set |
-| **Job stuck in `Pending` forever**        | `tags:` does not match any active/online Runner                        | Remove `tags:` to use shared runners, or verify runner tags in CI/CD settings |
-| **YAML syntax error on a shell command**  | Unquoted `: ` inside `script:` (e.g., `curl -H "Auth: Bearer ..."`)    | Wrap the command string in single or double quotes                         |
-| **Downstream job missing built files**    | Forgot `artifacts:paths` on build job, or `needs:` omitted that job    | Add `artifacts:paths` on producer and include producer in `needs:`         |
-| **Secret variable is empty in feature MR**| Variable is marked **Protected** in Project Settings                   | Expected security behavior—test on a protected branch or use non-prod staging creds |
-| **`after_script` didn't see `export VAR`**| `after_script` executes in a separate fresh shell                      | Write shared data to a file in `$CI_PROJECT_DIR` during `script`           |
+| Symptom                                    | Most Likely Cause                                                   | Fix                                                                                       |
+| :----------------------------------------- | :------------------------------------------------------------------ | :---------------------------------------------------------------------------------------- |
+| **Two pipelines run on every MR push**     | Job has `rules:` without top-level `workflow:rules`                 | Add `workflow:rules` blocking branch push pipelines when `$CI_OPEN_MERGE_REQUESTS` is set |
+| **Job stuck in `Pending` forever**         | `tags:` does not match any active/online Runner                     | Remove `tags:` to use shared runners, or verify runner tags in CI/CD settings             |
+| **YAML syntax error on a shell command**   | Unquoted `: ` inside `script:` (e.g., `curl -H "Auth: Bearer ..."`) | Wrap the command string in single or double quotes                                        |
+| **Downstream job missing built files**     | Forgot `artifacts:paths` on build job, or `needs:` omitted that job | Add `artifacts:paths` on producer and include producer in `needs:`                        |
+| **Secret variable is empty in feature MR** | Variable is marked **Protected** in Project Settings                | Expected security behavior—test on a protected branch or use non-prod staging creds       |
+| **`after_script` didn't see `export VAR`** | `after_script` executes in a separate fresh shell                   | Write shared data to a file in `$CI_PROJECT_DIR` during `script`                          |

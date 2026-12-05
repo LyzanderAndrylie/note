@@ -20,6 +20,7 @@
 - [ci_cd.md](../gitlab/ci_cd.md): Companion beginner's guide to GitLab CI/CD `.gitlab-ci.yml` configuration
 - [config.md](../git/config.md): Git configuration scopes, identity settings, and everyday Git workflow defaults
 - [oidc.md](../../auth/oidc.md): Workload OIDC federation for authenticating GitHub Actions jobs to cloud providers without static secrets
+- [docker.md](../../docker/docker.md): Docker images, multi-stage builds, Docker Compose, and CI container build strategies
 
 ## Description
 
@@ -106,19 +107,19 @@ A workflow combines **when** to run (`on:`), **where** to run (`runs-on:`), and 
   - Spin up databases or caches (`postgres:16-alpine`, `redis:7-alpine`) alongside your job for integration tests.
   - When the job runs directly on a Linux runner VM (mapping `ports: ['5432:5432']`), connect via `localhost:5432`. If the job runs inside `container:`, connect via the service name (`postgres:5432`).
 
-| Keyword             | Scope    | Purpose                                                               |
-| :------------------ | :------- | :-------------------------------------------------------------------- |
-| `on`                | Workflow | Events and branch/path filters that trigger the workflow              |
-| `permissions`       | Both     | Least-privilege scopes granted to the automatic `GITHUB_TOKEN`        |
-| `concurrency`       | Both     | Groups runs and optionally cancels superseded in-progress runs        |
-| `runs-on`           | Job      | Runner VM image (`ubuntu-latest`) or self-hosted runner labels        |
-| `needs`             | Job      | Upstream job IDs that must finish before this job starts              |
-| `if`                | Job/Step | Conditional expression controlling whether the job or step executes   |
-| `services`          | Job      | Sidecar Docker containers (DB, Redis) attached to the job             |
-| `timeout-minutes`   | Job/Step | Max runtime before cancellation (defaults to 360 minutes per job)     |
-| `continue-on-error` | Job/Step | Allows a step or job to fail without failing the workflow             |
-| `uses` / `with`     | Step     | Runs a reusable Action (`owner/repo@vX`) with input parameters        |
-| `run`               | Step     | Executes inline single-line or multi-line (`\|`) shell commands       |
+| Keyword             | Scope    | Purpose                                                             |
+| :------------------ | :------- | :------------------------------------------------------------------ |
+| `on`                | Workflow | Events and branch/path filters that trigger the workflow            |
+| `permissions`       | Both     | Least-privilege scopes granted to the automatic `GITHUB_TOKEN`      |
+| `concurrency`       | Both     | Groups runs and optionally cancels superseded in-progress runs      |
+| `runs-on`           | Job      | Runner VM image (`ubuntu-latest`) or self-hosted runner labels      |
+| `needs`             | Job      | Upstream job IDs that must finish before this job starts            |
+| `if`                | Job/Step | Conditional expression controlling whether the job or step executes |
+| `services`          | Job      | Sidecar Docker containers (DB, Redis) attached to the job           |
+| `timeout-minutes`   | Job/Step | Max runtime before cancellation (defaults to 360 minutes per job)   |
+| `continue-on-error` | Job/Step | Allows a step or job to fail without failing the workflow           |
+| `uses` / `with`     | Step     | Runs a reusable Action (`owner/repo@vX`) with input parameters      |
+| `run`               | Step     | Executes inline single-line or multi-line (`\|`) shell commands     |
 
 ```yaml
 name: Integration Tests
@@ -176,15 +177,15 @@ GitHub Actions injects runtime metadata and configuration through **contexts** e
   - Always declare an explicit `permissions:` block (e.g., `contents: read` at the workflow level, adding `packages: write` only on the publish job) so compromised third-party actions cannot mutate your repo.
   - For AWS, GCP, or Azure deployments, grant `id-token: write` to mint short-lived OIDC JWTs instead of storing static cloud access keys (see [oidc.md](../../auth/oidc.md)).
 
-| Expression / Context        | Example Value                       | Common Use Case                                                |
-| :-------------------------- | :---------------------------------- | :------------------------------------------------------------- |
-| `github.ref_name`           | `main`, `v1.4.0`                    | Short branch or tag name that triggered the run                |
-| `github.sha`                | `a1b2c3d4e5...`                     | Full 40-character commit SHA for immutable image/release tags  |
-| `github.event_name`         | `push`, `pull_request`              | Branching logic in `if:` conditionals                          |
-| `github.repository`         | `octo-org/shop-api`                 | Owner and repository slug (useful for `ghcr.io` image paths)   |
-| `runner.os`                 | `Linux`, `macOS`, `Windows`         | OS-specific cache keys and conditional steps                   |
-| `vars.API_BASE_URL`         | `https://staging.example.com`       | Non-sensitive repo/environment setting from GitHub UI          |
-| `secrets.GITHUB_TOKEN`      | *(masked short-lived token)*        | Authenticating with GitHub APIs and `ghcr.io`                  |
+| Expression / Context   | Example Value                 | Common Use Case                                               |
+| :--------------------- | :---------------------------- | :------------------------------------------------------------ |
+| `github.ref_name`      | `main`, `v1.4.0`              | Short branch or tag name that triggered the run               |
+| `github.sha`           | `a1b2c3d4e5...`               | Full 40-character commit SHA for immutable image/release tags |
+| `github.event_name`    | `push`, `pull_request`        | Branching logic in `if:` conditionals                         |
+| `github.repository`    | `octo-org/shop-api`           | Owner and repository slug (useful for `ghcr.io` image paths)  |
+| `runner.os`            | `Linux`, `macOS`, `Windows`   | OS-specific cache keys and conditional steps                  |
+| `vars.API_BASE_URL`    | `https://staging.example.com` | Non-sensitive repo/environment setting from GitHub UI         |
+| `secrets.GITHUB_TOKEN` | _(masked short-lived token)_  | Authenticating with GitHub APIs and `ghcr.io`                 |
 
 ```yaml
 name: Build & Push Container
@@ -219,7 +220,7 @@ jobs:
 ```
 
 > [!WARNING]
-> **Prevent Script Injection**: Never place untrusted values (such as `${{ github.event.pull_request.title }}` or `${{ github.event.issue.body }}`) directly inside a `run:` shell script—GitHub expands `${{ ... }}` *before* the shell parses the command, allowing arbitrary shell execution. Assign the expression to a step `env:` variable and reference it as a quoted shell variable (`"$PR_TITLE"`).
+> **Prevent Script Injection**: Never place untrusted values (such as `${{ github.event.pull_request.title }}` or `${{ github.event.issue.body }}`) directly inside a `run:` shell script—GitHub expands `${{ ... }}` _before_ the shell parses the command, allowing arbitrary shell execution. Assign the expression to a step `env:` variable and reference it as a quoted shell variable (`"$PR_TITLE"`).
 
 ---
 
@@ -227,14 +228,14 @@ jobs:
 
 Because every job runs on a separate fresh VM, files created in `build` do not exist in `test`, and packages installed in run #1 are gone in run #2. GitHub Actions solves these two problems with **Artifacts** and **Caching**.
 
-| Dimension             | Artifacts (`upload-artifact` / `download-artifact`)          | Dependency Cache (`actions/cache` / `setup-*` `cache:`)        |
-| :-------------------- | :----------------------------------------------------------- | :------------------------------------------------------------- |
-| **Primary Purpose**   | Pass **build outputs** between jobs in the *same* run        | Reuse **downloaded packages** across *different* workflow runs |
-| **Typical Files**     | Compiled bundles (`dist/`), binaries, test/coverage reports  | `~/.npm`, `~/.cache/pip`, Go module cache, `~/.m2`             |
-| **Reliability**       | **Guaranteed** within the run once uploaded                  | **Best-effort** optimization (builds must survive a cache miss)|
-| **How Retrieved**     | Explicit `actions/download-artifact@v8` step in consumer job | Automatic restore at start of job (and save at job end)        |
-| **Retention & Limits**| Default **90 days** (set `retention-days:` lower to save GB) | Evicted after **7 days** unused; 10 GB default per repository  |
-| **Branch Isolation**  | Scoped to one workflow run (downloadable in UI & API)        | Readable from current branch, PR base branch, and default branch|
+| Dimension              | Artifacts (`upload-artifact` / `download-artifact`)          | Dependency Cache (`actions/cache` / `setup-*` `cache:`)          |
+| :--------------------- | :----------------------------------------------------------- | :--------------------------------------------------------------- |
+| **Primary Purpose**    | Pass **build outputs** between jobs in the _same_ run        | Reuse **downloaded packages** across _different_ workflow runs   |
+| **Typical Files**      | Compiled bundles (`dist/`), binaries, test/coverage reports  | `~/.npm`, `~/.cache/pip`, Go module cache, `~/.m2`               |
+| **Reliability**        | **Guaranteed** within the run once uploaded                  | **Best-effort** optimization (builds must survive a cache miss)  |
+| **How Retrieved**      | Explicit `actions/download-artifact@v8` step in consumer job | Automatic restore at start of job (and save at job end)          |
+| **Retention & Limits** | Default **90 days** (set `retention-days:` lower to save GB) | Evicted after **7 days** unused; 10 GB default per repository    |
+| **Branch Isolation**   | Scoped to one workflow run (downloadable in UI & API)        | Readable from current branch, PR base branch, and default branch |
 
 - **Essential Best Practices**:
   - **Prefer Built-In `setup-*` Caching**: Official setup actions (`actions/setup-node@v7` with `cache: 'npm'`, `actions/setup-python@v7` with `cache: 'pip'`, `actions/setup-go` with `cache: true`) configure paths and lockfile keys automatically.
@@ -391,13 +392,13 @@ jobs:
 
 GitHub Actions does not merge external YAML files via `include:` or `extends:`. Instead, you share logic across workflows and repositories with **Composite Actions** and **Reusable Workflows**.
 
-| Feature               | Composite Action (`.github/actions/<name>/action.yml`)        | Reusable Workflow (`.github/workflows/<name>.yml`)               |
-| :-------------------- | :------------------------------------------------------------ | :--------------------------------------------------------------- |
-| **Granularity**       | Bundles multiple **steps** into one custom step               | Bundles one or more complete **jobs** (with their own runners)   |
-| **Where Called**      | Inside a job's `steps:` (`uses: ./.github/actions/setup`)     | Directly as a job (`jobs.<id>.uses: ./.github/workflows/ci.yml`) |
-| **Can Access Secrets**| No (must pass values explicitly via `inputs:`)                | Yes (explicit `secrets:` or `secrets: inherit` within same org)  |
-| **Log Visibility**    | Grouped under a single step in logs                           | Each job and step is logged separately in real time              |
-| **Best Used For**     | Repeated setup sequences (checkout + setup runtime + install) | Standardizing entire CI/CD pipelines across many repositories    |
+| Feature                | Composite Action (`.github/actions/<name>/action.yml`)        | Reusable Workflow (`.github/workflows/<name>.yml`)               |
+| :--------------------- | :------------------------------------------------------------ | :--------------------------------------------------------------- |
+| **Granularity**        | Bundles multiple **steps** into one custom step               | Bundles one or more complete **jobs** (with their own runners)   |
+| **Where Called**       | Inside a job's `steps:` (`uses: ./.github/actions/setup`)     | Directly as a job (`jobs.<id>.uses: ./.github/workflows/ci.yml`) |
+| **Can Access Secrets** | No (must pass values explicitly via `inputs:`)                | Yes (explicit `secrets:` or `secrets: inherit` within same org)  |
+| **Log Visibility**     | Grouped under a single step in logs                           | Each job and step is logged separately in real time              |
+| **Best Used For**      | Repeated setup sequences (checkout + setup runtime + install) | Standardizing entire CI/CD pipelines across many repositories    |
 
 - **Pinning Third-Party Actions Safely**:
   - Official actions like `actions/checkout@v7` are convenient for getting started, while security-sensitive repositories pin third-party actions to an **immutable full commit SHA** (`uses: owner/action@<40-char-sha> # v2.1.0`) to prevent supply-chain tag tampering. Never reference `@main` on external repositories.
@@ -548,11 +549,11 @@ jobs:
 - **Debug Logging**: Click **Re-run jobs → Enable debug logging** on any failed run in the **Actions** tab (or set repository secrets `ACTIONS_STEP_DEBUG=true` and `ACTIONS_RUNNER_DEBUG=true` for persistent verbose output).
 - **Local Linting**: Run `actionlint` locally (or in a pre-commit hook) to catch invalid expressions, typos in context names, and shellcheck issues before pushing.
 
-| Symptom                                     | Most Likely Cause                                                      | Fix                                                                        |
-| :------------------------------------------ | :--------------------------------------------------------------------- | :------------------------------------------------------------------------- |
-| **Commands fail with `No such file`**       | Forgot `actions/checkout@v7` step on the job                           | Add `- uses: actions/checkout@v7` as the first step                        |
-| **`export VAR=1` is empty in next step**    | Every `run:` step runs in a fresh shell process                        | Write `echo "VAR=1" >> "$GITHUB_ENV"` instead of `export`                  |
-| **HTTP `403` when pushing or commenting**   | `GITHUB_TOKEN` lacks required write scope                              | Add explicit `permissions:` (e.g., `packages: write`, `pull-requests: write`) |
-| **Built files missing in downstream job**   | GitHub does not auto-download artifacts across jobs                    | Upload with `actions/upload-artifact@v7` and fetch with `actions/download-artifact@v8` |
-| **Secrets are empty on a contributor PR**   | `pull_request` from external forks blocks secrets for security         | Expected behavior—keep PR CI secret-free or use public test fixtures       |
-| **Workflow file doesn't appear or trigger** | File placed outside `.github/workflows/` or syntax error on `on:`      | Place `.yml` directly inside `.github/workflows/` (no nested subfolders)   |
+| Symptom                                     | Most Likely Cause                                                 | Fix                                                                                    |
+| :------------------------------------------ | :---------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| **Commands fail with `No such file`**       | Forgot `actions/checkout@v7` step on the job                      | Add `- uses: actions/checkout@v7` as the first step                                    |
+| **`export VAR=1` is empty in next step**    | Every `run:` step runs in a fresh shell process                   | Write `echo "VAR=1" >> "$GITHUB_ENV"` instead of `export`                              |
+| **HTTP `403` when pushing or commenting**   | `GITHUB_TOKEN` lacks required write scope                         | Add explicit `permissions:` (e.g., `packages: write`, `pull-requests: write`)          |
+| **Built files missing in downstream job**   | GitHub does not auto-download artifacts across jobs               | Upload with `actions/upload-artifact@v7` and fetch with `actions/download-artifact@v8` |
+| **Secrets are empty on a contributor PR**   | `pull_request` from external forks blocks secrets for security    | Expected behavior—keep PR CI secret-free or use public test fixtures                   |
+| **Workflow file doesn't appear or trigger** | File placed outside `.github/workflows/` or syntax error on `on:` | Place `.yml` directly inside `.github/workflows/` (no nested subfolders)               |

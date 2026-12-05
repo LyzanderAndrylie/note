@@ -15,6 +15,7 @@
 - [Kubernetes Official Documentation: kubectl Quick Reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/): Everyday CLI commands for deploying and debugging workloads
 - [architecture.md](./architecture.md): Deeper dive into Control Plane internals (`kube-apiserver`, `etcd`, scheduler, controllers) and worker node daemons
 - [workload_identity.md](./workload_identity.md): Granting Pods passwordless access to AWS and Google Cloud APIs via STS and IAM
+- [docker.md](../docker/docker.md): Container fundamentals, images, Dockerfiles, Docker Compose, and DinD/CI builds
 
 ## Description
 
@@ -31,8 +32,8 @@ A **container** (such as Docker) packages your application and its dependencies 
   - How do you run 5 copies of an API across different servers and split traffic evenly among them?
   - How do you deploy `v2` without dropping live user requests—and instantly roll back if `v2` has a bug?
 - **The Thermostat Mental Model (Desired vs Actual State)**:
-  - You do **not** run imperative commands like *"start container #3 on server B."*
-  - Instead, you declare a **desired state** (e.g., *"keep 3 healthy copies of `shop-api:v2` running"*). Like a thermostat holding a room at 22 °C, Kubernetes continuously compares **actual state** against **desired state** and automatically fixes any drift.
+  - You do **not** run imperative commands like _"start container #3 on server B."_
+  - Instead, you declare a **desired state** (e.g., _"keep 3 healthy copies of `shop-api:v2` running"_). Like a thermostat holding a room at 22 °C, Kubernetes continuously compares **actual state** against **desired state** and automatically fixes any drift.
 - **Cluster, Control Plane & Nodes in Plain English**:
   - **Cluster**: Your entire pool of machines managed as one unified system.
   - **Worker Nodes**: The physical or virtual servers that actually run your application containers.
@@ -62,7 +63,7 @@ Kubernetes never schedules a bare container directly—it always wraps one or mo
 - **Common Pod Patterns**:
   - **Single-Container Pod (90%+ of workloads)**: One Pod runs one application container (e.g., your Go/Python/Node API).
   - **Sidecar Container**: A helper container running alongside the main app in the same Pod (e.g., a log forwarder or TLS proxy).
-  - **Init Container**: A setup container that runs to completion *before* the main app starts (e.g., waiting for a database or fetching initial config).
+  - **Init Container**: A setup container that runs to completion _before_ the main app starts (e.g., waiting for a database or fetching initial config).
 - **Pods Are Ephemeral ("Cattle, Not Pets")**:
   - Kubernetes never repairs a dead Pod in place. If a Node dies or a Pod is evicted, Kubernetes creates a **brand-new Pod with a brand-new IP address**.
   - Because Pod IPs change constantly, you never hardcode a Pod IP—and you rarely create standalone `Pod` objects directly in production.
@@ -206,8 +207,7 @@ flowchart LR
 >    ```
 >
 > 2. **Cloud-native L7 Ingress Controller (AWS ALB Controller, GKE Ingress)**:
->    - The controller translates your `Ingress` YAML directly into a managed **Cloud L7 LoadBalancer** (e.g., AWS ALB or Google Cloud HTTP(S) Load Balancer), so the LoadBalancer *is* the Ingress.
->
+>    - The controller translates your `Ingress` YAML directly into a managed **Cloud L7 LoadBalancer** (e.g., AWS ALB or Google Cloud HTTP(S) Load Balancer), so the LoadBalancer _is_ the Ingress.
 >    ```text
 >    External User -> Cloud L7 LoadBalancer (Ingress rules + TLS) -> App Pods (:8080)
 >    ```
@@ -251,7 +251,7 @@ Production apps need isolation between teams/environments, configuration kept se
 
 - **Namespaces (Virtual Folders Inside a Cluster)**:
   - Partition one physical cluster into logical workspaces (e.g., `dev`, `staging`, `payments`, `kube-system`).
-  - Resource names only need to be unique *within* a Namespace; you can also attach per-Namespace resource quotas and access rules.
+  - Resource names only need to be unique _within_ a Namespace; you can also attach per-Namespace resource quotas and access rules.
 - **ConfigMaps vs Secrets (Decoupling Config from Images)**:
   - Build your container image **once**, then inject environment-specific settings at runtime as environment variables or mounted files.
   - **ConfigMap**: Plain-text, non-sensitive configuration (`LOG_LEVEL=info`, `nginx.conf`).
@@ -259,14 +259,14 @@ Production apps need isolation between teams/environments, configuration kept se
 - **Volumes & PersistentVolumeClaims (Surviving Restarts)**:
   - Files written to a container's default filesystem disappear permanently when the container restarts.
   - **`emptyDir`**: Temporary folder created with the Pod; useful for scratch caches or sharing files between containers in one Pod, deleted when the Pod is removed.
-  - **`PersistentVolumeClaim (PVC)`**: A Pod's request for durable storage (e.g., *"give me 20 GiB of SSD"*). Kubernetes dynamically provisions a cloud disk (AWS EBS / GCP Persistent Disk) that stays intact even if the Pod crashes and moves to another Node.
+  - **`PersistentVolumeClaim (PVC)`**: A Pod's request for durable storage (e.g., _"give me 20 GiB of SSD"_). Kubernetes dynamically provisions a cloud disk (AWS EBS / GCP Persistent Disk) that stays intact even if the Pod crashes and moves to another Node.
 
-| Object          | Purpose                                | Lifespan / Scope                           | Key Gotcha                                                           |
-| :-------------- | :------------------------------------- | :----------------------------------------- | :------------------------------------------------------------------- |
-| **Namespace**   | Isolate apps, quotas, and permissions  | Cluster-level grouping                     | Does **not** block network traffic by itself (needs `NetworkPolicy`) |
-| **ConfigMap**   | Non-sensitive env vars or config files | Independent of Pods                        | Max size 1 MiB; env vars do not auto-reload when ConfigMap changes   |
-| **Secret**      | Passwords, tokens, TLS certs           | Independent of Pods                        | Base64-encoded in YAML (not encrypted); never commit raw Secrets     |
-| **PVC (Volume)**| Durable disk storage for stateful data | Outlives Pods until PVC is deleted         | Cloud block disks (`ReadWriteOnce`) attach to only one Node at a time|
+| Object           | Purpose                                | Lifespan / Scope                   | Key Gotcha                                                            |
+| :--------------- | :------------------------------------- | :--------------------------------- | :-------------------------------------------------------------------- |
+| **Namespace**    | Isolate apps, quotas, and permissions  | Cluster-level grouping             | Does **not** block network traffic by itself (needs `NetworkPolicy`)  |
+| **ConfigMap**    | Non-sensitive env vars or config files | Independent of Pods                | Max size 1 MiB; env vars do not auto-reload when ConfigMap changes    |
+| **Secret**       | Passwords, tokens, TLS certs           | Independent of Pods                | Base64-encoded in YAML (not encrypted); never commit raw Secrets      |
+| **PVC (Volume)** | Durable disk storage for stateful data | Outlives Pods until PVC is deleted | Cloud block disks (`ReadWriteOnce`) attach to only one Node at a time |
 
 ```yaml
 apiVersion: v1
@@ -318,11 +318,11 @@ Two container settings prevent most beginner production outages—**Probes** and
 
 Kubernetes only knows whether your process exited; **probes** let it check whether your app is actually working.
 
-| Probe              | Question It Answers                           | What Happens When It Fails                                             |
-| :----------------- | :-------------------------------------------- | :--------------------------------------------------------------------- |
-| **startupProbe**   | *"Has the app finished booting?"*             | Delays `liveness`/`readiness` checks; restarts container after timeout |
-| **readinessProbe** | *"Is this Pod ready to serve live traffic?"*  | Removes Pod IP from `Service` load balancing (does **not** restart it) |
-| **livenessProbe**  | *"Is the app still alive or deadlocked?"*     | Kills and restarts the container automatically                         |
+| Probe              | Question It Answers                          | What Happens When It Fails                                             |
+| :----------------- | :------------------------------------------- | :--------------------------------------------------------------------- |
+| **startupProbe**   | _"Has the app finished booting?"_            | Delays `liveness`/`readiness` checks; restarts container after timeout |
+| **readinessProbe** | _"Is this Pod ready to serve live traffic?"_ | Removes Pod IP from `Service` load balancing (does **not** restart it) |
+| **livenessProbe**  | _"Is the app still alive or deadlocked?"_    | Kills and restarts the container automatically                         |
 
 #### b. Resource Requests vs Limits (Preventing Noisy Neighbors)
 
