@@ -192,7 +192,7 @@ A background worker periodically executes a query against the outbox table to di
 
 #### Safe Concurrent Polling with PostgreSQL `SKIP LOCKED`
 
-To allow multiple publisher worker instances to poll the outbox in parallel without lock collisions or duplicate processing, use `FOR UPDATE SKIP LOCKED` (see [lock.md](../postgres/lock.md)):
+To allow multiple publisher worker instances to poll the outbox in parallel without lock collisions or duplicate processing, use `FOR UPDATE SKIP LOCKED` (see [lock.md](../data/postgres/lock.md)):
 
 ```sql
 -- Fetch and lock up to 100 pending events without waiting on other workers
@@ -219,7 +219,7 @@ COMMIT;
 
 - **Pros**: Simple to implement, requires no external infrastructure, works on any relational database.
 - **Cons**:
-  - **Polling Overhead**: Frequent polling queries impose constant read load and connection pool pressure (see [connection_pool.md](../postgres/connection_pool.md)).
+  - **Polling Overhead**: Frequent polling queries impose constant read load and connection pool pressure (see [connection_pool.md](../data/postgres/connection_pool.md)).
   - **Latency Floor**: Publishing delay is bounded by the polling frequency (e.g., 500ms–2s).
   - **Table Bloat**: High write/update frequency generates dead tuples requiring frequent vacuuming in Postgres.
 
@@ -252,7 +252,7 @@ flowchart LR
     style Kafka fill:#fff1f0,stroke:#cf1322,stroke-width:1.5px
 ```
 
-For an in-depth breakdown of replication slots, publications, and WAL stream decoding, see [logical_replication.md](../postgres/logical_replication.md).
+For an in-depth breakdown of replication slots, publications, and WAL stream decoding, see [logical_replication.md](../data/postgres/logical_replication.md).
 
 #### CDC Trade-offs
 

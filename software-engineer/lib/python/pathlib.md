@@ -13,7 +13,7 @@
 - [PEP 519 – File System Path Protocol](https://peps.python.org/pep-0519/): `__fspath__()` and `os.PathLike` protocol definition
 - [pathlib Official Documentation](https://docs.python.org/3/library/pathlib.html): Python standard library documentation for pathlib
 - [os.path Official Documentation](https://docs.python.org/3/library/os.path.html): Reference for legacy procedural path operations
-- [file_io.md](../../concept/python/file_io.md): Comprehensive guide to Python file I/O mechanisms, access modes, and durability
+- [file_io.md](../../lang/python/file_io.md): Comprehensive guide to Python file I/O mechanisms, access modes, and durability
 - [plotly.md](./plotly.md): Declarative interactive charting library with figure export and file serialization
 
 ## Description

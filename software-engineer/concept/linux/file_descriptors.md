@@ -17,7 +17,7 @@
 - [directory_structure.md](./directory_structure.md): Standard filesystem hierarchy, device virtual nodes (`/dev`), and kernel runtime filesystem (`/proc`)
 - [file_permissions.md](./file_permissions.md): Discretionary access control, file ownership, and inode permission bits
 - [inodes.md](./inodes.md): Inode structure, block allocation, hard/symbolic links, and filesystem limits
-- [file_io.md](../python/file_io.md): High-level language stream abstractions, buffered I/O, and file modes
+- [file_io.md](../../lang/python/file_io.md): High-level language stream abstractions, buffered I/O, and file modes
 
 ## Description
 

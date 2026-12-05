@@ -410,6 +410,16 @@ CROSS JOIN LATERAL jsonb_to_recordset(o.payload->'items') AS items(
 
 PostgreSQL provides a rich suite of functions and aggregate operators to transform scalar columns, composite records, and multi-row relational result sets back into structured JSON and JSONB documents. This allows applications to assemble complex hierarchical documents, API payloads, and dynamic dictionaries directly within the database engine—eliminating client-side transformation overhead and avoiding the dreaded N+1 query problem.
 
+> [!NOTE]
+>
+> **What is a composite record?**
+>
+> In PostgreSQL, a composite record is a single value bundling multiple fields (like a `struct` in Go/C) rather than a single scalar. It appears in three common forms:
+>
+> 1. **A table row** — every table automatically defines a composite type (`to_jsonb(o)` → `{"id": 1, ...}`).
+> 2. **A user-defined composite type** — `CREATE TYPE address_t AS (city text, zipcode text)` (`to_jsonb(ROW('Los Angeles', '90001')::address_t)` → `{"city": "Los Angeles", "zipcode": "90001"}`).
+> 3. **A subquery or `ROW(...)` record** — subquery aliases keep column names (`to_jsonb(sub)`), while anonymous `ROW(1, 'ORD-2026-001')` falls back to generic keys (`{"f1": 1, "f2": "ORD-2026-001"}`).
+
 ```mermaid
 flowchart TD
     Rows["Relational Source Rows"] --> Target{"Aggregation Target & Strategy"}

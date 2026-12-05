@@ -1,0 +1,52 @@
+# {title}
+
+<!--
+- Author: Document creator (e.g., git config user.name).
+-->
+
+| Metadata      | Value                             |
+| ------------- | --------------------------------- |
+| Author        | {doc_author1}, {doc_author2}, ... |
+| Creation Date | {Jan 2, 2006}                     |
+| Last Updated  | {Jan 2, 2006}                     |
+
+## References
+
+<!--
+- Web documents, codes and other related docs, each with what it covers.
+- Follow the above order when adding references.
+- When adding related docs, make sure to update other related docs' references too.
+-->
+
+- [{Web document}]({URL}): {what it covers}
+- [{Code filename}]({URL}): {what it covers}
+- [{Doc title}]({path}): {what it covers}
+
+## Description
+
+<!--
+- 1–2 sentences: what the language feature or concept is and the problem it solves.
+-->
+
+{simple_description}
+
+## Concepts
+
+<!--
+- One `###` per building block, ordered so each builds on the one before; the title is its one-line takeaway.
+- Bullets for semantics, trade-offs, limits, and gotchas; a table for options or comparisons.
+- Add copy-pasteable code blocks (`go`, `python`, etc.) demonstrating usage and expected outputs via comments or print statements.
+- Omit Mermaid diagrams unless a lifecycle, state transition, or interaction genuinely benefits from one.
+-->
+
+### 1. {concept_1_title}
+
+{simple_concept_description}
+
+#### a. {subconcept_1_title}
+
+<!--
+- Add subconcepts as appropriate when a concept breaks down into distinct parts, variants, or strategies; omit when not needed.
+-->
+
+{simple_subconcept_description}
