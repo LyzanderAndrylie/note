@@ -109,6 +109,42 @@ SELECT payload->'role' = 'admin'; -- FALSE
 SELECT payload->>'role' = 'admin'; -- TRUE
 ```
 
+> [!WARNING]
+>
+> **Casting `->` with `::text` Still Fails**
+>
+> Writing `(co.payload -> 'customer' -> 'tier')::text = 'vip'` will always evaluate to `FALSE`:
+>
+> - `co.payload -> 'customer' -> 'tier'` returns a `jsonb` string value: `'"vip"'`.
+> - Casting `jsonb` to `text` with `::text` serializes it as JSON, **keeping the double quotes**, so `(co.payload -> 'customer' -> 'tier')::text` produces `'"vip"'`, not `'vip'`.
+> - `'"vip"' = 'vip'` is `FALSE`. Use `->>` / `#>>` to extract unquoted text instead.
+
+#### JSON `null` vs SQL `NULL`: `->` vs `->>`
+
+Given `payload = '{"a": null}'::jsonb`, `->` (and `#>`) distinguishes between a **JSON `null` value** and a **missing key**, whereas `->>` (and `#>>`) collapses both to SQL `NULL`:
+
+| Expression                    | Return Value    | `IS NULL` | `= 'null'::jsonb` |
+| :---------------------------- | :-------------- | :-------- | :---------------- |
+| `payload -> 'a'` (JSON null)  | `'null'::jsonb` | `FALSE`   | `TRUE`            |
+| `payload ->> 'a'` (JSON null) | SQL `NULL`      | `TRUE`    | N/A (`text`)      |
+| `payload -> 'missing'`        | SQL `NULL`      | `TRUE`    | `NULL` (falsy)    |
+| `payload ->> 'missing'`       | SQL `NULL`      | `TRUE`    | N/A (`text`)      |
+
+```sql
+-- GIVEN: payload = '{"a": null}'::jsonb
+
+-- PITFALL: JSON null is NOT SQL NULL when extracted with ->
+SELECT (payload -> 'a') IS NULL;          -- FALSE (it is 'null'::jsonb)
+SELECT (payload -> 'a') = 'null'::jsonb;  -- TRUE  (explicit JSON null)
+
+-- Using ->> converts JSON null to SQL NULL (same as a missing key)
+SELECT (payload ->> 'a') IS NULL;         -- TRUE
+SELECT (payload ->> 'missing') IS NULL;   -- TRUE
+
+-- Distinguish missing key vs explicit JSON null:
+SELECT (payload -> 'missing') IS NULL;    -- TRUE  (key does not exist)
+```
+
 ---
 
 ### Concrete Query Examples
@@ -160,6 +196,14 @@ SELECT
     payload#>>'{customer,address,zipcode}' AS zipcode
 FROM customer_orders;
 ```
+
+> [!TIP]
+>
+> **Performance: `#>>` vs Chained `->` / `->>` on `jsonb`**
+>
+> - **`#>>` (`jsonb_extract_path_text`)**: Single function call. It walks the binary `jsonb` structure **in-place** (`customer` → `address` → `city`) and only allocates the final `text` value.
+> - **Chained `->` / `->>`**: Multiple separate operator calls. Each `->` materializes and copies an **intermediate `jsonb` sub-document** (`customer`, then `address`) into memory just to pass it to the next operator.
+> - **Impact**: For small objects, the difference is tiny (microseconds). For **deep paths** or **large intermediate objects** (e.g., `customer` contains many fields you don't need), `#>>` avoids copying large sub-trees on every row and is noticeably faster.
 
 #### 2. Querying Array Elements by Index
 
@@ -239,6 +283,14 @@ FROM customer_orders
 WHERE payload @> '{"customer": {"tier": "vip"}}';
 ```
 
+> [!TIP]
+>
+> **Performance: `@>` (GIN) vs `#>>` / `->>` (B-Tree)**
+>
+> - **B-Tree expression index (`#>>` / `->>`)**: Faster lookups (no heap recheck), smaller index, cheaper writes, and supports range queries & `ORDER BY` — but only accelerates that **exact** path expression.
+> - **GIN index (`@>`)**: Slightly slower lookups and higher write/storage overhead — but a single index covers **any** dynamic `@>` path or attribute query on `payload`.
+> - **Rule of thumb**: Use `#>>` with a **B-Tree expression index** for hot, fixed fields; use `@>` with a **GIN index** (`jsonb_path_ops` if you only need `@>`) for dynamic or ad-hoc filters across many keys.
+
 #### Check If an Array Contains a Specific Element
 
 ```sql
@@ -309,7 +361,12 @@ CROSS JOIN LATERAL jsonb_array_elements(o.payload->'items') AS item;
 
 ### B. Unnesting Dynamic Key-Value Pairs: `jsonb_each()` / `jsonb_each_text()`
 
-When a JSON object has arbitrary, dynamic keys:
+When a JSON object has arbitrary, dynamic keys, both functions expand top-level entries into `(key, value)` rows — with the same `->` vs `->>` distinction for `value`:
+
+| Function                     | Return Signature                | `value` for `"Los Angeles"`         | `value` for JSON `null`          | Best For                                                     |
+| :--------------------------- | :------------------------------ | :---------------------------------- | :------------------------------- | :----------------------------------------------------------- |
+| **`jsonb_each(jsonb)`**      | `SETOF (key text, value jsonb)` | `'"Los Angeles"'` (`jsonb`, quoted) | `'null'::jsonb` (not SQL `NULL`) | Nested objects/arrays you want to keep querying as `jsonb`   |
+| **`jsonb_each_text(jsonb)`** | `SETOF (key text, value text)`  | `'Los Angeles'` (`text`, unquoted)  | SQL `NULL`                       | Scalar values you want to compare, display, or cast directly |
 
 ```sql
 -- GIVEN: payload->'customer'->'address' = '{"city": "Los Angeles", "zipcode": "90001"}'
@@ -320,6 +377,13 @@ SELECT
 FROM customer_orders o
 CROSS JOIN LATERAL jsonb_each_text(o.payload#>'{customer,address}') AS kv;
 ```
+
+**Result Output:**
+
+| reference      | address_field | address_val |
+| :------------- | :------------ | :---------- |
+| `ORD-2026-001` | `city`        | Los Angeles |
+| `ORD-2026-001` | `zipcode`     | 90001       |
 
 ---
 
