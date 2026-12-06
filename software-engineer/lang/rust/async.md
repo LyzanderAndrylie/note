@@ -67,11 +67,11 @@ async fn double_ready() -> i32 {
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Created: "Call async fn (zero work done)"
-    Created --> Polling: "Executor calls Future::poll(Pin<&mut Self>, cx)"
-    Polling --> Waiting: "Poll::Pending (register cx.waker())"
-    Waiting --> Polling: "waker.wake() schedules re-poll"
-    Polling --> [*]: "Poll::Ready(Output)"
+    [*] --> Created: Call async fn (zero work done)
+    Created --> Polling: Executor calls poll(self, cx)
+    Polling --> Waiting: Returns Pending (register cx.waker())
+    Waiting --> Polling: waker.wake() schedules re-poll
+    Polling --> [*]: Returns Ready(Output)
 ```
 
 ---

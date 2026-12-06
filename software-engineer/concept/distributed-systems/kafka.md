@@ -217,12 +217,12 @@ flowchart LR
 
 Kafka deliberately uses a **pull** model rather than broker-pushed delivery so consumers stay in control of throughput and batching.
 
-| Dimension        | Push Model (e.g., RabbitMQ)                        | Pull Model (Kafka)                                                              |
-| :--------------- | :------------------------------------------------- | :------------------------------------------------------------------------------ |
-| **Backpressure** | Broker can overwhelm slow consumers                | Consumers `poll()` at their own pace (natural backpressure)                     |
-| **Batching**     | Hard to accumulate optimal batches on the broker   | Consumers pull large batches efficiently (`fetch.min.bytes`, `max.poll.records`) |
-| **Broker State** | Must track per-consumer delivery & rate state      | Stateless fetch path; scales cleanly to thousands of consumers                  |
-| **Idle Latency** | Near-instant push when a record arrives            | Mitigated via **long polling**: broker blocks up to `fetch.max.wait.ms` (default `500` ms) until `fetch.min.bytes` is available |
+| Dimension        | Push Model (e.g., RabbitMQ)                      | Pull Model (Kafka)                                                                                                              |
+| :--------------- | :----------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
+| **Backpressure** | Broker can overwhelm slow consumers              | Consumers `poll()` at their own pace (natural backpressure)                                                                     |
+| **Batching**     | Hard to accumulate optimal batches on the broker | Consumers pull large batches efficiently (`fetch.min.bytes`, `max.poll.records`)                                                |
+| **Broker State** | Must track per-consumer delivery & rate state    | Stateless fetch path; scales cleanly to thousands of consumers                                                                  |
+| **Idle Latency** | Near-instant push when a record arrives          | Mitigated via **long polling**: broker blocks up to `fetch.max.wait.ms` (default `500` ms) until `fetch.min.bytes` is available |
 
 #### b. Group Coordinator & Rebalance Flow
 
@@ -264,11 +264,11 @@ sequenceDiagram
 
 Kafka supports all three distributed delivery guarantees depending on producer settings, commit ordering, and transaction usage.
 
-| Semantic          | How to Configure                                                                | Failure Behavior                                         | Typical Use Case                     |
-| :---------------- | :------------------------------------------------------------------------------ | :------------------------------------------------------- | :----------------------------------- |
-| **At-Most-Once**  | Commit offset **before** processing (or `acks=0` / no retries)                  | Records may be lost on crash; never duplicated           | High-volume metrics, clickstream     |
-| **At-Least-Once** | `acks=all`, `enable.idempotence=true`, manual commit **after** processing       | Zero loss; duplicates possible on consumer crash/restart | Most backend services (with idempotent handlers) |
-| **Exactly-Once**  | Kafka Transactions (`transactional.id`) + consumer `isolation.level=read_committed` | Atomic read-process-write across Kafka topics            | Stream processing (Kafka Streams, Flink) |
+| Semantic          | How to Configure                                                                    | Failure Behavior                                         | Typical Use Case                                 |
+| :---------------- | :---------------------------------------------------------------------------------- | :------------------------------------------------------- | :----------------------------------------------- |
+| **At-Most-Once**  | Commit offset **before** processing (or `acks=0` / no retries)                      | Records may be lost on crash; never duplicated           | High-volume metrics, clickstream                 |
+| **At-Least-Once** | `acks=all`, `enable.idempotence=true`, manual commit **after** processing           | Zero loss; duplicates possible on consumer crash/restart | Most backend services (with idempotent handlers) |
+| **Exactly-Once**  | Kafka Transactions (`transactional.id`) + consumer `isolation.level=read_committed` | Atomic read-process-write across Kafka topics            | Stream processing (Kafka Streams, Flink)         |
 
 - **How Kafka Exactly-Once Semantics (EOS) Works**:
   - Combines the **Idempotent Producer** with a broker-side **Transaction Coordinator** backed by the internal `__transaction_state` topic.
@@ -282,18 +282,18 @@ sequenceDiagram
     participant App as Stream App (Producer + Consumer)
     participant TC as Transaction Coordinator
     participant Out as Output Topic Partition
-    participant Off as __consumer_offsets
+    participant Offsets as __consumer_offsets
 
     App->>TC: Init / BeginTransaction (transactional.id)
     App->>Out: Produce transformed records
     App->>TC: AddOffsetsToTxn + sendOffsetsToTransaction
-    TC->>Off: Write consumer offsets (uncommitted)
+    TC->>Offsets: Write consumer offsets (uncommitted)
     App->>TC: CommitTransaction
     TC->>TC: Log PREPARE_COMMIT to __transaction_state
     par Write Commit Markers
         TC->>Out: Write COMMIT marker
     and
-        TC->>Off: Write COMMIT marker
+        TC->>Offsets: Write COMMIT marker
     end
     TC->>TC: Log COMPLETE_COMMIT
     TC-->>App: Transaction committed
@@ -308,11 +308,11 @@ sequenceDiagram
 
 Kafka decouples data retention from consumer acknowledgments, letting you retain logs by time, size, or latest key state.
 
-| Policy (`cleanup.policy`) | Mechanism                                                                           | Primary Use Case                                      |
-| :------------------------ | :---------------------------------------------------------------------------------- | :---------------------------------------------------- |
-| `delete` (default)        | Drops closed segments older than `retention.ms` (default 7d) or over `retention.bytes` | Event streams, audit logs, telemetry                  |
-| `compact`                 | Background cleaner keeps at least the **latest value per key** indefinitely         | Entity state changelogs, `__consumer_offsets`, CDC    |
-| `compact,delete`          | Compacts keys while still expiring records past `retention.ms`                      | Bounded state tables with TTL                         |
+| Policy (`cleanup.policy`) | Mechanism                                                                              | Primary Use Case                                   |
+| :------------------------ | :------------------------------------------------------------------------------------- | :------------------------------------------------- |
+| `delete` (default)        | Drops closed segments older than `retention.ms` (default 7d) or over `retention.bytes` | Event streams, audit logs, telemetry               |
+| `compact`                 | Background cleaner keeps at least the **latest value per key** indefinitely            | Entity state changelogs, `__consumer_offsets`, CDC |
+| `compact,delete`          | Compacts keys while still expiring records past `retention.ms`                         | Bounded state tables with TTL                      |
 
 - **Tombstones in Compacted Topics**: Publishing a record with a non-null `key` and a `null` `value` marks that key for deletion. Consumers see the tombstone to delete local state, and the log cleaner removes the tombstone after `delete.retention.ms` (default `24` hours).
 - **Active Segment Rule**: Neither deletion nor compaction touches the currently active (open) segment; a segment must roll first (`segment.bytes` or `segment.ms`).
@@ -328,11 +328,11 @@ Because Kafka brokers treat records as opaque, append-only byte sequences, featu
 
 Brokers intentionally do **not** deserialize message payloads to filter records—doing so would break zero-copy (`sendfile`), burn broker CPU, and tightly couple brokers to application schemas.
 
-| Approach                 | How It Works                                                                 | Trade-Offs                                                               |
-| :----------------------- | :--------------------------------------------------------------------------- | :----------------------------------------------------------------------- |
-| **Separate Topics**      | Route distinct event subtypes into dedicated topics (e.g., `orders.paid`)    | Zero wasted consumer bandwidth; increases topic/partition count          |
-| **Record Headers**       | Attach lightweight tags (e.g., `region=ap-southeast`, `event_type=refund`)   | Consumers skip unwanted records without deserializing the main payload   |
-| **Consumer-Side Filter** | Consumer deserializes every record and discards non-matching ones            | Simplest producer side; wastes network bandwidth and consumer CPU        |
+| Approach                 | How It Works                                                               | Trade-Offs                                                             |
+| :----------------------- | :------------------------------------------------------------------------- | :--------------------------------------------------------------------- |
+| **Separate Topics**      | Route distinct event subtypes into dedicated topics (e.g., `orders.paid`)  | Zero wasted consumer bandwidth; increases topic/partition count        |
+| **Record Headers**       | Attach lightweight tags (e.g., `region=ap-southeast`, `event_type=refund`) | Consumers skip unwanted records without deserializing the main payload |
+| **Consumer-Side Filter** | Consumer deserializes every record and discards non-matching ones          | Simplest producer side; wastes network bandwidth and consumer CPU      |
 
 #### b. Delayed & Scheduled Messages
 
@@ -360,13 +360,13 @@ flowchart LR
 
 Most production Kafka incidents stem from partition skew, slow consumer batches, or poison-pill records rather than broker bugs.
 
-| Pitfall                         | Symptom                                                    | Root Cause & Fix                                                                                   |
-| :------------------------------ | :--------------------------------------------------------- | :------------------------------------------------------------------------------------------------- |
-| **Hot Partition**               | One broker/consumer hits 100% CPU while peers are idle     | Skewed message keys (e.g., `tenant_id` of a whale customer). Salt keys or isolate heavy tenants.   |
-| **Rebalance Storm**             | Repeated `CommitFailedException`, rising consumer lag      | Batch processing exceeds `max.poll.interval.ms`. Lower `max.poll.records` or offload slow I/O.     |
-| **Poison Pill / HoL Blocking**  | Single partition stalls indefinitely on the same offset    | Unparseable or permanently failing record retried forever. Route to a DLQ ([dlq.md](./dlq.md)). |
+| Pitfall                         | Symptom                                                     | Root Cause & Fix                                                                                    |
+| :------------------------------ | :---------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- |
+| **Hot Partition**               | One broker/consumer hits 100% CPU while peers are idle      | Skewed message keys (e.g., `tenant_id` of a whale customer). Salt keys or isolate heavy tenants.    |
+| **Rebalance Storm**             | Repeated `CommitFailedException`, rising consumer lag       | Batch processing exceeds `max.poll.interval.ms`. Lower `max.poll.records` or offload slow I/O.      |
+| **Poison Pill / HoL Blocking**  | Single partition stalls indefinitely on the same offset     | Unparseable or permanently failing record retried forever. Route to a DLQ ([dlq.md](./dlq.md)).     |
 | **Over-Partitioning**           | High broker memory, slow restarts, elevated produce latency | Too many tiny partitions per broker. Size partitions from target throughput, not arbitrary guesses. |
-| **Under-Replicated Partitions** | `UnderReplicatedPartitions > 0`, `NotEnoughReplicas` errors | Broker down, disk saturation, or network bottleneck. Monitor ISR shrink rate and disk I/O closely. |
+| **Under-Replicated Partitions** | `UnderReplicatedPartitions > 0`, `NotEnoughReplicas` errors | Broker down, disk saturation, or network bottleneck. Monitor ISR shrink rate and disk I/O closely.  |
 
 ```shell
 # Produce key:value test messages from stdin
