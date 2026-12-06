@@ -46,7 +46,8 @@ Write a new document from the matching template.
 
 1. **Load Template**: Read the matching template in [`software-engineer`](./templates/software-engineer/) and follow its section structure and inline `<!-- ... -->` instructions.
 2. **Gather Facts**:
-   - **`lib` / `product`**: Inspect the target codebase or repository in `<context>`. Identify entry points, package/module paths, core abstractions, public APIs, configuration, data models, error handling, git commit hash, and version. For large codebases, spawn parallel research subagents to analyze subsystems before synthesizing.
+   - **`lib`**: Inspect the target codebase or repository in `<context>`. Identify entry points, package/module paths, core abstractions, public APIs, configuration, error handling, git commit hash, and version. For large codebases, spawn parallel research subagents to analyze subsystems before synthesizing.
+   - **`product`**: Inspect the target repository in `<context>` to explain how it works under the hood and how its ecosystem fits together — focus on architecture/subsystems, core end-to-end flows, data/state/key mechanisms, runtime/config/isolation, plugins/extensibility, distribution, monetization/licensing, and trade-offs without dumping file-by-file trees or exhaustive symbol lists. For large codebases, spawn parallel research subagents per area before synthesizing.
    - **`concept` / `lang`**: Check existing notes in the same topic or language folder (e.g., [`concept`](../../../software-engineer/concept/) or [`lang`](../../../software-engineer/lang/)) so terminology and cross-links stay consistent.
 3. **Draft & Finalize**:
    - Fill out all sections grounded in the actual codebase or technical references.
@@ -113,7 +114,7 @@ Rewrite the document to convey **the exact same facts in fewer words, bullets fi
    - **Lead with the Takeaway**: Keep section openings to 1–2 direct sentences, then move immediately to bullets, tables, code blocks, or diagrams.
    - **Use Tables for Comparisons & Options**: Convert repetitive comparative prose into compact markdown tables.
    - **Eliminate Filler & Redundancy**: Cut throat-clearing phrases, conversational transitions, and prose that merely repeats what an adjacent table, code block, or Mermaid diagram already shows.
-   - **Align Structure with Template**: If the document uses verbose legacy headings (e.g., long narrative sections in a `concept`, `lang`, or `lib` doc), reshape it to follow [`concept.md`](./templates/software-engineer/concept.md), [`lang.md`](./templates/software-engineer/lang.md), or [`lib.md`](./templates/software-engineer/lib.md) cleanly.
+   - **Align Structure with Template**: If the document uses verbose legacy headings (e.g., long narrative sections in a `concept`, `lang`, `lib`, or `product` doc), reshape it to follow [`concept.md`](./templates/software-engineer/concept.md), [`lang.md`](./templates/software-engineer/lang.md), [`lib.md`](./templates/software-engineer/lib.md), or [`product.md`](./templates/software-engineer/product.md) cleanly.
 
 ---
 

@@ -1,15 +1,17 @@
-# {product_name}
+# {Product Name}
 
-| Metadata                       | Value                |
-| :----------------------------- | :------------------- |
-| **Repository**                 | {repo_url}           |
-| **Product Version**            | {product_version}    |
-| **Category**                   | {category}           |
-| **Language & Stack**           | {language_and_stack} |
-| **Entry Points**               | {entry_points}       |
-| **Input / Output**             | {input_and_output}   |
-| **Document Creation Date**     | {created_date}       |
-| **Document Last Updated Date** | {updated_date}       |
+<!--
+- Author: Document creator (e.g., git config user.name), NOT the product author/creator.
+- Visuals: Use a Mermaid diagram (`flowchart`, `sequenceDiagram`, etc.) or a generated image (saved under `./attachments/`) in any section where a visual clarifies usage, subsystem interactions, flows, boundaries, or trade-offs; omit when prose, bullets, or tables are already clear.
+-->
+
+| Metadata      | Value                             |
+| ------------- | --------------------------------- |
+| Author        | {doc_author1}, {doc_author2}, ... |
+| Creation Date | {Jan 2, 2006}                     |
+| Last Updated  | {Jan 2, 2006}                     |
+| Repository    | {repo_url} ({version_or_commit})  |
+| Stack         | {languages, frameworks, runtime}  |
 
 ## References
 
@@ -23,507 +25,202 @@
 - [{Code filename}]({URL}): {what it covers}
 - [{Doc title}]({path}): {what it covers}
 
----
-
 ## 1. Overview
 
-### Description
+<!--
+- Open with a simple paragraph introducing the product and the problem it solves.
+-->
 
-{description}
-
-### Problem
-
-{problem_statement}
-
-### Solution
-
-{solution_overview}
+{overview_and_problem_paragraph}
 
 ### Usage
 
-{how_it_is_used}
-
----
-
-## 2. Architecture & Layering
-
-```mermaid
-flowchart TD
-    A["Inputs / Triggers"] --> B["Core Processing"]
-    B --> C["Outputs / Side Effects"]
-```
-
-{architecture_description}
-
----
-
-## 3. Source Code Structure
-
-```text
-{structure}
-```
-
-| Path       | Description   |
-| :--------- | :------------ |
-| `{path_1}` | {description} |
-| `{path_2}` | {description} |
-
----
-
-## 4. Public API & Interface
-
-### Key Types & Interfaces
-
-| Type / Interface | Location | Description   |
-| :--------------- | :------- | :------------ |
-| `{type_1}`       | `{path}` | {description} |
-| `{type_2}`       | `{path}` | {description} |
-
-### Common Usage Patterns
-
 <!--
-- For code snippets, include the expected output as comments (e.g., `// Output: ...`).
+- Show how the product is used: primary user workflows, entry points, inputs/outputs, or a concise example.
 -->
 
-#### {pattern_1}: {pattern_title}
-
-{description_and_code_example}
-
-#### {pattern_2}: {pattern_title}
-
-{description_and_code_example}
-
-### API Design Philosophy
-
-{api_design_philosophy_description}
-
----
-
-## 5. Components
-
-### Component Dependency Matrix
-
-```mermaid
-flowchart LR
-    A["{component_1}"] --> B["{component_2}"]
-    A --> C["{component_3}"]
-    B --> C
-```
-
-| Component       | Depends On     | Depended On By |
-| :-------------- | :------------- | :------------- |
-| `{component_1}` | {dependencies} | {dependents}   |
-| `{component_2}` | {dependencies} | {dependents}   |
-
----
-
-### {component_1}: {component_title}
-
-- **Location**: `{path}`
-- **Responsibilities**: {description}
-- **Key Entities**:
-  - `{entity_1}`: {description}
-  - `{entity_2}`: {description}
-- **Inputs & Outputs**:
-  - **Input**: {input}
-  - **Output**: {output}
-
-#### Component Interaction
-
-```mermaid
-sequenceDiagram
-    participant A as {component_a}
-    participant B as {component_b}
-
-    A ->> B: {action}
-    B -->> A: {response}
-```
-
-{component_interaction_description}
-
----
-
-### {component_2}: {component_title}
-
-- **Location**: `{path}`
-- **Responsibilities**: {description}
-- **Key Entities**:
-  - `{entity_1}`: {description}
-- **Inputs & Outputs**:
-  - **Input**: {input}
-  - **Output**: {output}
-
-#### Component Interaction
-
-```mermaid
-sequenceDiagram
-    A ->> B: description
-```
-
-{component_interaction_description}
-
----
-
-## 6. Execution Flows
-
-### Happy Path
-
-#### {happy_path_flow_title}
-
-{flow_description}
-
-```mermaid
-sequenceDiagram
-    participant A as {participant_a}
-    participant B as {participant_b}
-    participant C as {participant_c}
-
-    A ->> B: {trigger}
-    B ->> C: {process}
-    C -->> B: {result}
-    B -->> A: {output}
-```
-
-{flow_steps_or_details}
-
-### Error / Recovery Path
-
-#### {error_recovery_flow_title}
-
-{flow_description}
-
-```mermaid
-sequenceDiagram
-    A ->> B: description
-```
-
-{flow_steps_or_details}
-
-### Hot Path
-
-#### {hot_path_flow_title}
-
-{flow_description}
-
-```mermaid
-sequenceDiagram
-    A ->> B: description
-```
-
-{flow_steps_or_details}
-
----
-
-## 7. Data Models & Transformations
-
-### Transformation Pipeline
-
-```mermaid
-flowchart LR
-    A["{input_data}"] -->|"{transform_step_1}"| B["{intermediate_model}"]
-    B -->|"{transform_step_2}"| C["{output_artifact}"]
-```
-
-| Stage   | Model / Entity | Format   | Description   |
-| :------ | :------------- | :------- | :------------ |
-| Stage 1 | `{model_1}`    | {format} | {description} |
-| Stage 2 | `{model_2}`    | {format} | {description} |
-| Stage 3 | `{model_3}`    | {format} | {description} |
-
-#### `{model_1}`
-
-- **Location**: `{path}`
-- **Description**: {description}
-- **Key Fields**:
-  - `{field_1}`: {description}
-  - `{field_2}`: {description}
-
-### Persistent State
-
-```mermaid
-erDiagram
-    "{entity_a}" ||--o{ "{entity_b}" : "{relationship}"
-    "{entity_b}" }o--|| "{entity_c}" : "{relationship}"
-```
-
-| Entity       | Location | Lifecycle   | Description   |
-| :----------- | :------- | :---------- | :------------ |
-| `{entity_1}` | `{path}` | {lifecycle} | {description} |
-| `{entity_2}` | `{path}` | {lifecycle} | {description} |
-
-#### `{entity_1}`
-
-- **Location**: `{path}`
-- **Description**: {description}
-- **Key Fields**:
-  - `{field_1}`: {description}
-  - `{field_2}`: {description}
-- **Persistence**: {how_and_where_stored}
-
----
-
-## 8. Key Algorithms & Methods
-
-### {algorithm_or_method_1}
-
-- **Location**: `{path}`
-- **Purpose**: {what_problem_or_operation_this_algorithm_addresses}
-- **Complexity**: {time_and_space_complexity}
-
-#### How It Works
-
-1. Input
-
-   ```text
-   {example_input}
-   ```
-
-2. {step_1_description}
-
-   ```text
-   {example_illustration}
-   ```
-
-3. {step_2_description}
-
-   ```text
-   {example_illustration}
-   ```
-
-4. {step_3_description}
-
-   ```text
-   {example_illustration}
-   ```
-
-5. Output
-
-   ```text
-   {example_output}
-   ```
-
----
-
-## 9. Performance & Optimization
-
-### Optimization Strategy
+{usage_description_or_example}
+
+## 2. Architecture & Subsystems
+
+<!--
+- Summarize major layers/subsystems and where they live (top-level modules/packages only — no file-by-file tree).
+- Show how the subsystems interact (e.g., `flowchart` or `sequenceDiagram`).
+-->
+
+| Subsystem       | Location | Responsibility               |
+| --------------- | -------- | ---------------------------- |
+| `{subsystem_1}` | `{path}` | {what it owns and abstracts} |
+| `{subsystem_2}` | `{path}` | {what it owns and abstracts} |
 
 ```mermaid
 flowchart TD
-    Input["{task_or_query}"] --> Check{"{reusable_or_cached?}"}
-    Check -- Yes --> Fast["{fast_path_or_cache_hit}"]
-    Check -- No --> Compute["{compute_or_process}"]
-    Compute --> Store["{update_state_or_cache}"]
-    Store --> Output["{result}"]
-    Fast --> Output
+    A["{subsystem_1}"] --> B["{subsystem_2}"]
 ```
 
-### Caching & State Management
+### {Subsystem 1}
 
-{caching_strategies_and_state_management}
+<!--
+- Give each major subsystem its own subsection explaining its role and internals with concise bullet points.
+-->
 
-### Concurrency & Resource Management
+- **{Key responsibility or mechanism}**: {concise explanation}
 
-{concurrency_threading_or_resource_handling}
+## 3. Core Flows
 
----
+<!--
+- Give each key end-to-end runtime flow its own subsection (e.g., primary request/agent/render loop, hot path, or recovery path).
+- Accompany each core flow with a Mermaid diagram (`sequenceDiagram` or `flowchart`) or a generated image (saved under `./attachments/`) to visualize the flow clearly.
+-->
 
-## 10. Configuration & Environment
-
-### Configuration Resolution
+### {Flow 1 Title}
 
 ```mermaid
-flowchart TD
-    subgraph Sources ["Configuration Sources"]
-        D["{defaults}"]
-        F["{config_file}"]
-        E["{env_or_flags}"]
-    end
-
-    D --> Merge["{merge_or_override}"]
-    F --> Merge
-    E --> Merge
-    Merge --> Final["{active_configuration}"]
+sequenceDiagram
+    A ->> B: {step_1}
+    B -->> A: {step_2}
 ```
 
-{how_configuration_is_defined_loaded_and_overridden}
+{flow_1_explanation}
 
-### Execution Environments & Isolation
+## 4. Underlying Mechanics
+
+<!--
+- Explain how the product works under the hood using dedicated subsections (use paragraphs, tables, or examples — don't force complex mechanics into bullet points alone).
+- Omit subsections that do not apply.
+-->
+
+### Data & State
+
+<!--
+- Core data models, state lifecycle, persistence, and caching/invalidation.
+-->
+
+{data_and_state_explanation}
+
+### Concurrency & Performance
+
+<!--
+- Locking, async/streaming pipelines, resource management, and hot-path optimizations.
+- Accompany concurrency, caching, or async control explanations with a Mermaid diagram (e.g., `sequenceDiagram`) to visualize how contention, caching, or async ordering works.
+-->
 
 ```mermaid
-flowchart TD
-    subgraph HostEnv ["{primary_or_host_environment}"]
-        Host["{host_process}"]
-        Resources["{filesystem_or_system_resources}"]
-        Host <--> Resources
-    end
-
-    subgraph SandboxEnv ["{isolated_or_sandbox_environment}"]
-        Sandbox["{sandboxed_worker_or_ui}"]
-    end
-
-    subgraph RemoteEnv ["{external_or_cloud_environment}"]
-        Remote["{remote_service_or_cloud}"]
-    end
-
-    Host <-->|"{ipc_bridge_or_message}"| Sandbox
-    Host <-->|"{network_or_api}"| Remote
+sequenceDiagram
+    A ->> B: {concurrent_or_cached_step}
+    B -->> A: {result}
 ```
 
-- **Execution Targets**:
-  - `{environment_1}`: {capabilities_and_access_level}
-  - `{environment_2}`: {capabilities_and_access_level}
-- **Isolation Boundaries**: {how_sandboxing_or_isolation_is_enforced}
-- **Cross-Environment Communication**: {how_data_or_commands_cross_boundaries}
-- **External Dependencies**: {external_tools_services_or_runtimes_required}
+{concurrency_and_performance_explanation}
 
----
+### Notable Algorithms
 
-## 11. Extensibility & Integration
+<!--
+- Line-by-line code walkthroughs are not needed.
+- Omit trivial/standard algorithms (e.g., binary search) unless they have a notable twist.
+- Every algorithm listed here must include a concise illustrative example represented as a generated image (saved under `./attachments/`).
+- Omit if the product has no notable custom algorithms.
+-->
 
-### Integration Topology
+#### {Algorithm Name}
 
-```mermaid
-flowchart LR
-    subgraph Host ["Core System"]
-        Core["{core_engine}"]
-    end
+{concise_algorithm_explanation}
 
-    subgraph Extensions ["Extensions"]
-        Plugin["{plugin_or_hook}"]
-    end
+![{Algorithm example diagram}](./attachments/{algorithm_example}.jpg)
 
-    subgraph Clients ["Clients / Consumers"]
-        API["{external_client_or_caller}"]
-    end
+## 5. Runtime, Configuration & Isolation
 
-    Core <-->|"{hooks_or_events}"| Plugin
-    API <-->|"{api_or_protocol}"| Core
-```
+<!--
+- Omit subsections that do not apply.
+-->
 
-### Extensibility
+### Configuration
 
-{how_it_can_be_extended_or_customized}
+<!--
+- Config sources, resolution/precedence order, and key overrides.
+-->
 
-### APIs & Protocols
+{configuration_explanation}
 
-- **APIs**: {public_or_internal_apis}
-- **Protocols**: {communication_protocols}
+### Execution & Isolation
 
----
+<!--
+- Supported execution environments (local, browser, server, container), sandboxing/security boundaries, and IPC or network protocols.
+-->
 
-## 12. Design & Trade-offs
+{execution_and_isolation_explanation}
 
-```mermaid
-flowchart LR
-    Design["{current_design}"] --> Benefit["{benefits}"]
-    Design --> Tradeoff["{trade_offs}"]
-```
+### Error Handling & Recovery
 
-| Design / Pattern | Benefits   | Trade-offs   |
-| :--------------- | :--------- | :----------- |
-| `{design_1}`     | {benefits} | {trade_offs} |
-| `{design_2}`     | {benefits} | {trade_offs} |
+<!--
+- How errors propagate, retry/fallback mechanisms, and recovery behavior.
+-->
 
----
+{error_handling_and_recovery_explanation}
 
-## 13. Error Handling & Edge Cases
+## 6. Ecosystem & Extensibility
 
-### Error Types & Propagation
+<!--
+- Cover how the product integrates with its surrounding ecosystem. Omit subsections that do not apply.
+-->
 
-| Error Type  | Source     | Propagation Strategy | User-Facing? |
-| :---------- | :--------- | :------------------- | :----------- |
-| `{error_1}` | `{source}` | {strategy}           | {yes_or_no}  |
-| `{error_2}` | `{source}` | {strategy}           | {yes_or_no}  |
+### Plugins, Hooks & Integrations
 
-### Recovery Mechanisms
+<!--
+- How plugins, skills, hooks, or themes are discovered, loaded, isolated, and distributed.
+-->
 
-{recovery_mechanisms_description}
+{plugins_and_hooks_explanation}
 
-### Known Limitations & Edge Cases
+### APIs, Protocols & Registries
 
-- {limitation_or_edge_case_1}
-- {limitation_or_edge_case_2}
+<!--
+- Extension APIs, RPC/MCP/webhook protocols, and registries or marketplaces.
+-->
 
----
+{apis_and_protocols_explanation}
 
-## 14. Dependencies & Ecosystem
-
-### Key Dependencies
+### Key Dependencies & Related Projects
 
 | Dependency | Role   | Why Chosen  |
-| :--------- | :----- | :---------- |
+| ---------- | ------ | ----------- |
 | `{dep_1}`  | {role} | {rationale} |
-| `{dep_2}`  | {role} | {rationale} |
 
-### Ecosystem & Community
+## 7. Distribution & Monetization
 
-- **Package Registry**: {where_published}
-- **Plugin / Extension Ecosystem**: {ecosystem_description}
-- **Related Projects**: {related_or_complementary_projects}
+<!--
+- Cover how the product is built, shipped, licensed, and monetized. Omit subsections that do not apply.
+-->
 
----
+### Build & Distribution
 
-## 15. Build & Distribution
+<!--
+- Build pipeline, artifacts, package registries, and install/update channels.
+-->
 
-### Build Pipeline
+{build_and_distribution_explanation}
 
-```mermaid
-flowchart LR
-    A["{source}"] -->|"{build_step_1}"| B["{intermediate}"]
-    B -->|"{build_step_2}"| C["{artifact}"]
-```
+### Licensing & Monetization
 
-{how_the_product_is_built}
+<!--
+- License, business model (open-source, open-core, freemium, hosted cloud, marketplace), and how paid tiers, hosted services, or feature gating work. Omit if purely non-commercial.
+-->
 
-### Packaging & Distribution
+{licensing_and_monetization_explanation}
 
-- **Distribution Channels**: {how_users_obtain_the_product}
-- **Artifacts**: {what_is_produced}
+## 8. Design Trade-offs & Limitations
 
----
+<!--
+- Summarize major architectural trade-offs and practical edge cases.
+-->
 
-## Appendix
+### Key Design Trade-offs
 
-### A. Monetization & Feature Gating _(optional — commercial products only)_
+| Decision / Pattern | Benefits   | Trade-offs   |
+| ------------------ | ---------- | ------------ |
+| `{decision_1}`     | {benefits} | {trade_offs} |
+| `{decision_2}`     | {benefits} | {trade_offs} |
 
-```mermaid
-flowchart TD
-    User["{user_action}"] --> Check{"{license_or_auth_check}"}
-    Check -- Free --> Free["{free_features}"]
-    Check -- Premium --> Gate["{gating_mechanism}"]
-    Gate --> Premium["{premium_features}"]
-```
+### Known Limitations
 
-- **Model**: {open_source_or_freemium_or_paid}
-- **Gating Mechanism**: {how_premium_features_are_gated}
-
-### B. Anti-patterns _(optional)_
-
-#### {anti_pattern_1}: {anti_pattern_title}
-
-- **What it looks like**: {description_of_incorrect_usage}
-- **Why it's wrong**: {explanation_of_issues}
-- **Correct approach**: {recommended_alternative}
-
-```{language}
-// ❌ Bad
-{incorrect_code_example}
-
-// ✅ Good
-{correct_code_example}
-```
-
-#### {anti_pattern_2}: {anti_pattern_title}
-
-- **What it looks like**: {description_of_incorrect_usage}
-- **Why it's wrong**: {explanation_of_issues}
-- **Correct approach**: {recommended_alternative}
-
-```{language}
-// ❌ Bad
-{incorrect_code_example}
-
-// ✅ Good
-{correct_code_example}
-```
+{known_limitations_explanation}
