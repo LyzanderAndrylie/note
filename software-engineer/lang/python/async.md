@@ -12,6 +12,7 @@
 - [Python asyncio — Futures](https://docs.python.org/3/library/asyncio-future.html): Low-level `asyncio.Future` lifecycle, `set_result()`, and callback scheduling
 - [Python asyncio — Event Loop](https://docs.python.org/3/library/asyncio-eventloop.html): `asyncio.run()`, `get_running_loop()`, and `create_future()`
 - [async.md](../javascript/async.md): Contrasting JavaScript `Promise` / microtask suspension semantics with Python `asyncio`
+- [async.md](../rust/async.md): Contrasting Rust's lazy pull-based `Future` and `Pin`/`Unpin` model with Python `asyncio`
 
 ## Description
 

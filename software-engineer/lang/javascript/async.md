@@ -12,6 +12,7 @@
 - [MDN: await](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await): Promise unwrapping, suspension, and microtask continuation scheduling
 - [MDN: Using microtasks in JavaScript](https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide): Event loop turn ordering between the call stack, microtask queue, and macrotask queue
 - [async.md](../python/async.md): Contrasting Python `asyncio` coroutine/future yielding with JavaScript's microtask-based suspension
+- [async.md](../rust/async.md): Contrasting Rust's lazy pull-based `Future` and `Pin`/`Unpin` model with JavaScript's eager `Promise` model
 
 ## Description
 
