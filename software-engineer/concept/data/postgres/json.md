@@ -592,6 +592,12 @@ GROUP BY user_id;
 -- 42      | {"theme": "dark", "email_alerts": "true", "timezone": "PST"}
 ```
 
+> [!NOTE]
+>
+> **What is EAV (Entity–Attribute–Value)?**
+>
+> EAV is a modeling pattern that stores each dynamic property as a separate row `(entity, attribute, value)`—like `(user_id, setting_key, setting_val)`—instead of adding a new column per attribute. It supports sparse or user-defined fields without `ALTER TABLE` migrations, and `jsonb_object_agg()` cleanly pivots those rows back into a single JSON object per entity. _(In modern PostgreSQL, a `jsonb` column often replaces EAV tables altogether.)_
+
 ##### B. Aggregating Group Summaries into a Dictionary
 
 ```sql
@@ -667,7 +673,7 @@ GROUP BY o.id, o.reference;
 ```
 
 > [!CAUTION]
-> **Cartesian Explosion Pitfall**: If you `LEFT JOIN` two independent 1-to-N tables (e.g., `orders LEFT JOIN order_items` AND `LEFT JOIN order_payments`), rows multiply ($M \times N$). Running `jsonb_agg()` across this join will produce duplicate entries in both arrays. Always prefer **Correlated Subqueries** or **pre-aggregated CTEs** when assembling multiple child collections.
+> **Cartesian Explosion Pitfall**: If you `LEFT JOIN` two independent 1-to-N tables (e.g., `orders LEFT JOIN order_items` AND `LEFT JOIN order_payments`), rows multiply ($M \times N$, where $M$ is the number of `order_items` rows and $N$ is the number of `order_payments` rows for an order). Running `jsonb_agg()` across this join will produce duplicate entries in both arrays. Always prefer **Correlated Subqueries** or **pre-aggregated CTEs** when assembling multiple child collections.
 
 ---
 

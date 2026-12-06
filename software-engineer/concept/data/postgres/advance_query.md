@@ -10,6 +10,8 @@ A production-grade technical reference and deep dive into advanced PostgreSQL qu
 - [PostgreSQL Documentation: Aggregate Functions with FILTER Clause](https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-AGGREGATES): Selective row aggregation using conditional FILTER clauses.
 - [PostgreSQL Documentation: SQL INSERT - ON CONFLICT Clause](https://www.postgresql.org/docs/current/sql-insert.html#SQL-ON-CONFLICT): Atomic upsert and conflict arbitration mechanics.
 - [mvcc.md](./mvcc.md): Snapshot isolation, tuple visibility, and concurrency control underlying query execution.
+- [indexing.md](./indexing.md): PostgreSQL index access methods, composite ESR column ordering, and specialized index patterns.
+- [explain_analyze.md](./explain_analyze.md): Diagnosing query plans with `EXPLAIN (ANALYZE, BUFFERS)`, scan/join algorithms, and index pitfalls.
 
 ---
 
@@ -267,7 +269,7 @@ CROSS JOIN LATERAL (
 | `2`           | `Bob`           | `202`      | `2026-11-06` | `12.00`        |
 | `2`           | `Bob`           | `201`      | `2026-11-02` | `60.00`        |
 
-*(Notice `order_id = 101` is dropped by `LIMIT 3` for Alice, and `Carol` (`id = 3`) is excluded because `CROSS JOIN LATERAL` drops outer rows with 0 matching orders—use `LEFT JOIN LATERAL ... ON true` if you want Carol included with `NULL` order columns.)*
+_(Notice `order_id = 101` is dropped by `LIMIT 3` for Alice, and `Carol` (`id = 3`) is excluded because `CROSS JOIN LATERAL` drops outer rows with 0 matching orders—use `LEFT JOIN LATERAL ... ON true` if you want Carol included with `NULL` order columns.)_
 
 #### Why `LATERAL` Beats Window Functions for High-Volume Tables
 
@@ -864,7 +866,7 @@ ORDER BY GROUPING(region), region, GROUPING(product_category), category;
 | `South`               | `--- ALL CATEGORIES ---` | `0`                  | `1`                    | `400`         |
 | `--- ALL REGIONS ---` | `--- ALL CATEGORIES ---` | `1`                  | `1`                    | `1300`        |
 
-*(Notice how both the natural `NULL` row (`total_sales = 100`) and the `North` subtotal (`total_sales = 900`) render `'--- ALL CATEGORIES ---'` under `COALESCE`, and only `is_category_subtotal` (`0` vs. `1`) tells them apart—in production, pair `COALESCE` with `CASE WHEN GROUPING(product_category) = 1 THEN '--- ALL CATEGORIES ---' ELSE COALESCE(product_category, '(Uncategorized)') END` so natural `NULL` values aren't mislabeled.)*
+_(Notice how both the natural `NULL` row (`total_sales = 100`) and the `North` subtotal (`total_sales = 900`) render `'--- ALL CATEGORIES ---'` under `COALESCE`, and only `is_category_subtotal` (`0` vs. `1`) tells them apart—in production, pair `COALESCE` with `CASE WHEN GROUPING(product_category) = 1 THEN '--- ALL CATEGORIES ---' ELSE COALESCE(product_category, '(Uncategorized)') END` so natural `NULL` values aren't mislabeled.)_
 
 ---
 

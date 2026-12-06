@@ -1,0 +1,384 @@
+# PostgreSQL Indexing: Internals, Index Types & Design Strategies
+
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Dec 6, 2026                |
+| Last Updated  | Dec 6, 2026                |
+
+## References
+
+- [PostgreSQL Official Documentation: Chapter 11. Indexes](https://www.postgresql.org/docs/current/indexes.html): Official reference for index types, multicolumn indexes, partial/expression indexes, covering indexes, and operator classes
+- [PostgreSQL Official Documentation: CREATE INDEX](https://www.postgresql.org/docs/current/sql-createindex.html): Complete DDL syntax including `CONCURRENTLY`, `INCLUDE`, `WITH`, and `NULLS NOT DISTINCT`
+- [PostgreSQL Official Documentation: Index-Only Scans and Covering Indexes](https://www.postgresql.org/docs/current/indexes-index-only-scans.html): Visibility Map mechanics, heap fetches, and `INCLUDE` columns
+- [PostgreSQL Official Documentation: Heap-Only Tuples (HOT)](https://www.postgresql.org/docs/current/storage-hot.html): How non-indexed column updates avoid index write amplification
+- [Use The Index, Luke!](https://use-the-index-luke.com/): Practical guide to B-Tree internals, composite index column order, and SARGable predicates
+- [explain_analyze.md](./explain_analyze.md): Reading `EXPLAIN (ANALYZE, BUFFERS)` query plans, scan nodes, join algorithms, and diagnosing unused indexes
+- [row_oriented_heap.md](./row_oriented_heap.md): 8 KB heap page layout, line pointers, physical `ctid` addresses, and `shared_buffers`
+- [mvcc.md](./mvcc.md): Tuple visibility (`xmin`/`xmax`), snapshots, dead tuples, and `VACUUM` mechanics
+- [json.md](./json.md): Deep dive into `jsonb` storage, containment operators, and GIN `jsonb_ops` vs `jsonb_path_ops`
+- [advance_query.md](./advance_query.md): Advanced SQL patterns (`DISTINCT ON`, `ON CONFLICT`, `LATERAL`) that rely heavily on targeted indexes
+
+## Description
+
+A **PostgreSQL index** is a separate, specialized on-disk data structure that maps column values (or expressions) to physical row addresses (`ctid`) in a table's heap file. It solves the cost of full-table sequential scans (`Seq Scan`) by trading extra disk space and write overhead for fast, selective lookups, sorted traversal, uniqueness enforcement, and specialized search over text, JSONB, ranges, and spatial data.
+
+## Concepts
+
+### 1. How Indexes Map to Heap Pages, MVCC & HOT Updates
+
+PostgreSQL does **not** use clustered tables (unlike MySQL InnoDB's clustered primary key). Every table is an unordered **Heap File** of 8 KB pages, and **every index—including the primary key—is a secondary index** pointing to physical row locations (`ctid`).
+
+- **Physical Pointer (`ctid`)**: Each index entry stores the indexed key value(s) plus a 6-byte `ctid = (page_number, item_offset)` identifying the exact tuple slot inside an 8 KB heap page (see [row_oriented_heap.md](./row_oriented_heap.md)).
+- **No MVCC Visibility in Index Entries**: Index entries do **not** store `xmin` or `xmax` transaction metadata (see [mvcc.md](./mvcc.md)). During a standard `Index Scan`, PostgreSQL must still fetch the heap page to verify whether the tuple is visible to the current transaction snapshot.
+- **Visibility Map (VM) & Index-Only Scans**: PostgreSQL maintains a lightweight **Visibility Map** (2 bits per 8 KB heap page) tracking whether every tuple on a page is visible to all active transactions (`all-visible`) and frozen (`all-frozen`). If a query only needs columns present in the index **and** the VM marks the target heap page as all-visible, PostgreSQL skips the heap lookup completely (**Index-Only Scan**).
+- **Write Amplification & HOT (Heap-Only Tuple) Updates**:
+  - Because PostgreSQL performs non-in-place MVCC updates, updating a row creates a new tuple with a new `ctid`. Normally, **every index on the table** must insert a new entry pointing to that new `ctid`.
+  - **HOT Optimization**: If an `UPDATE` modifies **only non-indexed columns** and the new tuple fits on the **same 8 KB heap page**, PostgreSQL skips all index updates and chains the old tuple to the new tuple inside the heap page via `t_ctid`.
+  - Adding redundant indexes directly hurts write throughput because any index touching a frequently updated column disables HOT updates for that column.
+
+#### Interaction
+
+```mermaid
+flowchart LR
+    Query["SQL Query: WHERE email = 'a@b.com'"] --> Index["Index Relation (8 KB Pages)"]
+    Index -->|"Returns ctid (page 42, slot 3)"| VMCheck{"All requested columns in index AND page all-visible in VM?"}
+    VMCheck -->|"Yes (Index-Only Scan)"| Result["Return Row Directly"]
+    VMCheck -->|"No (Index Scan)"| Heap["Fetch Heap Page 42 into shared_buffers"]
+    Heap -->|"Check xmin/xmax visibility & read other columns"| Result
+```
+
+> [!TIP]
+> For update-heavy tables, setting a table's `fillfactor` below 100 (e.g., `ALTER TABLE accounts SET (fillfactor = 80);`) leaves free space on each 8 KB heap page so future `UPDATE`s can stay on the same page and qualify for **HOT updates**.
+
+---
+
+### 2. PostgreSQL Built-In Index Types (Access Methods)
+
+PostgreSQL supports pluggable index access methods via `CREATE INDEX ... USING <method>`. Choosing the right access method depends on the **data type**, **query operators**, **physical data ordering**, and **read/write ratio**.
+
+| Index Type           | Underlying Structure                                        | Supported Operators                                                  | Best Use Case                                                                                           | Relative Size                                                                          | Write Cost   | Supports `UNIQUE` / `Index-Only` |
+| :------------------- | :---------------------------------------------------------- | :------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------- | :----------- | :------------------------------- |
+| **B-Tree** (default) | Balanced Lehman-Yao B+-Tree                                 | `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`, `IN`, `IS NULL`, prefix `LIKE` | General-purpose equality, ranges, sorting (`ORDER BY`), primary/unique keys                             | Medium                                                                                 | Low–Medium   | Yes / Yes                        |
+| **Hash**             | Linear hash buckets (32-bit hash)                           | `=` only                                                             | Pure equality on long scalar values (URLs, SHA hashes)                                                  | Small–Medium                                                                           | Low          | No / No                          |
+| **GIN**              | Inverted index (key B-Tree + posting lists/trees)           | `@>`, `<@`, `?`, `?                                                  | `, `?&`, `&&`, `@@`, `@?`                                                                               | Multi-valued data: `jsonb`, arrays, full-text (`tsvector`), `pg_trgm` substring `LIKE` | Medium–Large | High (batched via pending list)  | No / No |
+| **GiST**             | Lossy balanced search tree (R-Tree / bounding boxes)        | `&&`, `@>`, `<@`, `<<`, `>>`, `<->` (KNN), `@@`                      | Geospatial (PostGIS), range types, exclusion constraints, nearest-neighbor (`KNN`), write-heavy trigram | Small–Medium                                                                           | Medium       | No / Yes (selected opclasses)    |
+| **SP-GiST**          | Non-balanced space-partitioned trees (radix/trie/quad-tree) | `=`, `<`, `>`, `&&`, `@>`, `<@`, `^@`, `<->`                         | Naturally clustered/hierarchical keys: IP (`inet`), phone prefixes, 2D points, text prefixes            | Small–Medium                                                                           | Low–Medium   | No / Yes (selected opclasses)    |
+| **BRIN**             | Min/max (or bloom) summary per page block range             | `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`                                 | Huge append-only tables physically correlated with disk order (`created_at`, serial `id`)               | Tiny (KB vs GB)                                                                        | Negligible   | No / No                          |
+
+#### Interaction
+
+```mermaid
+flowchart TD
+    Start["Choose PostgreSQL Index Type"] --> Q1{"Huge append-only table with column correlated to disk order?"}
+    Q1 -->|"Yes (e.g. logs, time-series)"| BRIN["Use BRIN"]
+    Q1 -->|"No"| Q2{"Multi-valued column: JSONB, Array, tsvector, or LIKE '%sub%'?"}
+    Q2 -->|"Yes"| Q3{"Read-heavy exact match or write-heavy / KNN ranking?"}
+    Q3 -->|"Read-heavy containment / FTS / substring"| GIN["Use GIN"]
+    Q3 -->|"Write-heavy or KNN similarity ORDER BY <->"| GiST1["Use GiST"]
+    Q2 -->|"No"| Q4{"Geometric, PostGIS, Range overlap, or Exclusion Constraint?"}
+    Q4 -->|"Yes"| Q5{"Overlapping bounding boxes or non-overlapping prefixes / IPs?"}
+    Q5 -->|"Spatial / Ranges / EXCLUDE"| GiST2["Use GiST"]
+    Q5 -->|"IP/CIDR, Quad-tree points, Text prefix"| SPGiST["Use SP-GiST"]
+    Q4 -->|"No"| Q6{"Strictly '=' on very long keys without UNIQUE or ORDER BY?"}
+    Q6 -->|"Yes"| Hash["Consider Hash (or B-Tree)"]
+    Q6 -->|"No (95% of OLTP workloads)"| BTree["Use B-Tree (Default)"]
+```
+
+---
+
+#### a. B-Tree (Default Access Method)
+
+The default and most versatile index type in PostgreSQL, implemented as a **Lehman-Yao high-concurrency B+-Tree**.
+
+![btree_index.jpg](./attachments/btree_index.jpg)
+
+- **How It Works**: Internal nodes store separator keys for $O(\log N)$ tree descent; leaf pages are doubly linked so PostgreSQL can scan ranges forward or backward sequentially without re-descending the tree. Sibling right-links let readers traverse safely during concurrent page splits without holding heavy locks.
+- **Deduplication (PostgreSQL 13+)**: Repeated identical keys in leaf pages are automatically merged into compact posting lists, dramatically reducing index size for low-cardinality columns (e.g., `status`, `country_code`).
+- **Sorting & Extremes**: Satisfies `ORDER BY`, `GROUP BY`, `DISTINCT ON`, `MIN()`, and `MAX()` directly from index order without an explicit `Sort` node.
+- **Pattern Matching Gotcha**: Standard B-Tree indexes support `LIKE 'prefix%'` **only** if the database collation is `C`/`POSIX` or the index explicitly uses an operator class like `text_pattern_ops` / `varchar_pattern_ops`. They can **never** accelerate leading wildcards (`LIKE '%suffix'`).
+
+```sql
+-- Standard B-Tree index (USING btree is optional)
+CREATE INDEX idx_orders_created_at ON orders (created_at);
+
+-- B-Tree supporting LIKE 'abc%' under non-C locales (e.g., en_US.UTF-8)
+CREATE INDEX idx_users_username_prefix ON users (username text_pattern_ops);
+```
+
+---
+
+#### b. Hash Index
+
+Stores only a **32-bit hash code** of the indexed value alongside the heap `ctid`, organized into hash buckets.
+
+![hash_index.jpg](./attachments/hash_index.jpg)
+
+- **How It Works**: Evaluates the hash function on the lookup constant, jumps directly to the bucket, and compares 32-bit hash codes. Because two different values can share a 32-bit hash (collision), PostgreSQL **always rechecks the actual value in the heap**.
+- **Strengths**: Smaller index footprint and faster lookups than B-Tree when indexing **very wide values** (e.g., 2 KB URLs or long tokens) queried strictly with `=`.
+- **Limitations**:
+  - Supports **only `=`** (no `<`, `>`, `BETWEEN`, `ORDER BY`).
+  - Does **not** support `UNIQUE` constraints, composite (multicolumn) indexes, or `Index-Only Scan`.
+  - Safe and WAL-logged since **PostgreSQL 10** (avoid on legacy versions `< 10`).
+
+```sql
+CREATE INDEX idx_links_url_hash ON short_links USING hash (original_url);
+
+-- Accelerated by Hash index
+SELECT id FROM short_links WHERE original_url = 'https://example.com/very/long/path';
+```
+
+---
+
+#### c. GIN (Generalized Inverted Index)
+
+An **inverted index** designed for columns whose values are composite containers of multiple searchable elements.
+
+![gin_index.jpg](./attachments/gin_index.jpg)
+
+- **How It Works**: Decomposes each row's value into individual elements (JSON keys/values, array items, text lexemes, or 3-character trigrams). A B-Tree stores unique elements, and each element points to a sorted **posting list** (or **posting tree** when large) of heap `ctid`s containing that element.
+- **Read vs. Write Trade-Off**:
+  - **Reads**: Extremely fast for containment (`@>`), array overlap (`&&`), full-text (`@@`), and substring matching (`LIKE '%term%'` via `pg_trgm`).
+  - **Writes**: Expensive because inserting one row may touch dozens or hundreds of posting lists.
+- **Pending List (`fastupdate`)**: Enabled by default (`fastupdate = on`). New entries accumulate in an unsorted **pending list** (up to `gin_pending_list_limit`, default `4 MB`) to keep writes fast. Once full, the next writer (or `VACUUM`) flushes the entire list into the main tree—which can cause sudden tail-latency spikes. Disable `fastupdate = off` if predictable write latency matters more than peak bulk insert throughput.
+- **JSONB Operator Classes** (see [json.md](./json.md)):
+  - `jsonb_ops` (default): Indexes every key and value separately; supports `@>`, `?`, `?|`, `?&`, `@?`, `@@`.
+  - `jsonb_path_ops`: Hashes full key-value paths; typically 20–50% smaller and faster for `@>`, `@?`, `@@`, but does **not** support key-existence (`?`, `?|`, `?&`).
+
+```sql
+-- 1. JSONB containment index (compact)
+CREATE INDEX idx_events_payload_gin ON events USING gin (payload jsonb_path_ops);
+
+-- 2. Array overlap / containment index
+CREATE INDEX idx_articles_tags_gin ON articles USING gin (tags);
+
+-- 3. Full-text search index
+CREATE INDEX idx_articles_fts_gin ON articles USING gin (to_tsvector('english', title || ' ' || body));
+
+-- 4. Substring LIKE '%foo%' / ILIKE index (requires pg_trgm extension)
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX idx_products_name_trgm ON products USING gin (name gin_trgm_ops);
+```
+
+---
+
+#### d. GiST (Generalized Search Tree)
+
+A balanced, extensible tree framework for data that lacks a strict 1D linear sort order (2D geometry, intervals, sets, similarity).
+
+![gist_index.jpg](./attachments/gist_index.jpg)
+
+- **How It Works**: Internal nodes store a **bounding predicate** (such as a minimum bounding rectangle for coordinates or a union interval for ranges) that encloses all keys in its subtree. Because sibling bounding boxes can overlap, a search may descend multiple branches and often produces **lossy** candidates that require a heap recheck.
+- **Exclusive Superpowers**:
+  - **Range Overlaps & Exclusion Constraints**: Enforce invariants like "no two reservations for the same room can overlap in time" (`btree_gist` + `EXCLUDE USING gist`).
+  - **KNN (K-Nearest Neighbor) Ordering**: Efficiently answers `ORDER BY location <-> point(x, y) LIMIT 10` without scanning the whole table.
+- **GiST vs. GIN for Full-Text & Trigrams**:
+  - **GIN**: ~3× faster lookups, ~3× slower builds/updates, larger on disk.
+  - **GiST**: Faster writes, smaller index, supports KNN similarity ordering (`ORDER BY col <-> 'query'`), but slower exact lookups due to lossy signature rechecks.
+
+```sql
+-- Prevent overlapping room bookings using GiST exclusion constraint
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+CREATE TABLE bookings (
+    id         BIGSERIAL PRIMARY KEY,
+    room_id    INT NOT NULL,
+    during     TSTZRANGE NOT NULL,
+    EXCLUDE USING gist (room_id WITH =, during WITH &&)
+);
+
+-- Nearest-neighbor search on PostgreSQL geometric points
+CREATE INDEX idx_stores_location_gist ON stores USING gist (location);
+SELECT id, name FROM stores ORDER BY location <-> point(106.8456, -6.2088) LIMIT 5;
+```
+
+---
+
+#### e. SP-GiST (Space-Partitioned GiST)
+
+A framework for **non-balanced**, disk-based trees that recursively partition the search space into **non-overlapping** regions (quad-trees, k-d trees, radix/prefix trees).
+
+![spgist_index.jpg](./attachments/spgist_index.jpg)
+
+- **How It Works**: Unlike GiST—where sibling bounding boxes may overlap—SP-GiST divides space cleanly so a lookup follows a single deterministic path, avoiding redundant branch exploration on skewed or clustered data.
+- **Best Use Cases**:
+  - IP address / CIDR subnet containment (`inet` / `cidr` with `<<`, `>>`, `&&`).
+  - Prefix-heavy strings (URLs, phone numbers, hierarchical paths with `^@` or `LIKE 'prefix%'`).
+  - 2D points (`point`) and ranges (`range_ops`) with heavy spatial clustering.
+
+```sql
+-- Subnet containment lookups on IP/CIDR columns
+CREATE INDEX idx_access_logs_ip_spgist ON access_logs USING spgist (client_ip);
+
+SELECT * FROM access_logs WHERE client_ip << inet '10.20.0.0/16';
+```
+
+---
+
+#### f. BRIN (Block Range Index)
+
+Stores only lightweight **summary metadata** (default: `min` and `max` values) for contiguous groups of heap pages rather than indexing individual rows.
+
+![brin_index.jpg](./attachments/brin_index.jpg)
+
+- **How It Works**: Groups physical heap pages into fixed blocks controlled by `pages_per_range` (default `128` pages = `1 MB` of table data). When querying `WHERE created_at >= '2026-12-01'`, PostgreSQL skips every page range whose `[min, max]` interval cannot match and uses a **Bitmap Index Scan** + **Bitmap Heap Scan** to scan only the remaining candidate blocks.
+- **Size & Write Advantage**: For a 100 GB append-only log table, a B-Tree on `created_at` can exceed 2–4 GB, whereas a BRIN index is often **< 100 KB** with almost zero insert overhead.
+- **Strict Requirement (Physical Correlation)**: BRIN works **only** when column values correlate strongly with physical row order on disk (check `pg_stats.correlation` near `+1.0` or `-1.0`). Frequent `UPDATE`s, out-of-order inserts, or `VACUUM` space reuse scatter values across pages and destroy BRIN selectivity.
+- **Modern Operator Classes (PostgreSQL 14+)**:
+  - `minmax_multi_ops`: Stores multiple sub-ranges per block range—resilient to occasional out-of-order outlier timestamps.
+  - `bloom_ops`: Stores a Bloom filter per block range—accelerates equality (`=`) on loosely grouped non-monotonic columns (e.g., `tenant_id` in batched imports).
+
+```sql
+-- Check physical correlation before choosing BRIN (want close to 1.0 or -1.0)
+SELECT attname, correlation
+FROM pg_stats
+WHERE tablename = 'audit_logs' AND attname = 'created_at';
+
+-- Standard BRIN with tighter granularity (32 pages = 256 KB per range)
+CREATE INDEX idx_audit_logs_created_brin
+    ON audit_logs USING brin (created_at)
+    WITH (pages_per_range = 32);
+
+-- PostgreSQL 14+ minmax-multi BRIN for mostly-ordered timestamps with outliers
+CREATE INDEX idx_audit_logs_created_multi_brin
+    ON audit_logs USING brin (created_at timestamptz_minmax_multi_ops);
+```
+
+> [!NOTE]
+> **Bonus Contrib Index (`bloom`)**: PostgreSQL also ships the optional `bloom` extension (`CREATE EXTENSION bloom;`), which creates fixed-size Bloom filter signatures across many columns at once. It is useful when queries filter by arbitrary combinations of `=` conditions across 5–10+ columns where creating dozens of composite B-Trees is impractical.
+
+---
+
+### 3. Composite (Multicolumn) Indexes & The ESR Rule
+
+A composite B-Tree index on `(a, b, c)` sorts entries lexicographically: first by `a`, ties broken by `b`, and further ties broken by `c`. Column order is the single most important factor in index effectiveness.
+
+- **Leftmost Prefix Rule**:
+  - An index on `(tenant_id, status, created_at)` accelerates:
+    - `WHERE tenant_id = 42`
+    - `WHERE tenant_id = 42 AND status = 'paid'`
+    - `WHERE tenant_id = 42 AND status = 'paid' AND created_at >= '2026-01-01'`
+  - It is **ineffective** for `WHERE status = 'paid'` or `WHERE created_at >= '2026-01-01'` without `tenant_id` (PostgreSQL 18 introduced B-Tree skip scan for low-cardinality leading columns, but a properly ordered leading column remains vastly faster).
+- **ESR Rule (Equality → Sort → Range)**:
+  1. **Equality (`=`)** columns first: narrows the search to a single contiguous slice of the B-Tree.
+  2. **Sort (`ORDER BY`)** columns next (if no range filter precedes them): rows within the equality slice are already ordered, avoiding an explicit `Sort` node.
+  3. **Range (`>`, `<`, `BETWEEN`, `>=`)** columns last: once a range matches multiple values of column `b`, subsequent column `c` is **not** globally sorted across that range, so PostgreSQL cannot use `c` to stop scanning early or satisfy `ORDER BY c`.
+- **Sort Direction (`ASC` / `DESC` / `NULLS FIRST|LAST`)**:
+  - Single-column B-Trees can be scanned backward (`Index Scan Backward`) at the same speed as forward, so `DESC` is unnecessary on single-column indexes.
+  - Direction **does matter** on composite indexes with mixed sort orders (e.g., `ORDER BY tenant_id ASC, created_at DESC`).
+
+```sql
+-- Target query:
+-- SELECT id, total
+-- FROM orders
+-- WHERE tenant_id = 7 AND status = 'paid' AND created_at >= '2026-11-01'
+-- ORDER BY created_at DESC
+-- LIMIT 20;
+
+-- GOOD: Equality (tenant_id, status) first, then Range/Sort (created_at DESC)
+CREATE INDEX idx_orders_tenant_status_created
+    ON orders (tenant_id, status, created_at DESC);
+
+-- BAD: Range column first prevents efficient filtering on status and breaks sort order
+-- CREATE INDEX idx_orders_bad ON orders (created_at DESC, tenant_id, status);
+```
+
+---
+
+### 4. Covering, Partial, Expression & Unique Indexes
+
+Beyond choosing the access method and column order, PostgreSQL offers four structural index modifiers that dramatically cut index size and heap I/O.
+
+| Pattern                           | Syntax                                       | Primary Benefit                                                                                      | Key Gotcha                                                                                      |
+| :-------------------------------- | :------------------------------------------- | :--------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
+| **Covering (`INCLUDE`)**          | `ON t (a) INCLUDE (b, c)`                    | Enables `Index-Only Scan` without bloating upper B-Tree branch pages or adding columns to uniqueness | Included columns cannot be used in `WHERE` or `ORDER BY`; requires `VACUUM` to keep VM fresh    |
+| **Partial (`WHERE`)**             | `ON t (a) WHERE status = 'open'`             | Shrinks index to only hot/active rows; enforces conditional uniqueness                               | Query `WHERE` must **logically imply** the index predicate or planner ignores it                |
+| **Expression (Functional)**       | `ON t (LOWER(email))`                        | Accelerates transformed/computed filters without modifying table schema                              | Query must repeat the **exact** expression; expression must be `IMMUTABLE`                      |
+| **Unique (`NULLS NOT DISTINCT`)** | `CREATE UNIQUE INDEX ... NULLS NOT DISTINCT` | Enforces data integrity at database level; PG 15+ allows at most one `NULL`                          | Default SQL treats `NULL != NULL` (multiple `NULL`s allowed unless `NULLS NOT DISTINCT` is set) |
+
+```sql
+-- 1. Covering Index: lookup by user_id, return status & total without touching the heap
+CREATE INDEX idx_orders_user_covering
+    ON orders (user_id)
+    INCLUDE (status, total_cents);
+
+-- 2. Partial Index: index only active jobs (e.g., 1% of a 50M-row table)
+CREATE INDEX idx_jobs_pending
+    ON background_jobs (scheduled_at)
+    WHERE status = 'pending';
+
+-- Conditional uniqueness: active users must have unique email; soft-deleted users can share
+CREATE UNIQUE INDEX uq_users_active_email
+    ON users (LOWER(email))
+    WHERE deleted_at IS NULL;
+
+-- 3. Expression Index: case-insensitive lookup (query must use LOWER(email))
+CREATE INDEX idx_users_lower_email ON users (LOWER(email));
+
+-- 4. Unique Index treating NULL as equal (PostgreSQL 15+)
+CREATE UNIQUE INDEX uq_api_keys_tenant_name
+    ON api_keys (tenant_id, key_name)
+    NULLS NOT DISTINCT;
+```
+
+> [!WARNING]
+> **Expression Index Immutability Trap**: Expressions in indexes must be `IMMUTABLE` (same input always produces same output regardless of session settings). For example, `DATE(timestamptz_col)` depends on the session `TimeZone` (`STABLE`, not `IMMUTABLE`) and will fail unless pinned to a zone: `((created_at AT TIME ZONE 'UTC')::date)`.
+
+---
+
+### 5. Production Lifecycle: Locking, Concurrent Builds & Maintenance
+
+Creating, rebuilding, or leaving unused indexes in production directly impacts availability, lock queues, and write latency.
+
+- **Blocking vs. Online Index Creation**:
+  - `CREATE INDEX` acquires a **`SHARE` lock** on the table—concurrent `SELECT`s continue, but **all `INSERT`, `UPDATE`, and `DELETE` queries block** until the build completes.
+  - `CREATE INDEX CONCURRENTLY` acquires a **`SHARE UPDATE EXCLUSIVE` lock**—reads and writes continue without blocking. It performs two table scans and waits for concurrent transactions to finish, so it takes longer and cannot run inside an explicit `BEGIN ... COMMIT` transaction block.
+  - **Invalid Index Cleanup**: If `CREATE INDEX CONCURRENTLY` fails (e.g., unique violation or deadlock), PostgreSQL leaves behind an **`INVALID`** index that still slows down writes while never being used for reads. Inspect `pg_index.indisvalid` and drop/recreate it.
+- **Rebuilding Bloated Indexes Online**: Heavy `UPDATE`/`DELETE` churn fragments B-Tree pages. Since PostgreSQL 12, use `REINDEX INDEX CONCURRENTLY idx_name;` instead of locking the table.
+- **Auditing Unused & Bloated Indexes**: Every unused index wastes disk, pollutes `shared_buffers`, generates WAL, and blocks HOT updates. Periodically audit `pg_stat_user_indexes` (after sufficient uptime to include weekly/monthly batch jobs, and never drop `UNIQUE` or foreign-key-supporting indexes without checking constraints).
+
+#### Interaction
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Admin as Migration / DBA
+    participant PG as PostgreSQL Engine
+    participant App as App Writers (INSERT/UPDATE/DELETE)
+
+    Admin->>PG: CREATE INDEX CONCURRENTLY idx_orders_user ON orders (user_id)
+    Note over PG: Phase 1: Register catalog entry (indisready=false, indisvalid=false)
+    App->>PG: INSERT / UPDATE orders (Proceeds unblocked)
+    PG->>PG: First table scan builds initial index snapshot
+    Note over PG: Phase 2: Mark indisready=true (writers now maintain index)
+    PG->>PG: Second table scan catches up tuples modified during Phase 1
+    Note over PG: Phase 3: Wait for older snapshots, mark indisvalid=true
+    PG-->>Admin: CREATE INDEX complete (Zero write downtime)
+```
+
+```sql
+-- Safe online creation, rebuild, and removal in production
+CREATE INDEX CONCURRENTLY idx_orders_customer ON orders (customer_id);
+REINDEX INDEX CONCURRENTLY idx_orders_customer;
+DROP INDEX CONCURRENTLY idx_orders_old_unused;
+
+-- Find INVALID indexes left behind by failed CONCURRENTLY builds
+SELECT c.relname AS index_name, t.relname AS table_name
+FROM pg_index i
+JOIN pg_class c ON c.oid = i.indexrelid
+JOIN pg_class t ON t.oid = i.indrelid
+WHERE NOT i.indisvalid;
+
+-- Audit large, rarely scanned non-unique indexes
+SELECT
+    s.schemaname,
+    s.relname AS table_name,
+    s.indexrelname AS index_name,
+    s.idx_scan,
+    pg_size_pretty(pg_relation_size(s.indexrelid)) AS index_size
+FROM pg_stat_user_indexes s
+JOIN pg_index i ON i.indexrelid = s.indexrelid
+WHERE NOT i.indisunique
+  AND s.idx_scan < 50
+ORDER BY pg_relation_size(s.indexrelid) DESC;
+```
