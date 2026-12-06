@@ -107,6 +107,7 @@ Unlike C/Go integer enums, Rust enums are tagged unions where each variant holds
 - **`if let`**: Concise sugar when you care about one variant and want to skip boilerplate `_ => ()`.
 - **`let ... else`**: Binds variables in the current scope on match, or **must diverge** (`return`, `continue`, `break`, `panic!`) in the `else` block—ideal for early-return guards.
 - **`while let`**: Loops as long as a pattern keeps matching (e.g., popping from a stack: `while let Some(top) = stack.pop()`).
+- **Match Ergonomics & `.as_ref()`**: Matching a value by value (`match opt { Some(s) => ... }`) **moves** `s: String` out of `opt`, invalidating `opt`. Matching a reference (`match &opt { Some(s) => ... }`) automatically borrows `s: &String` without moving—and `opt.as_ref()` converts `&Option<T>` into `Option<&T>` for chaining combinators without taking ownership.
 
 ```rust
 fn describe_even(opt: Option<i32>) {
@@ -126,6 +127,13 @@ fn main() {
     describe_even(Some(4));
     describe_even(None);
 
+    // Match ergonomics: matching `&name` borrows `&String` instead of moving out
+    let name = Some(String::from("Alice"));
+    if let Some(n) = &name {
+        println!("borrowed name={n}");
+    }
+    println!("name still usable: {name:?}");
+
     let mut stack = vec![1, 2];
     while let Some(top) = stack.pop() {
         print!("{top} ");
@@ -136,6 +144,8 @@ fn main() {
 // Output:
 // 4 is even
 // got None
+// borrowed name=Alice
+// name still usable: Some("Alice")
 // 2 1
 ```
 

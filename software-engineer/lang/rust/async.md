@@ -110,3 +110,22 @@ Concurrency within a single async task uses combinators (`join!`, `select!`/`rac
 - **Async Tasks vs. OS Threads**:
   - **Async tasks**: Best for high-concurrency I/O-bound workloads (thousands of sockets/timers multiplexed on a few threads).
   - **OS threads (`spawn_blocking`)**: Required for CPU-intensive computation or blocking syscalls—calling `std::thread::sleep` or synchronous file/network I/O inside an `async fn` stalls the entire executor worker thread and starves sibling tasks.
+- **Never Hold `std::sync::MutexGuard` Across `.await`**:
+  - `std::sync::MutexGuard` is `!Send` (locks must unlock on the same OS thread that locked them). Holding one across `.await` fails multi-threaded `tokio::spawn` compilation (`future cannot be sent between threads safely`) and can deadlock an executor thread.
+  - **Fix**: Limit the synchronous lock to an inner `{ ... }` block so the guard drops _before_ `.await`, or use a runtime's async mutex (`tokio::sync::Mutex`) only when a lock truly must span I/O.
+
+```rust
+use std::sync::{Arc, Mutex};
+
+async fn update_and_send(state: Arc<Mutex<Vec<String>>>, msg: String) {
+    // 1. Acquire sync Mutex inside a tight block so MutexGuard drops BEFORE .await
+    let snapshot_len = {
+        let mut guard = state.lock().expect("mutex not poisoned");
+        guard.push(msg);
+        guard.len()
+    }; // `guard` dropped here -> Future remains `Send`
+
+    // 2. Safe to `.await` now without holding the OS mutex
+    println!("len before await={snapshot_len}");
+}
+```

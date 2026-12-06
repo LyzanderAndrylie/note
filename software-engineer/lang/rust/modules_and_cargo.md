@@ -74,6 +74,7 @@ Everything in Rust is **private to its parent module** by default; child modules
 `Cargo.toml` customizes debug/release compilation profiles and lets multi-crate repositories share one `Cargo.lock` and `target/` directory via workspaces.
 
 - **Release Profiles**: `[profile.dev]` defaults to `opt-level = 0` (fast compiles), while `[profile.release]` defaults to `opt-level = 3`. Setting `panic = "abort"` shrinks binary size by omitting stack-unwinding tables.
+- **Dependencies & Feature Flags**: Add crates via `cargo add serde --features derive`. Declare optional compile-time flags under `[features]` in `Cargo.toml` and guard code with `#[cfg(feature = "metrics")]`.
 - **Workspaces**: A root `Cargo.toml` with `[workspace] members = ["adder", "add_one"]` shares a single `Cargo.lock` and compiled dependency cache across sibling crates.
 
 ```toml

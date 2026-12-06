@@ -42,6 +42,19 @@ Traits define shared interfaces with optional default method bodies, compile-tim
   - Blanket impls (`impl<T: Display> ToString for T`) implement a trait for every type satisfying another trait.
 - **Orphan Rule (Coherence)**: You can write `impl Trait for Type` **only if either `Trait` or `Type` is defined in your crate**—preventing two dependencies from writing conflicting implementations for the same `(Trait, Type)` pair. (Bypass via the Newtype pattern in [unsafe_and_advanced.md](./unsafe_and_advanced.md).)
 
+#### a. Standard Derivable and Conversion Traits
+
+Structs do not automatically support equality, hashing, cloning, or default values—opt in via `#[derive(...)]` or explicit `impl` blocks.
+
+| Trait                         | Purpose / Key Subtlety                                                                              |
+| :---------------------------- | :-------------------------------------------------------------------------------------------------- |
+| `Debug` vs. `Display`         | `Debug` (`{:?}`) is derivable for devs; `Display` (`{}`) is manual for user-facing text             |
+| `Clone` vs. `Copy`            | `Clone` = explicit `.clone()`; `Copy` = implicit stack bitwise copy (requires `Clone`)              |
+| `PartialEq` vs. `Eq` & `Hash` | `f64` implements `PartialEq` but **not** `Eq`/`Hash` because `NaN != NaN` (cannot be `HashMap` key) |
+| `Default`                     | Provides `T::default()` zero/initial values (usable with `..Default::default()`)                    |
+| `From<T>` / `Into<U>`         | Implement `From<T>` and get `Into<U>` for free via stdlib blanket impl; powers `?`                  |
+| `AsRef<str>` / `AsRef<Path>`  | Accepts both owned (`String`, `PathBuf`) and borrowed (`&str`, `&Path`) inputs cleanly              |
+
 ---
 
 ### 3. Static Dispatch vs. Dynamic Dispatch (`dyn Trait`)

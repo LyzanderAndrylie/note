@@ -138,3 +138,85 @@ Concurrency safety in Rust is encoded in two compiler-enforced marker traits rat
 - **Automatic Composition**: Any struct whose fields are all `Send` / `Sync` automatically implements `Send` / `Sync`.
 - **Why `Mutex<T>` Upgrades `T: Send` → `Sync`**: Even if `T` is not `Sync` (for example `RefCell` or an unsynchronized counter), `Mutex<T>` serializes access to one thread at a time, making `Mutex<T>: Sync` whenever `T: Send`.
 - **Manual Implementation Is `unsafe`**: Implementing `Send` or `Sync` yourself (e.g., around raw pointers) requires `unsafe impl`, promising the compiler you upheld thread-safety invariants manually.
+
+#### a. Safe Globals (`OnceLock` / `LazyLock`) and Atomics
+
+Avoid `unsafe` `static mut` for global singletons or lock-free counters; the standard library provides safe thread-aware primitives instead.
+
+- **`std::sync::LazyLock<T>` / `OnceLock<T>`**: Thread-safe one-time runtime initialization for global configs, regexes, or pools (`static CONFIG: LazyLock<String> = LazyLock::new(|| ...);`).
+- **`std::sync::atomic::AtomicUsize` / `AtomicBool`**: Lock-free shared counters/flags using explicit memory ordering (`Ordering::Relaxed` for counters, `Ordering::Acquire`/`Release` or `SeqCst` for cross-thread synchronization).
+
+---
+
+### 5. Multithreaded TCP Server and Graceful ThreadPool Shutdown (Chapter 21)
+
+Chapter 21 ties ownership, traits, channels, `Arc<Mutex<T>>`, and `Drop` together into a bounded-concurrency TCP web server that drains in-flight work cleanly on shutdown.
+
+- **TCP Listener (`std::net::TcpListener`)**: `TcpListener::bind("127.0.0.1:7878")?` yields incoming `TcpStream` connections via `.incoming()`; wrap each stream in `BufReader::new(&stream)` to parse HTTP request lines and write responses via `stream.write_all(...)`.
+- **Bounded `ThreadPool` Architecture**:
+  - Store boxed closures as `type Job = Box<dyn FnOnce() + Send + 'static>;`.
+  - Share one `mpsc::Receiver<Job>` across `N` worker threads via `Arc<Mutex<mpsc::Receiver<Job>>>`.
+  - **Lock Scope Gotcha**: In each worker loop, write `let message = receiver.lock().expect("...").recv();` (not `while let Ok(job) = receiver.lock()...recv()`) so the temporary `MutexGuard` drops **before** executing `job()`—otherwise only one worker can run at a time!
+- **Graceful Shutdown via `Drop`**: Hold `sender: Option<mpsc::Sender<Job>>` and worker handles as `Option<JoinHandle<()>>`. In `impl Drop for ThreadPool`, call `drop(self.sender.take())` to close the channel (causing every worker's `recv()` to return `Err` and exit its loop), then `.take()` and `.join()` each worker handle.
+
+```rust
+use std::sync::{mpsc, Arc, Mutex};
+use std::thread;
+
+type Job = Box<dyn FnOnce() + Send + 'static>;
+
+pub struct ThreadPool {
+    workers: Vec<Option<thread::JoinHandle<()>>>,
+    sender: Option<mpsc::Sender<Job>>,
+}
+
+impl ThreadPool {
+    pub fn new(size: usize) -> Self {
+        let (sender, receiver) = mpsc::channel::<Job>();
+        let receiver = Arc::new(Mutex::new(receiver));
+        let mut workers = Vec::with_capacity(size);
+
+        for id in 0..size {
+            let rx = Arc::clone(&receiver);
+            let handle = thread::spawn(move || loop {
+                // MutexGuard drops at the semicolon, BEFORE job() executes
+                let message = rx.lock().expect("mutex not poisoned").recv();
+
+                match message {
+                    Ok(job) => {
+                        println!("Worker {id} executing job");
+                        job();
+                    }
+                    Err(_) => {
+                        println!("Worker {id} shutting down");
+                        break;
+                    }
+                }
+            });
+            workers.push(Some(handle));
+        }
+
+        Self { workers, sender: Some(sender) }
+    }
+
+    pub fn execute<F: FnOnce() + Send + 'static>(&self, f: F) {
+        if let Some(tx) = &self.sender {
+            tx.send(Box::new(f)).expect("worker threads alive");
+        }
+    }
+}
+
+impl Drop for ThreadPool {
+    fn drop(&mut self) {
+        // 1. Drop sender so workers observe channel closure (Err)
+        drop(self.sender.take());
+
+        // 2. Join every worker to let in-flight jobs finish cleanly
+        for handle in &mut self.workers {
+            if let Some(h) = handle.take() {
+                h.join().expect("worker joined cleanly");
+            }
+        }
+    }
+}
+```

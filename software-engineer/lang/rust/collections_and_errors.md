@@ -70,7 +70,7 @@ fn main() {
 
 // Output:
 // bytes=18, chars=6
-// first_two=न म (without space: नम)
+// first_two=नम
 ```
 
 ---
@@ -116,10 +116,12 @@ Rust reserves `panic!` for unrecoverable bugs or broken contracts and uses `Resu
 The `?` operator replaces repetitive `match` error boilerplate and automatically converts error types via `From`.
 
 - **How `?` Works**: On `Ok(v)` / `Some(v)`, unwraps `v`; on `Err(e)` / `None`, returns early from the enclosing function after calling `From::from(e)` to convert into the caller's error type (so `fn main() -> Result<(), Box<dyn Error>>` works seamlessly).
+- **Turbofish Syntax (`::<T>`)**: When type inference cannot deduce a generic return type (such as `.parse()` or `.collect()`), supply the target type explicitly with `::<T>` (e.g., `"42".parse::<u32>()`, `iter.collect::<Vec<_>>()`).
 
 | Combinator                   | Input (`Option`/`Result`) | Purpose                                               |
 | :--------------------------- | :------------------------ | :---------------------------------------------------- |
 | `.map(\|v\| ...)`            | `Ok(v)` / `Some(v)`       | Transform inner value, leaving `Err`/`None` untouched |
+| `.map_err(\|e\| ...)`        | `Result<T, E>`            | Transform error type `E` into `E2` before `?`         |
 | `.and_then(\|v\| ...)`       | `Ok(v)` / `Some(v)`       | Chain another `Option`/`Result`-returning call        |
 | `.ok_or(err)`                | `Option<T>`               | Convert `None` into `Err(err)` so `?` can propagate   |
 | `.unwrap_or_else(\|e\| ...)` | `Result<T, E>`            | Compute fallback value lazily on `Err`                |
@@ -153,4 +155,56 @@ fn main() {
 
 // Output:
 // ok=Ok(8080), err=Err(Parse(ParseIntError { kind: InvalidDigit }))
+```
+
+---
+
+### 6. CLI Arguments, Environment, and Buffered File I/O (Chapter 12)
+
+Chapter 12 (`minigrep`) establishes Rust's idiomatic CLI architecture: keep `main()` thin for argument parsing and exit codes, and move testable logic into `run(...) -> Result<(), Box<dyn Error>>`.
+
+- **CLI Args & Env**: `std::env::args()` returns an iterator of `String`s (`args.next()` skips binary path at index 0; panics on invalid UTF-8—use `args_os()` for arbitrary OS bytes). `std::env::var("KEY").is_ok()` checks environment flags.
+- **File I/O**: `std::fs::read_to_string(path)` reads an entire UTF-8 file in one call; for streaming large files or sockets, wrap `File` in `BufReader` (`std::io::BufRead` for `.lines()`) or `BufWriter` (`std::io::Write`).
+- **Standard Streams & Exit Codes**: Write normal output to `println!` (`stdout`) and diagnostics/errors to `eprintln!` (`stderr`), exiting with `std::process::exit(1)` on error.
+
+```rust
+use std::env;
+use std::error::Error;
+use std::fs::File;
+use std::io::{BufRead, BufReader};
+use std::process;
+
+fn count_matching_lines(path: &str, query: &str) -> Result<usize, Box<dyn Error>> {
+    let file = File::open(path)?;
+    let reader = BufReader::new(file);
+    let ignore_case = env::var("IGNORE_CASE").is_ok();
+
+    let mut matches = 0;
+    for line in reader.lines() {
+        let line = line?;
+        let found = if ignore_case {
+            line.to_lowercase().contains(&query.to_lowercase())
+        } else {
+            line.contains(query)
+        };
+        if found {
+            matches += 1;
+        }
+    }
+
+    Ok(matches)
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 3 {
+        eprintln!("Usage: {} <query> <file_path>", args[0]);
+        process::exit(1);
+    }
+
+    if let Err(e) = count_matching_lines(&args[2], &args[1]).map(|n| println!("matches={n}")) {
+        eprintln!("Application error: {e}");
+        process::exit(1);
+    }
+}
 ```
