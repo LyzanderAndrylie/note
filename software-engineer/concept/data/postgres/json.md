@@ -262,13 +262,13 @@ flowchart TD
 
 ### Operator Summary
 
-| Operator  | Left Type | Right Type | Description                           | GIN Indexable                        |
-| :-------- | :-------- | :--------- | :------------------------------------ | :----------------------------------- |
-| **`@>`**  | `jsonb`   | `jsonb`    | Does left JSONB contain right JSONB?  | Yes (`jsonb_ops` & `jsonb_path_ops`) |
-| **`<@`**  | `jsonb`   | `jsonb`    | Is left JSONB contained within right? | Yes (`jsonb_ops` & `jsonb_path_ops`) |
-| **`?`**   | `jsonb`   | `text`     | Does the top-level string/key exist?  | Yes (`jsonb_ops` only)               |
-| **`?\|`** | `jsonb`   | `text[]`   | Does **any** of these keys exist?     | Yes (`jsonb_ops` only)               |
-| **`?&`**  | `jsonb`   | `text[]`   | Do **all** of these keys exist?       | Yes (`jsonb_ops` only)               |
+| Operator  | Left Type | Right Type | Description                                       | GIN Indexable                        |
+| :-------- | :-------- | :--------- | :------------------------------------------------ | :----------------------------------- |
+| **`@>`**  | `jsonb`   | `jsonb`    | Does left JSONB contain right JSONB?              | Yes (`jsonb_ops` & `jsonb_path_ops`) |
+| **`<@`**  | `jsonb`   | `jsonb`    | Is left JSONB contained within right?             | Yes (`jsonb_ops` & `jsonb_path_ops`) |
+| **`?`**   | `jsonb`   | `text`     | Does the top-level string/key exist?              | Yes (`jsonb_ops` only)               |
+| **`?\|`** | `jsonb`   | `text[]`   | Do **any** of these top-level strings/keys exist? | Yes (`jsonb_ops` only)               |
+| **`?&`**  | `jsonb`   | `text[]`   | Do **all** of these top-level strings/keys exist? | Yes (`jsonb_ops` only)               |
 
 ---
 
@@ -831,6 +831,14 @@ FROM customer_orders
 WHERE payload @@ '$.total > 100';
 ```
 
+> [!TIP]
+>
+> **Performance & Indexing with `@?` and `@@`**
+>
+> - **Equality checks inside arrays/nested paths** (e.g., `$.items[*] ? (@.sku == "SKU-A1")`): `@?` / `@@` + **GIN** works great and is much cleaner than unnesting.
+> - **Range filters on a known scalar field** (like `$.total > 100`): GIN indexes cannot accelerate range comparisons (`>`, `<`, `>=`, `<=`)—use `(payload->>'total')::numeric > 100` with a **B-Tree expression index** instead of `@@` + GIN.
+> - **Prefer `@?` / `@@` over functions**: Always use `@?` / `@@` in `WHERE` clauses rather than `jsonb_path_exists()` / `jsonb_path_match()` if you want GIN index support.
+
 ---
 
 ## 6. Indexing Strategies for JSONB
@@ -844,10 +852,10 @@ flowchart TD
     Start["How do you query your JSONB column?"] --> Q1{"Is it a known, fixed field<br/>(e.g., metadata->>'user_id')?"}
 
     Q1 -->|"Yes"| BTree["B-Tree Expression Index<br/>CREATE INDEX ... ((payload->>'user_id'))"]
-    Q1 -->|"No, dynamic/ad-hoc fields"| Q2{"Do you need top-level key existence (?, ?\|)<br/>or only containment (@>)?"}
+    Q1 -->|"No, dynamic/ad-hoc fields"| Q2{"Do you need top-level key existence (?, ?&#124;, ?&)<br/>or only containment (@>)?"}
 
     Q2 -->|"Only containment (@>)"| PathOps["GIN (jsonb_path_ops)<br/>- 40-60% smaller index<br/>- Faster containment lookups"]
-    Q2 -->|"Need existence (?, ?\|) AND containment"| DefaultOps["GIN (jsonb_ops - default)<br/>- Complete operator coverage<br/>- Larger index footprint"]
+    Q2 -->|"Need existence (?, ?&#124;, ?&) AND containment"| DefaultOps["GIN (jsonb_ops - default)<br/>- Complete operator coverage<br/>- Larger index footprint"]
 ```
 
 ---
@@ -952,4 +960,7 @@ flowchart TD
 
 > [!WARNING]
 >
-> **3. Selecting Unneeded Massive JSON Columns**: Running `SELECT *` on a table with multi-megabyte JSONB columns pulls all out-of-line TOAST data across disk and network, degrading cache efficiency and query throughput. Always select specific extracted keys: `SELECT id, payload->>'status' FROM ...`.
+> **3. Selecting Unneeded Massive JSON Columns**: When a row exceeds ~2 KB, PostgreSQL compresses large values and moves them out-of-line into a hidden **TOAST** (_The Oversized-Attribute Storage Technique_) table, leaving an 18-byte pointer in the main row. Running `SELECT *` forces PostgreSQL to fetch and decompress all TOAST chunks from disk and send megabytes over the network.
+>
+> - **Omit the JSONB column** (`SELECT id, reference FROM ...`) whenever you don't need it so PostgreSQL never follows the TOAST pointer.
+> - **Subtle caveat**: Extracting a single key (`SELECT id, payload->>'status'`) avoids sending the full blob over the network, **but** still detoasts/decompresses `payload` on disk/CPU. For frequently queried fields on large documents, promote them to regular (or generated) columns.
