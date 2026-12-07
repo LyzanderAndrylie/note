@@ -37,6 +37,9 @@ PostgreSQL does **not** use clustered tables (unlike MySQL InnoDB's clustered pr
   - **HOT Optimization**: If an `UPDATE` modifies **only non-indexed columns** and the new tuple fits on the **same 8 KB heap page**, PostgreSQL skips all index updates and chains the old tuple to the new tuple inside the heap page via `t_ctid`.
   - Adding redundant indexes directly hurts write throughput because any index touching a frequently updated column disables HOT updates for that column.
 
+> [!IMPORTANT]
+> **When `Index-Only Scan` Actually Skips the Heap**: An `Index-Only Scan` is only possible when **every column referenced by the query** (`SELECT`, `WHERE`, `ORDER BY`, etc.) is present in the index (as key or `INCLUDE` columns). If any selected or filtered column is missing from the index (e.g., `SELECT *`), PostgreSQL falls back to a regular `Index Scan` and must fetch the heap pages into `shared_buffers`. Even when all columns are covered, any heap page not marked `all-visible` in the Visibility Map still requires a heap fetch (`Heap Fetches > 0` in `EXPLAIN ANALYZE`) to verify MVCC visibility.
+
 #### Interaction
 
 ```mermaid
@@ -57,14 +60,14 @@ flowchart LR
 
 PostgreSQL supports pluggable index access methods via `CREATE INDEX ... USING <method>`. Choosing the right access method depends on the **data type**, **query operators**, **physical data ordering**, and **read/write ratio**.
 
-| Index Type           | Underlying Structure                                        | Supported Operators                                                  | Best Use Case                                                                                           | Relative Size                                                                          | Write Cost   | Supports `UNIQUE` / `Index-Only` |
-| :------------------- | :---------------------------------------------------------- | :------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------- | :----------- | :------------------------------- |
-| **B-Tree** (default) | Balanced Lehman-Yao B+-Tree                                 | `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`, `IN`, `IS NULL`, prefix `LIKE` | General-purpose equality, ranges, sorting (`ORDER BY`), primary/unique keys                             | Medium                                                                                 | Low–Medium   | Yes / Yes                        |
-| **Hash**             | Linear hash buckets (32-bit hash)                           | `=` only                                                             | Pure equality on long scalar values (URLs, SHA hashes)                                                  | Small–Medium                                                                           | Low          | No / No                          |
-| **GIN**              | Inverted index (key B-Tree + posting lists/trees)           | `@>`, `<@`, `?`, `?                                                  | `, `?&`, `&&`, `@@`, `@?`                                                                               | Multi-valued data: `jsonb`, arrays, full-text (`tsvector`), `pg_trgm` substring `LIKE` | Medium–Large | High (batched via pending list)  | No / No |
-| **GiST**             | Lossy balanced search tree (R-Tree / bounding boxes)        | `&&`, `@>`, `<@`, `<<`, `>>`, `<->` (KNN), `@@`                      | Geospatial (PostGIS), range types, exclusion constraints, nearest-neighbor (`KNN`), write-heavy trigram | Small–Medium                                                                           | Medium       | No / Yes (selected opclasses)    |
-| **SP-GiST**          | Non-balanced space-partitioned trees (radix/trie/quad-tree) | `=`, `<`, `>`, `&&`, `@>`, `<@`, `^@`, `<->`                         | Naturally clustered/hierarchical keys: IP (`inet`), phone prefixes, 2D points, text prefixes            | Small–Medium                                                                           | Low–Medium   | No / Yes (selected opclasses)    |
-| **BRIN**             | Min/max (or bloom) summary per page block range             | `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`                                 | Huge append-only tables physically correlated with disk order (`created_at`, serial `id`)               | Tiny (KB vs GB)                                                                        | Negligible   | No / No                          |
+| Index Type           | Underlying Structure                                        | Supported Operators                                                  | Best Use Case                                                                                           | Relative Size | Write Cost                      | Supports `UNIQUE` / `Index-Only` |
+| :------------------- | :---------------------------------------------------------- | :------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ | :------------ | :------------------------------ | :------------------------------- |
+| **B-Tree** (default) | Balanced Lehman-Yao B+-Tree                                 | `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`, `IN`, `IS NULL`, prefix `LIKE` | General-purpose equality, ranges, sorting (`ORDER BY`), primary/unique keys                             | Medium        | Low–Medium                      | Yes / Yes                        |
+| **Hash**             | Linear hash buckets (32-bit hash)                           | `=` only                                                             | Pure equality on long scalar values (URLs, SHA hashes)                                                  | Small–Medium  | Low                             | No / No                          |
+| **GIN**              | Inverted index (key B-Tree + posting lists/trees)           | `@>`, `<@`, `?`, `?\|`, `?&`, `&&`, `@@`, `@?`                       | Multi-valued data: `jsonb`, arrays, full-text (`tsvector`), `pg_trgm` substring `LIKE`                  | Medium–Large  | High (batched via pending list) | No / No                          |
+| **GiST**             | Lossy balanced search tree (R-Tree / bounding boxes)        | `&&`, `@>`, `<@`, `<<`, `>>`, `<->` (KNN), `@@`                      | Geospatial (PostGIS), range types, exclusion constraints, nearest-neighbor (`KNN`), write-heavy trigram | Small–Medium  | Medium                          | No / Yes (selected opclasses)    |
+| **SP-GiST**          | Non-balanced space-partitioned trees (radix/trie/quad-tree) | `=`, `<`, `>`, `&&`, `@>`, `<@`, `^@`, `<->`                         | Naturally clustered/hierarchical keys: IP (`inet`), phone prefixes, 2D points, text prefixes            | Small–Medium  | Low–Medium                      | No / Yes (selected opclasses)    |
+| **BRIN**             | Min/max (or bloom) summary per page block range             | `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`                                 | Huge append-only tables physically correlated with disk order (`created_at`, serial `id`)               | Tiny (KB vs GB) | Negligible                    | No / No                          |
 
 #### Interaction
 
@@ -102,9 +105,15 @@ The default and most versatile index type in PostgreSQL, implemented as a **Lehm
 -- Standard B-Tree index (USING btree is optional)
 CREATE INDEX idx_orders_created_at ON orders (created_at);
 
+-- Check current database collation
+SELECT datname, datcollate FROM pg_database WHERE datname = current_database();
+
 -- B-Tree supporting LIKE 'abc%' under non-C locales (e.g., en_US.UTF-8)
 CREATE INDEX idx_users_username_prefix ON users (username text_pattern_ops);
 ```
+
+> [!NOTE]
+> **Why `C`/`POSIX` Collation Matters for `LIKE 'prefix%'`**: `C` (aliased as `POSIX`) is the standard Unix locale that sorts strings strictly **byte-by-byte** (raw ASCII / UTF-8 code-point order). To use a B-Tree for `LIKE 'abc%'`, PostgreSQL rewrites it into a range scan (`>= 'abc' AND < 'abd'`), which is only guaranteed to stay contiguous under byte-wise ordering. Linguistic locales like `en_US.UTF-8` use dictionary rules (ignoring punctuation or interleaving case), so PostgreSQL ignores a standard B-Tree for `LIKE 'abc%'` unless the index uses `text_pattern_ops` / `varchar_pattern_ops` to enforce byte-by-byte ordering.
 
 ---
 
@@ -114,7 +123,7 @@ Stores only a **32-bit hash code** of the indexed value alongside the heap `ctid
 
 ![hash_index.jpg](./attachments/hash_index.jpg)
 
-- **How It Works**: Evaluates the hash function on the lookup constant, jumps directly to the bucket, and compares 32-bit hash codes. Because two different values can share a 32-bit hash (collision), PostgreSQL **always rechecks the actual value in the heap**.
+- **How It Works**: Evaluates the hash function on the lookup constant, jumps directly to the bucket, and compares 32-bit hash codes. Because the index does **not** store the original column value (only `(32-bit hash, ctid)`) and two different values can collide on a 32-bit hash, PostgreSQL **always fetches the target heap page into `shared_buffers`** to recheck the actual column value and verify MVCC visibility (`xmin`/`xmax`)—which is why `Index-Only Scan` is never supported.
 - **Strengths**: Smaller index footprint and faster lookups than B-Tree when indexing **very wide values** (e.g., 2 KB URLs or long tokens) queried strictly with `=`.
 - **Limitations**:
   - Supports **only `=`** (no `<`, `>`, `BETWEEN`, `ORDER BY`).
