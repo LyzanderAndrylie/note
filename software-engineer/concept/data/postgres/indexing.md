@@ -146,7 +146,12 @@ An **inverted index** designed for columns whose values are composite containers
 
 ![gin_index.jpg](./attachments/gin_index.jpg)
 
-- **How It Works**: Decomposes each row's value into individual elements (JSON keys/values, array items, text lexemes, or 3-character trigrams). A B-Tree stores unique elements, and each element points to a sorted **posting list** (or **posting tree** when large) of heap `ctid`s containing that element.
+- **How It Works**: Decomposes each row's value into individual elements (JSON keys/values, array items, text lexemes, or 3-character trigrams). An **Entry B-Tree** stores unique sorted keys, and each leaf entry maps its key to sorted, varbyte-compressed heap `ctid`s:
+  - **Posting List (inline)**: When a key matches few rows, its `ctid` list is stored directly inside the Entry B-Tree leaf tuple.
+  - **Posting Tree (separate B-Tree of `ctid`s)**: When a high-frequency key's posting list exceeds ~1/3 of an 8 KB page (~2.7 KB), GIN promotes it into its own B-Tree keyed by `ctid` and stores a root block pointer in the Entry B-Tree leaf.
+
+![gin_tree_structure.jpg](./attachments/gin_tree_structure.jpg)
+
 - **Read vs. Write Trade-Off**:
   - **Reads**: Extremely fast for containment (`@>`), array overlap (`&&`), full-text (`@@`), and substring matching (`LIKE '%term%'` via `pg_trgm`).
   - **Writes**: Expensive because inserting one row may touch dozens or hundreds of posting lists.
