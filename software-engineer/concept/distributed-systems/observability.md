@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Nov 12, 2026               |
-| Last Updated  | Dec 4, 2026                |
+| Last Updated  | Dec 6, 2026                |
 
 ## References
 
@@ -15,6 +15,8 @@
 - [Grafana Loki Documentation](https://grafana.com/docs/loki/latest/): Architecture, log stream indexing model, and LogQL syntax
 - [Prometheus Documentation](https://prometheus.io/docs/introduction/overview/): Dimensional metrics data model, instrument types, and PromQL fundamentals
 - [W3C Trace Context Specification](https://www.w3.org/TR/trace-context/): Standard HTTP headers (`traceparent`, `tracestate`) for distributed context propagation
+- [loki.md](./loki.md): Deep dive into Grafana Loki architecture, TSDB v13 storage, structured metadata, and operations
+- [logql.md](./logql.md): Complete LogQL reference for log pipelines, parsers, metric queries, and query optimization
 - [outbox.md](./outbox.md): Reliable message publication across distributed systems requiring end-to-end trace propagation
 - [dlq.md](./dlq.md): Dead-letter queue processing requiring tracing and error monitoring
 - [backpressure.md](./backpressure.md): Rate monitoring and saturation metrics in distributed pipelines
