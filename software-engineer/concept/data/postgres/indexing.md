@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Dec 6, 2026                |
-| Last Updated  | Dec 6, 2026                |
+| Last Updated  | Dec 7, 2026                |
 
 ## References
 
@@ -17,6 +17,7 @@
 - [row_oriented_heap.md](./row_oriented_heap.md): 8 KB heap page layout, line pointers, physical `ctid` addresses, and `shared_buffers`
 - [mvcc.md](./mvcc.md): Tuple visibility (`xmin`/`xmax`), snapshots, dead tuples, and `VACUUM` mechanics
 - [json.md](./json.md): Deep dive into `jsonb` storage, containment operators, and GIN `jsonb_ops` vs `jsonb_path_ops`
+- [array.md](./array.md): Native PostgreSQL array types, operators (`@>`, `<@`, `&&`, `ANY`/`ALL`), functions, and GIN `array_ops` / `intarray` indexing
 - [advance_query.md](./advance_query.md): Advanced SQL patterns (`DISTINCT ON`, `ON CONFLICT`, `LATERAL`) that rely heavily on targeted indexes
 
 ## Description
@@ -60,14 +61,14 @@ flowchart LR
 
 PostgreSQL supports pluggable index access methods via `CREATE INDEX ... USING <method>`. Choosing the right access method depends on the **data type**, **query operators**, **physical data ordering**, and **read/write ratio**.
 
-| Index Type           | Underlying Structure                                        | Supported Operators                                                  | Best Use Case                                                                                           | Relative Size | Write Cost                      | Supports `UNIQUE` / `Index-Only` |
-| :------------------- | :---------------------------------------------------------- | :------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ | :------------ | :------------------------------ | :------------------------------- |
-| **B-Tree** (default) | Balanced Lehman-Yao B+-Tree                                 | `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`, `IN`, `IS NULL`, prefix `LIKE` | General-purpose equality, ranges, sorting (`ORDER BY`), primary/unique keys                             | Medium        | Low–Medium                      | Yes / Yes                        |
-| **Hash**             | Linear hash buckets (32-bit hash)                           | `=` only                                                             | Pure equality on long scalar values (URLs, SHA hashes)                                                  | Small–Medium  | Low                             | No / No                          |
-| **GIN**              | Inverted index (key B-Tree + posting lists/trees)           | `@>`, `<@`, `?`, `?\|`, `?&`, `&&`, `@@`, `@?`                       | Multi-valued data: `jsonb`, arrays, full-text (`tsvector`), `pg_trgm` substring `LIKE`                  | Medium–Large  | High (batched via pending list) | No / No                          |
-| **GiST**             | Lossy balanced search tree (R-Tree / bounding boxes)        | `&&`, `@>`, `<@`, `<<`, `>>`, `<->` (KNN), `@@`                      | Geospatial (PostGIS), range types, exclusion constraints, nearest-neighbor (`KNN`), write-heavy trigram | Small–Medium  | Medium                          | No / Yes (selected opclasses)    |
-| **SP-GiST**          | Non-balanced space-partitioned trees (radix/trie/quad-tree) | `=`, `<`, `>`, `&&`, `@>`, `<@`, `^@`, `<->`                         | Naturally clustered/hierarchical keys: IP (`inet`), phone prefixes, 2D points, text prefixes            | Small–Medium  | Low–Medium                      | No / Yes (selected opclasses)    |
-| **BRIN**             | Min/max (or bloom) summary per page block range             | `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`                                 | Huge append-only tables physically correlated with disk order (`created_at`, serial `id`)               | Tiny (KB vs GB) | Negligible                    | No / No                          |
+| Index Type           | Underlying Structure                                        | Supported Operators                                                  | Best Use Case                                                                                           | Relative Size   | Write Cost                      | Supports `UNIQUE` / `Index-Only` |
+| :------------------- | :---------------------------------------------------------- | :------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ | :-------------- | :------------------------------ | :------------------------------- |
+| **B-Tree** (default) | Balanced Lehman-Yao B+-Tree                                 | `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`, `IN`, `IS NULL`, prefix `LIKE` | General-purpose equality, ranges, sorting (`ORDER BY`), primary/unique keys                             | Medium          | Low–Medium                      | Yes / Yes                        |
+| **Hash**             | Linear hash buckets (32-bit hash)                           | `=` only                                                             | Pure equality on long scalar values (URLs, SHA hashes)                                                  | Small–Medium    | Low                             | No / No                          |
+| **GIN**              | Inverted index (key B-Tree + posting lists/trees)           | `@>`, `<@`, `?`, `?\|`, `?&`, `&&`, `@@`, `@?`                       | Multi-valued data: `jsonb`, arrays, full-text (`tsvector`), `pg_trgm` substring `LIKE`                  | Medium–Large    | High (batched via pending list) | No / No                          |
+| **GiST**             | Lossy balanced search tree (R-Tree / bounding boxes)        | `&&`, `@>`, `<@`, `<<`, `>>`, `<->` (KNN), `@@`                      | Geospatial (PostGIS), range types, exclusion constraints, nearest-neighbor (`KNN`), write-heavy trigram | Small–Medium    | Medium                          | No / Yes (selected opclasses)    |
+| **SP-GiST**          | Non-balanced space-partitioned trees (radix/trie/quad-tree) | `=`, `<`, `>`, `&&`, `@>`, `<@`, `^@`, `<->`                         | Naturally clustered/hierarchical keys: IP (`inet`), phone prefixes, 2D points, text prefixes            | Small–Medium    | Low–Medium                      | No / Yes (selected opclasses)    |
+| **BRIN**             | Min/max (or bloom) summary per page block range             | `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`                                 | Huge append-only tables physically correlated with disk order (`created_at`, serial `id`)               | Tiny (KB vs GB) | Negligible                      | No / No                          |
 
 #### Interaction
 
@@ -150,13 +151,24 @@ An **inverted index** designed for columns whose values are composite containers
   - **Reads**: Extremely fast for containment (`@>`), array overlap (`&&`), full-text (`@@`), and substring matching (`LIKE '%term%'` via `pg_trgm`).
   - **Writes**: Expensive because inserting one row may touch dozens or hundreds of posting lists.
 - **Pending List (`fastupdate`)**: Enabled by default (`fastupdate = on`). New entries accumulate in an unsorted **pending list** (up to `gin_pending_list_limit`, default `4 MB`) to keep writes fast. Once full, the next writer (or `VACUUM`) flushes the entire list into the main tree—which can cause sudden tail-latency spikes. Disable `fastupdate = off` if predictable write latency matters more than peak bulk insert throughput.
-- **JSONB Operator Classes** (see [json.md](./json.md)):
-  - `jsonb_ops` (default): Indexes every key and value separately; supports `@>`, `?`, `?|`, `?&`, `@?`, `@@`.
-  - `jsonb_path_ops`: Hashes full key-value paths; typically 20–50% smaller and faster for `@>`, `@?`, `@@`, but does **not** support key-existence (`?`, `?|`, `?&`).
+- **JSONB Operator Classes** (see [json.md](./json.md); requires `jsonb`—plain text `json` cannot use GIN directly):
+  - `jsonb_ops` (default): Indexes every key and scalar value separately; supports `@>`, `?`, `?|`, `?&`, `@?`, `@@`. Containment queries intersect posting lists for each key/value and recheck the heap (since nesting structure is not stored in the index).
+  - `jsonb_path_ops`: Hashes full root-to-value paths into a single entry; typically 20–50% smaller and faster for `@>`, `@?`, `@@` (single hash lookup + heap recheck for collisions), but does **not** support key-existence (`?`, `?|`, `?&`).
+
+![gin_jsonb_index.jpg](./attachments/gin_jsonb_index.jpg)
 
 ```sql
--- 1. JSONB containment index (compact)
-CREATE INDEX idx_events_payload_gin ON events USING gin (payload jsonb_path_ops);
+-- 1a. JSONB default GIN index (jsonb_ops): supports both containment (@>) and key existence (?)
+CREATE INDEX idx_events_payload_gin ON events USING gin (payload);
+SELECT id FROM events WHERE payload @> '{"user": {"tier": "vip"}}';
+SELECT id FROM events WHERE payload ? 'role';
+
+-- 1b. JSONB compact GIN index (jsonb_path_ops): smaller & faster for @>, no ? operator
+CREATE INDEX idx_events_payload_path_gin ON events USING gin (payload jsonb_path_ops);
+SELECT id FROM events WHERE payload @> '{"user": {"tier": "vip"}}';
+
+-- 1c. Fixed hot JSON/JSONB scalar field: prefer a B-Tree expression index (also works on plain json)
+CREATE INDEX idx_events_user_tier_btree ON events ((payload->'user'->>'tier'));
 
 -- 2. Array overlap / containment index
 CREATE INDEX idx_articles_tags_gin ON articles USING gin (tags);
