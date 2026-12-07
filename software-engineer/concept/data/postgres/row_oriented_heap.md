@@ -11,20 +11,7 @@ In database internals, **"Heap" does not refer to the RAM heap** (such as dynami
 
 PostgreSQL divides heap files into fixed **8 KB (8,192 bytes)** blocks called **Pages**. Every row (tuple) in that page contains all of its column values packed together sequentially:
 
-```text
-+-----------------------------------------------------------------------+
-| Page Header (24 bytes: LSN, checksum, pointers to free space)         |
-+-----------------------------------------------------------------------+
-| Line Pointers / ItemIds (4 bytes each: ptr -> Tuple 1, Tuple 2...)   |
-| [Item 1] [Item 2] [Item 3] ...                                        |
-+-----------------------------------------------------------------------+
-|                         <--- FREE SPACE --->                          |
-+-----------------------------------------------------------------------+
-| ... [Tuple 3: id, name, email, bio, created_at, ...]                  |
-| ... [Tuple 2: id, name, email, bio, created_at, ...]                  |
-| ... [Tuple 1: id, name, email, bio, created_at, ...]                  |
-+-----------------------------------------------------------------------+
-```
+![heap_page_layout.jpg](./attachments/heap_page_layout.jpg)
 
 - **Tuples (Rows)** grow from the bottom of the page upward, while **Line Pointers** grow from the top downward.
 - **Physical Row Identifier (`ctid`)**: Stored as a pair `(page_number, item_offset)`. When a secondary B-Tree index matches a query, it retrieves this `ctid` pointer and tells Postgres: _"Fetch page #42 from disk, then read line pointer #3"_.
