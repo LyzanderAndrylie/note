@@ -14,6 +14,9 @@
 - [concurrency.md](./concurrency.md): Goroutines, `sync.WaitGroup`, and `context.Context` cancellation
 - [errors_and_control.md](./errors_and_control.md): `errors.AsType` and `defer` behavior (`os.Exit` caveat)
 - [io_and_filesystem.md](./io_and_filesystem.md): `bufio` readers/scanners and `io` pipes
+- [testing.md](./testing.md): Deep dive into `go test`, GoMock (`v0.6.0`), and Gomega (`v1.44.0`)
+- [benchmarking.md](./benchmarking.md): Deep dive into `testing.B` (`b.Loop`) and `benchstat`
+- [profiling.md](./profiling.md): Deep dive into `pprof`, `go tool trace`, and PGO
 
 ## Description
 
