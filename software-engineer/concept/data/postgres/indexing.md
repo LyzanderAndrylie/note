@@ -116,6 +116,32 @@ CREATE INDEX idx_users_username_prefix ON users (username text_pattern_ops);
 > [!NOTE]
 > **Why `C`/`POSIX` Collation Matters for `LIKE 'prefix%'`**: `C` (aliased as `POSIX`) is the standard Unix locale that sorts strings strictly **byte-by-byte** (raw ASCII / UTF-8 code-point order). To use a B-Tree for `LIKE 'abc%'`, PostgreSQL rewrites it into a range scan (`>= 'abc' AND < 'abd'`), which is only guaranteed to stay contiguous under byte-wise ordering. Linguistic locales like `en_US.UTF-8` use dictionary rules (ignoring punctuation or interleaving case), so PostgreSQL ignores a standard B-Tree for `LIKE 'abc%'` unless the index uses `text_pattern_ops` / `varchar_pattern_ops` to enforce byte-by-byte ordering.
 
+##### B-Tree Expression Index for JSONB
+
+When querying or enforcing uniqueness on a **known scalar field** inside a `jsonb` column, a **B-Tree expression index** is much smaller and faster than a GIN index—and unlocks capabilities GIN does not support (`UNIQUE` constraints, `ON CONFLICT`, range comparisons `<`/`>`, and `ORDER BY`; see [json.md](./json.md)).
+
+![btree_json_expression_index.jpg](./attachments/btree_json_expression_index.jpg)
+
+- **How It Works**: On every `INSERT`/`UPDATE`, PostgreSQL evaluates the `IMMUTABLE` extraction expression (e.g., `(payload ->> 'external_id')`) and stores only that scalar value in a standard B-Tree.
+- **Exact Expression Requirement**: Queries and `ON CONFLICT` targets must repeat the **exact** indexed expression (double parentheses are required around expressions in `CREATE INDEX`).
+- **`->>` vs. `->` & `NULL`s**: `->>` extracts `text` (so JSON `123` and `"123"` collide as `'123'`), while `->` preserves `jsonb` types. Missing keys evaluate to SQL `NULL`—combine with `WHERE payload ->> 'external_id' IS NOT NULL` to keep the index compact, or `NULLS NOT DISTINCT` (PG 15+) to restrict `NULL`s.
+
+```sql
+-- Enforce unique external_id inside a JSONB payload (also supports ON CONFLICT)
+CREATE UNIQUE INDEX uq_events_external_id
+    ON events ((payload ->> 'external_id'))
+    WHERE payload ->> 'external_id' IS NOT NULL;
+
+-- Uses the B-Tree expression index
+SELECT id, payload
+FROM events
+WHERE payload ->> 'external_id' = 'evt_042';
+
+-- Range & sorting on a numeric JSONB field (cast must be IMMUTABLE)
+CREATE INDEX idx_events_amount
+    ON events (((payload ->> 'amount')::numeric));
+```
+
 ---
 
 #### b. Hash Index
@@ -287,11 +313,14 @@ A composite B-Tree index on `(a, b, c)` sorts entries lexicographically: first b
   - It is **ineffective** for `WHERE status = 'paid'` or `WHERE created_at >= '2026-01-01'` without `tenant_id` (PostgreSQL 18 introduced B-Tree skip scan for low-cardinality leading columns, but a properly ordered leading column remains vastly faster).
 - **ESR Rule (Equality → Sort → Range)**:
   1. **Equality (`=`)** columns first: narrows the search to a single contiguous slice of the B-Tree.
-  2. **Sort (`ORDER BY`)** columns next (if no range filter precedes them): rows within the equality slice are already ordered, avoiding an explicit `Sort` node.
+  2. **Sort (`ORDER BY`)** columns next: rows within the equality slice are already ordered, avoiding an explicit `Sort` node.
+     - **Why no range filter can precede it**: If a range predicate on another column comes first (e.g., `(tenant_id, total, created_at)` for `total > 100 ORDER BY created_at`), `created_at` is only sorted within each distinct `total` value rather than globally—breaking global sort order and forcing PostgreSQL to run an explicit `Sort` node. (If the range and `ORDER BY` are on the *same* column, that single column satisfies both.)
   3. **Range (`>`, `<`, `BETWEEN`, `>=`)** columns last: once a range matches multiple values of column `b`, subsequent column `c` is **not** globally sorted across that range, so PostgreSQL cannot use `c` to stop scanning early or satisfy `ORDER BY c`.
 - **Sort Direction (`ASC` / `DESC` / `NULLS FIRST|LAST`)**:
   - Single-column B-Trees can be scanned backward (`Index Scan Backward`) at the same speed as forward, so `DESC` is unnecessary on single-column indexes.
   - Direction **does matter** on composite indexes with mixed sort orders (e.g., `ORDER BY tenant_id ASC, created_at DESC`).
+
+![composite_esr_rule.jpg](./attachments/composite_esr_rule.jpg)
 
 ```sql
 -- Target query:
@@ -308,6 +337,9 @@ CREATE INDEX idx_orders_tenant_status_created
 -- BAD: Range column first prevents efficient filtering on status and breaks sort order
 -- CREATE INDEX idx_orders_bad ON orders (created_at DESC, tenant_id, status);
 ```
+
+> [!NOTE]
+> **What "Contiguous Slice" Means in B-Tree Leaf Pages**: A composite index `(tenant_id, status, created_at)` stores all leaf entries as one sorted list. Equality predicates (`tenant_id = 7 AND status = 'paid'`) pin the prefix to one uninterrupted range of neighboring leaf entries—and inside that slice, `created_at` is already strictly ordered (`Nov 01`, `Nov 05`, `Nov 12`), so PostgreSQL can scan straight through without a `Sort` node. By contrast, a range predicate on `status` (e.g., matching both `'paid'` and `'pending'`) spans multiple groups whose `created_at` values restart per group (`Nov 01, Nov 05, Nov 12, Nov 02`), breaking global sort order.
 
 ---
 
