@@ -99,6 +99,7 @@ The default and most versatile index type in PostgreSQL, implemented as a **Lehm
 
 - **How It Works**: Internal nodes store separator keys for $O(\log N)$ tree descent; leaf pages are doubly linked so PostgreSQL can scan ranges forward or backward sequentially without re-descending the tree. Sibling right-links let readers traverse safely during concurrent page splits without holding heavy locks.
 - **Deduplication (PostgreSQL 13+)**: Repeated identical keys in leaf pages are automatically merged into compact posting lists, dramatically reducing index size for low-cardinality columns (e.g., `status`, `country_code`).
+- **Primary Keys & Sequential `BIGINT` Footprint**: Because PostgreSQL stores tables as unordered heaps, a `PRIMARY KEY` on `BIGINT` (`BIGSERIAL` / identity) stores every row's key + 6-byte `ctid` in leaf pages (~20 bytes/entry: 8 B key + 8 B tuple header + 4 B line pointer → ~21–22 MB per 1M rows, ~2.1–2.2 GB per 100M rows). In return, point lookups (`WHERE id = 42000`) jump directly to **1 heap page (8 KB)** and enforce `UNIQUE` / `PRIMARY KEY` constraints.
 - **Sorting & Extremes**: Satisfies `ORDER BY`, `GROUP BY`, `DISTINCT ON`, `MIN()`, and `MAX()` directly from index order without an explicit `Sort` node.
 - **Pattern Matching Gotcha**: Standard B-Tree indexes support `LIKE 'prefix%'` **only** if the database collation is `C`/`POSIX` or the index explicitly uses an operator class like `text_pattern_ops` / `varchar_pattern_ops`. They can **never** accelerate leading wildcards (`LIKE '%suffix'`).
 
@@ -275,6 +276,7 @@ Stores only lightweight **summary metadata** (default: `min` and `max` values) f
 
 - **How It Works**: Groups physical heap pages into fixed blocks controlled by `pages_per_range` (default `128` pages = `1 MB` of table data). When querying `WHERE created_at >= '2026-12-01'`, PostgreSQL skips every page range whose `[min, max]` interval cannot match and uses a **Bitmap Index Scan** + **Bitmap Heap Scan** to scan only the remaining candidate blocks.
 - **Size & Write Advantage**: For a 100 GB append-only log table, a B-Tree on `created_at` can exceed 2–4 GB, whereas a BRIN index is often **< 100 KB** with almost zero insert overhead.
+- **Point Lookups vs. Large Range Scans (and Primary Keys)**: Because BRIN only stores `[min, max]` per block range, a single point lookup (`WHERE id = 42000`) must fetch and recheck **all `pages_per_range` heap pages** (default 128 pages = 1 MB, vs. 1 page = 8 KB with B-Tree), and BRIN **cannot** enforce `UNIQUE` / `PRIMARY KEY` constraints—even on sequential `BIGSERIAL` IDs. BRIN shines on **large range scans** over huge append-only tables (e.g., querying the latest day of a 100 GB table, where both B-Tree and BRIN read roughly the same matching heap pages while BRIN skips the other 99 GB with a < 100 KB index).
 - **Strict Requirement (Physical Correlation)**: BRIN works **only** when column values correlate strongly with physical row order on disk (check `pg_stats.correlation` near `+1.0` or `-1.0`). Frequent `UPDATE`s, out-of-order inserts, or `VACUUM` space reuse scatter values across pages and destroy BRIN selectivity.
 - **Modern Operator Classes (PostgreSQL 14+)**:
   - `minmax_multi_ops`: Stores multiple sub-ranges per block range—resilient to occasional out-of-order outlier timestamps.
@@ -352,7 +354,12 @@ Beyond choosing the access method and column order, PostgreSQL offers four struc
 | **Covering (`INCLUDE`)**          | `ON t (a) INCLUDE (b, c)`                    | Enables `Index-Only Scan` without bloating upper B-Tree branch pages or adding columns to uniqueness | Included columns cannot be used in `WHERE` or `ORDER BY`; requires `VACUUM` to keep VM fresh    |
 | **Partial (`WHERE`)**             | `ON t (a) WHERE status = 'open'`             | Shrinks index to only hot/active rows; enforces conditional uniqueness                               | Query `WHERE` must **logically imply** the index predicate or planner ignores it                |
 | **Expression (Functional)**       | `ON t (LOWER(email))`                        | Accelerates transformed/computed filters without modifying table schema                              | Query must repeat the **exact** expression; expression must be `IMMUTABLE`                      |
-| **Unique (`NULLS NOT DISTINCT`)** | `CREATE UNIQUE INDEX ... NULLS NOT DISTINCT` | Enforces data integrity at database level; PG 15+ allows at most one `NULL`                          | Default SQL treats `NULL != NULL` (multiple `NULL`s allowed unless `NULLS NOT DISTINCT` is set) |
+| **Unique (`NULLS NOT DISTINCT`)** | `CREATE UNIQUE INDEX ... NULLS NOT DISTINCT` | Enforces data integrity at database level; `NULLS NOT DISTINCT` (PG 15+) allows at most one `NULL`   | Default (`NULLS DISTINCT`) treats `NULL != NULL` (multiple `NULL`s allowed); PG < 15 needs a partial index workaround |
+
+> [!NOTE]
+> **How `NULLS NOT DISTINCT` Behaves (Single-Column vs. Composite)**:
+> - **Single-column** (`ON t (email) NULLS NOT DISTINCT`): allows **at most one `NULL`** in the entire table; a second `NULL` triggers a unique violation.
+> - **Composite** (`ON api_keys (tenant_id, key_name) NULLS NOT DISTINCT`): treats `NULL = NULL` **per tuple**, so `(1, NULL)` + `(1, NULL)` is **rejected** (duplicate), while `(1, NULL)` + `(2, NULL)` is **allowed** (different `tenant_id`). Without `NULLS NOT DISTINCT` (default `NULLS DISTINCT`), `(1, NULL)` can be inserted unlimited times because SQL treats `NULL != NULL`.
 
 ```sql
 -- 1. Covering Index: lookup by user_id, return status & total without touching the heap
@@ -377,10 +384,21 @@ CREATE INDEX idx_users_lower_email ON users (LOWER(email));
 CREATE UNIQUE INDEX uq_api_keys_tenant_name
     ON api_keys (tenant_id, key_name)
     NULLS NOT DISTINCT;
+
+-- Workaround for PostgreSQL < 15: pair a standard unique index with a partial unique index for NULLs
+CREATE UNIQUE INDEX uq_api_keys_tenant_name_non_null
+    ON api_keys (tenant_id, key_name)
+    WHERE key_name IS NOT NULL;
+
+CREATE UNIQUE INDEX uq_api_keys_tenant_null_name
+    ON api_keys (tenant_id)
+    WHERE key_name IS NULL;
 ```
 
 > [!WARNING]
-> **Expression Index Immutability Trap**: Expressions in indexes must be `IMMUTABLE` (same input always produces same output regardless of session settings). For example, `DATE(timestamptz_col)` depends on the session `TimeZone` (`STABLE`, not `IMMUTABLE`) and will fail unless pinned to a zone: `((created_at AT TIME ZONE 'UTC')::date)`.
+> **Expression Index Immutability Trap (`timestamptz` vs. `::date`)**:
+> - Expressions in indexes must be `IMMUTABLE` (same input always produces same output regardless of session settings). `DATE(timestamptz_col)` depends on the session `TimeZone` (`STABLE`, not `IMMUTABLE`) and fails in `CREATE INDEX`. Pinning a `timestamptz` column to a fixed zone via `((created_at AT TIME ZONE 'UTC')::date)` **is `IMMUTABLE`** because `AT TIME ZONE 'UTC'` converts `timestamptz` → `timestamp` (independent of session `TimeZone`) and `timestamp::date` is `IMMUTABLE`. *(For plain `timestamp` without time zone, `created_at::date` is already `IMMUTABLE` directly.)*
+> - **Cardinality & Size Trade-Off**: Because `timestamptz` keeps microsecond precision, almost every row has a distinct key (~20 B/row in B-Tree), whereas `::date` collapses all rows per day so PG 13+ B-Tree deduplication merges them into compact posting lists (~6–7 B/row, ~2–3× smaller). Still, for general date filtering, indexing `created_at` once (or using **BRIN** on huge append-only tables) and querying with a half-open range (`created_at >= '2026-12-10 00:00:00+00' AND created_at < '2026-12-11 00:00:00+00'`) avoids maintaining a duplicate index; reserve `::date` expression indexes mainly for per-day `UNIQUE` constraints or queries locked to `::date`.
 
 ---
 
