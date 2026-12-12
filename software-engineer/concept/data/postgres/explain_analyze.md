@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Dec 6, 2026                |
-| Last Updated  | Dec 6, 2026                |
+| Last Updated  | Dec 12, 2026               |
 
 ## References
 
@@ -125,14 +125,14 @@ Execution Time: 0.892 ms
 
 Scan nodes sit at the leaves of a plan tree and map directly to the storage and index mechanics in [indexing.md](./indexing.md) and [row_oriented_heap.md](./row_oriented_heap.md).
 
-| Scan Node                                    | How It Works                                                                                      | When PostgreSQL Picks It                                                                             | Key Red Flags to Watch                                                                         |
-| :------------------------------------------- | :------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
-| **`Seq Scan`**                               | Reads every 8 KB heap page sequentially from start to end                                         | Table is small, query returns a large fraction (>5–15%) of rows, or no usable index exists           | Huge `Rows Removed by Filter` on a large table                                                 |
-| **`Index Scan`**                             | Walks index for matching `ctid`s, then fetches each heap page (random I/O)                        | Highly selective lookups (`<` a few % of table) or when index order avoids a `Sort`                  | High `shared read` on unclustered data; high `Rows Removed by Filter`                          |
-| **`Index Only Scan`**                        | Reads keys + `INCLUDE` columns directly from index; checks Visibility Map (VM) instead of heap    | All requested columns exist in index (`INCLUDE` or key) and pages are all-visible                    | High **`Heap Fetches`** (means `VACUUM` hasn't refreshed the Visibility Map)                   |
-| **`Bitmap Index Scan` + `Bitmap Heap Scan`** | 1) Collects matching `ctid`s into an in-memory bitmap; 2) Reads heap pages in physical page order | Medium selectivity, combining multiple indexes (`BitmapAnd` / `BitmapOr`), or **GIN / BRIN** indexes | **`Heap Blocks: lossy=...`** (bitmap exceeded `work_mem`, triggering full-page `Recheck Cond`) |
-| **`TID Scan`**                               | Jumps directly to `(page, offset)` via `WHERE ctid = '(42,3)'`                                    | Explicit `ctid` predicates or internal maintenance batches                                           | Rarely appears in normal app queries                                                           |
-| **`Parallel Seq/Index Scan`**                | Splits scan across background workers coordinated by `Gather` / `Gather Merge`                    | Large tables exceeding `min_parallel_table_scan_size`                                                | `Workers Launched < Workers Planned` (worker pool exhausted under load)                        |
+| Scan Node                                    | How It Works                                                                                      | When PostgreSQL Picks It                                                                                                                       | Key Red Flags to Watch                                                                         |
+| :------------------------------------------- | :------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
+| **`Seq Scan`**                               | Reads every 8 KB heap page sequentially from start to end                                         | Table is small, query returns a large fraction (>5–15%) of rows, or no usable index exists                                                     | Huge `Rows Removed by Filter` on a large table                                                 |
+| **`Index Scan`**                             | Walks index for matching `ctid`s, then fetches each heap page (random I/O)                        | Highly selective lookups (`<` a few % of table), or walking a pre-sorted B-Tree to avoid a `Sort` (e.g., `ORDER BY ... LIMIT N`, `Merge Join`) | High `shared read` on unclustered data; high `Rows Removed by Filter`                          |
+| **`Index Only Scan`**                        | Reads keys + `INCLUDE` columns directly from index; checks Visibility Map (VM) instead of heap    | All requested columns exist in index (`INCLUDE` or key) and pages are all-visible                                                              | High **`Heap Fetches`** (means `VACUUM` hasn't refreshed the Visibility Map)                   |
+| **`Bitmap Index Scan` + `Bitmap Heap Scan`** | 1) Collects matching `ctid`s into an in-memory bitmap; 2) Reads heap pages in physical page order | Medium selectivity, combining multiple indexes (`BitmapAnd` / `BitmapOr`), or **GIN / BRIN** indexes                                           | **`Heap Blocks: lossy=...`** (bitmap exceeded `work_mem`, triggering full-page `Recheck Cond`) |
+| **`TID Scan`**                               | Jumps directly to `(page, offset)` via `WHERE ctid = '(42,3)'`                                    | Explicit `ctid` predicates or internal maintenance batches                                                                                     | Rarely appears in normal app queries                                                           |
+| **`Parallel Seq/Index Scan`**                | Splits scan across background workers coordinated by `Gather` / `Gather Merge`                    | Large tables exceeding `min_parallel_table_scan_size`                                                                                          | `Workers Launched < Workers Planned` (worker pool exhausted under load)                        |
 
 #### Interaction
 
@@ -145,14 +145,29 @@ flowchart TD
     Choice -->|"Broad selectivity (> 10–20%) OR tiny table"| SS["Seq Scan (Sequential Heap I/O)"]
 ```
 
+- **Why `Index Scan` Wins Even Without a Selective `WHERE` (Avoiding `Sort`)**: Because B-Tree leaf pages are already stored in key order, PostgreSQL can walk an index to stream pre-sorted rows and skip an explicit `Sort` node—most commonly for `ORDER BY ... LIMIT N` (e.g., `ORDER BY created_at DESC LIMIT 20` reads just 20 leaf entries via `Index Scan Backward` and stops instead of `Seq Scan` + sorting the whole table) or feeding a `Merge Join`. Unlike `Index Scan`, `Bitmap Heap Scan` outputs rows in physical heap page order rather than index key order, so it cannot eliminate a `Sort`.
 - **Why `Bitmap Heap Scan` Beats `Index Scan` at Medium Selectivity**: Fetching 50,000 scattered rows via `Index Scan` bounces randomly across heap pages and can visit the same 8 KB page repeatedly. `Bitmap Heap Scan` deduplicates page numbers and reads each matching heap page **once in sequential disk order**.
 - **Understanding `Heap Blocks: exact=X lossy=Y`**: When the bitmap fits inside `work_mem`, PostgreSQL stores exact row offsets (`exact`). If the bitmap exceeds `work_mem`, it falls back to tracking only whole 8 KB page numbers (`lossy`) and must re-check `Recheck Cond` against every tuple on those lossy pages. Raising `work_mem` eliminates lossy blocks.
+
+![bitmap_index_scan.jpg](./attachments/bitmap_index_scan.jpg)
+
+![tidbitmap_structure.jpg](./attachments/tidbitmap_structure.jpg)
 
 ---
 
 ### 4. Join Algorithms: Nested Loop, Hash Join & Merge Join
 
 When joining two tables (an **outer** input and an **inner** input), the planner chooses among three join algorithms based on row estimates, available indexes, join operator, and `work_mem`.
+
+> [!NOTE]
+> **Outer vs. Inner Refers to the Plan Tree, Not SQL Syntax**:
+> In `EXPLAIN`, the planner freely reorders `INNER JOIN` tables (up to `join_collapse_limit`, default `8`)—and can even flip a `LEFT JOIN` to a `Hash Right Join`—always printing the **outer** child first and the **inner** child second:
+>
+> ```text
+> Join Node
+>   -> Outer child   (always printed 1st / top)
+>   -> Inner child   (always printed 2nd / bottom)
+> ```
 
 | Join Node         | Algorithm                                                                                   | Complexity                                                     | Best For                                                                                     | Failure Mode / Red Flag                                                                                        |
 | :---------------- | :------------------------------------------------------------------------------------------ | :------------------------------------------------------------- | :------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
@@ -173,6 +188,23 @@ Hash Join  (cost=184.00..2910.45 rows=40000 width=72) (actual time=2.410..18.920
         ->  Seq Scan on customers c  (actual time=0.008..1.120 rows=5000 loops=1)
 ```
 
+|             Dalibo PEV2 Plan Visualization              |                Node Start/End Execution Timeline                |
+| :-----------------------------------------------------: | :-------------------------------------------------------------: |
+| ![hash_join_pev2.png](./attachments/hash_join_pev2.png) | ![hash_join_timeline.jpg](./attachments/hash_join_timeline.jpg) |
+
+- **Step 1 — Build Phase (Inner child: `Hash` ← `customers c`)**: Reads the smaller `customers` table (`5,000` rows in `1.120 ms`) and hashes `c.id` into an in-memory hash table (`2.341 ms` total).
+  - `Buckets: 8192`: Power-of-2 bucket array sized for `5,000` rows (keeps hash collisions low).
+  - `Batches: 1` & `Memory Usage: 398kB`: Entire hash table fit inside `work_mem` with **zero disk spill** (`Batches > 1` would indicate temp file spilling).
+- **Step 2 — Probe Phase (Outer child: `orders o`)**: Streams all `40,000` rows from `orders` (`6.201 ms`), probing each `o.customer_id` against the hash table in $O(1)$ (`Hash Cond: (o.customer_id = c.id)`).
+- **Step 3 — Reading the Top `Hash Join` Metrics**:
+  - **Startup time (`2.410 ms`)**: The join cannot emit its first row until the entire inner `Hash` build (`2.341 ms`) finishes.
+  - **Total vs. Self time**: `18.920 ms` is inclusive of both children; self time spent probing and producing joined rows is `18.920 - 6.201 - 2.341 = 10.378 ms`.
+  - **Health signals**: Estimate (`rows=40000`) closely matches reality (`rows=39850`), and `Buffers: shared hit=1120` (~8.75 MB) shows all pages were served from RAM with no `shared read` or `temp written`.
+
+> [!NOTE]
+> **`actual time` Is a Per-Node Stopwatch, Not a Wall-Clock Timestamp**:
+> Every node in `EXPLAIN ANALYZE` runs its own independent stopwatch starting at `0.000 ms` when called and **pausing** whenever control returns to its parent. That is why `Seq Scan on orders o` reports `0.012..6.201` even though the bulk of its scan runs _after_ the `Hash` build (`2.341 ms`) and finishes at wall-clock `18.920 ms`—`6.201 ms` is its cumulative active scan time while paused between rows as `Hash Join` probes (`10.378 ms`). _(For `INNER`/`LEFT` joins, `Hash Join` peeks just the 1st outer row first so it can skip building the hash table altogether if the outer side is empty, then builds the hash table and streams the remaining outer rows.)_
+
 ---
 
 ### 5. Sort, Aggregation & Subquery Execution Nodes
@@ -187,6 +219,9 @@ Expensive queries often spend most of their time _above_ the scan nodes in sorti
 - **`HashAggregate` vs. `GroupAggregate`**:
   - `HashAggregate`: Groups unsorted rows in a hash table; fast, but can spill to disk (`Disk Usage: ...kB`, PG 13+) if distinct groups exceed `work_mem`.
   - `GroupAggregate`: Streams pre-sorted rows in constant $O(1)$ memory; ideal when an index already matches `GROUP BY`.
+
+![sort_and_aggregate_nodes.jpg](./attachments/sort_and_aggregate_nodes.jpg)
+
 - **`InitPlan` vs. `SubPlan`**:
   - **`InitPlan`** (uncorrelated subquery): Evaluated **once** before the main query runs—usually cheap.
   - **`SubPlan`** (correlated subquery): Executed **once per outer row** (check `loops=`). Rewrite as a `JOIN`, `LATERAL`, or CTE if `SubPlan` runs thousands of times.
@@ -197,159 +232,16 @@ Expensive queries often spend most of their time _above_ the scan nodes in sorti
 
 Creating an index does not guarantee the planner will use it. When `EXPLAIN` still shows a `Seq Scan`, check these seven causes in order:
 
-| Symptom / Query Pattern                                                                                                   | Why the Index Is Skipped                                                                  | Fix                                                                                                             |
-| :------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| Small table or broad filter (>10–20% of rows)                                                                             | Sequential I/O is genuinely cheaper than random index + heap lookups                      | No fix needed—planner is right! (Verify with `BUFFERS`)                                                         |
-| **Non-SARGable** function/math on indexed column: `WHERE LOWER(email) = '...'` or `WHERE DATE(created_at) = '2026-12-01'` | B-Tree indexes raw column values, not transformed results                                 | Rewrite as range (`created_at >= '2026-12-01' AND created_at < '2026-12-02'`) or create an **Expression Index** |
-| **Implicit type mismatch**: `WHERE phone_varchar = 12345`                                                                 | PostgreSQL casts the indexed column (`phone_varchar::int`), invalidating the index        | Match parameter types strictly (`'12345'`)                                                                      |
-| **Leading wildcard**: `WHERE name LIKE '%shoe%'`                                                                          | Standard B-Tree sorts left-to-right only                                                  | Create a `pg_trgm` **GIN** or **GiST** index (see [indexing.md](./indexing.md))                                 |
-| **Broken leftmost prefix**: Index `(a, b)` queried with `WHERE b = 10`                                                    | Entries for `b` are scattered across every value of `a`                                   | Add an index starting with `b`, or reorder composite columns                                                    |
-| **`OR` across different columns**: `WHERE a = 1 OR b = 2` (only `a` indexed)                                              | Must still scan full table for `b = 2`                                                    | Index both columns (enabling `BitmapOr`) or rewrite with `UNION ALL`                                            |
-| **Stale statistics** or **high `OFFSET`** (`OFFSET 500000 LIMIT 20`)                                                      | Stale `pg_statistic` misleads cost model; `OFFSET` must still read & discard 500,000 rows | Run `ANALYZE`; replace deep `OFFSET` with keyset pagination (`WHERE (created_at, id) < ($1, $2)`)               |
+| Symptom / Query Pattern                                                                                                   | Why the Index Is Skipped                                                                  | Fix                                                                                                                     |
+| :------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| Small table or broad filter (>10–20% of rows)                                                                             | Sequential I/O is genuinely cheaper than random index + heap lookups                      | No fix needed—planner is right! (Verify with `BUFFERS`)                                                                 |
+| **Non-SARGable** function/math on indexed column: `WHERE LOWER(email) = '...'` or `WHERE DATE(created_at) = '2026-12-01'` | B-Tree indexes raw column values, not transformed results                                 | Rewrite with bare column (`created_at >= '2026-12-01' AND created_at < '2026-12-02'`) or create an **Expression Index** |
+| **Implicit type mismatch**: `WHERE phone_varchar = 12345`                                                                 | PostgreSQL casts the indexed column (`phone_varchar::int`), invalidating the index        | Match parameter types strictly (`'12345'`)                                                                              |
+| **Leading wildcard**: `WHERE name LIKE '%shoe%'`                                                                          | Standard B-Tree sorts left-to-right only                                                  | Create a `pg_trgm` **GIN** or **GiST** index (see [indexing.md](./indexing.md))                                         |
+| **Broken leftmost prefix**: Index `(a, b)` queried with `WHERE b = 10`                                                    | Entries for `b` are scattered across every value of `a`                                   | Add an index starting with `b`, or reorder composite columns                                                            |
+| **`OR` across different columns**: `WHERE a = 1 OR b = 2` (only `a` indexed)                                              | Must still scan full table for `b = 2`                                                    | Index both columns (enabling `BitmapOr`) or rewrite with `UNION ALL`                                                    |
+| **Stale statistics** or **high `OFFSET`** (`OFFSET 500000 LIMIT 20`)                                                      | Stale `pg_statistic` misleads cost model; `OFFSET` must still read & discard 500,000 rows | Run `ANALYZE`; replace deep `OFFSET` with keyset pagination (`WHERE (created_at, id) < ($1, $2)`)                       |
 
----
-
-### 7. Hands-On Learning Lab: Before & After `EXPLAIN (ANALYZE, BUFFERS)`
-
-Run this self-contained playground in a local PostgreSQL instance (`psql`) to observe every index type and scan node directly.
-
-#### a. Setup Playground Table (500,000 Rows)
-
-```sql
-CREATE TABLE demo_orders (
-    id          BIGSERIAL PRIMARY KEY,
-    user_id     INT NOT NULL,
-    status      TEXT NOT NULL,
-    total_cents INT NOT NULL,
-    metadata    JSONB NOT NULL,
-    created_at  TIMESTAMPTZ NOT NULL
-);
-
--- Populate 500,000 rows with physically ordered created_at
-INSERT INTO demo_orders (user_id, status, total_cents, metadata, created_at)
-SELECT
-    (random() * 10000)::int,
-    (ARRAY['paid', 'pending', 'cancelled', 'refunded'])[1 + (g % 4)],
-    (random() * 50000)::int,
-    jsonb_build_object(
-        'channel', (ARRAY['web', 'ios', 'android'])[1 + (g % 3)],
-        'vip', (g % 100 = 0)
-    ),
-    TIMESTAMPTZ '2025-01-01 00:00:00+00' + (g * INTERVAL '1 minute')
-FROM generate_series(1, 500000) AS g;
-
--- Populate planner statistics and Visibility Map
-VACUUM ANALYZE demo_orders;
-```
-
----
-
-#### b. Experiment 1: `Seq Scan` → `Index Scan` → `Index Only Scan`
-
-**Step 1 (No index on `user_id`) — Full `Seq Scan` + `Sort`:**
-
-```sql
-EXPLAIN (ANALYZE, BUFFERS)
-SELECT id, total_cents, created_at
-FROM demo_orders
-WHERE user_id = 42 AND status = 'paid'
-ORDER BY created_at DESC
-LIMIT 10;
-```
-
-```text
--- Typical output BEFORE indexing:
-Limit  (cost=12840.22..12840.25 rows=10 width=20) (actual time=68.410..68.414 rows=10 loops=1)
-  Buffers: shared hit=6842
-  ->  Sort  (actual time=68.408..68.411 rows=10 loops=1)
-        Sort Key: created_at DESC
-        Sort Method: top-N heapsort  Memory: 25kB
-        ->  Seq Scan on demo_orders  (actual time=0.290..68.370 rows=13 loops=1)
-              Filter: ((user_id = 42) AND (status = 'paid'::text))
-              Rows Removed by Filter: 499987
-              Buffers: shared hit=6842
-Execution Time: 68.450 ms
--- Observation: Scanned 6,842 pages (~53 MB) and discarded 499,987 rows just to return 10!
-```
-
-**Step 2 (Add ESR Covering B-Tree + `VACUUM`) — `Index Only Scan` with Zero `Sort` and Zero `Heap Fetches`:**
-
-```sql
-CREATE INDEX idx_demo_orders_esr_cover
-    ON demo_orders (user_id, status, created_at DESC)
-    INCLUDE (id, total_cents);
-
--- Refresh Visibility Map so Index Only Scan skips the heap
-VACUUM demo_orders;
-
-EXPLAIN (ANALYZE, BUFFERS)
-SELECT id, total_cents, created_at
-FROM demo_orders
-WHERE user_id = 42 AND status = 'paid'
-ORDER BY created_at DESC
-LIMIT 10;
-```
-
-```text
--- Typical output AFTER ESR covering index + VACUUM:
-Limit  (cost=0.42..2.18 rows=10 width=20) (actual time=0.022..0.028 rows=10 loops=1)
-  Buffers: shared hit=4
-  ->  Index Only Scan using idx_demo_orders_esr_cover on demo_orders  (actual time=0.021..0.026 rows=10 loops=1)
-        Index Cond: ((user_id = 42) AND (status = 'paid'::text))
-        Heap Fetches: 0
-        Buffers: shared hit=4
-Execution Time: 0.045 ms
--- Observation: Buffers dropped from 6,842 -> 4 (~1,700x less I/O); Sort disappeared; Heap Fetches = 0!
-```
-
----
-
-#### c. Experiment 2: `BRIN` on Time-Series vs. `GIN` on `JSONB`
-
-```sql
--- BRIN index for append-only created_at (tiny size on disk!)
-CREATE INDEX idx_demo_orders_created_brin
-    ON demo_orders USING brin (created_at) WITH (pages_per_range = 32);
-
--- GIN index for JSONB containment (@>)
-CREATE INDEX idx_demo_orders_meta_gin
-    ON demo_orders USING gin (metadata jsonb_path_ops);
-
--- Compare index sizes on disk
-SELECT indexrelname, pg_size_pretty(pg_relation_size(indexrelid)) AS size
-FROM pg_stat_user_indexes
-WHERE relname = 'demo_orders';
--- Typical sizes:
---   idx_demo_orders_esr_cover  | ~22 MB
---   idx_demo_orders_meta_gin   | ~4 MB
---   idx_demo_orders_created_brin | ~24 kB  (almost 1,000x smaller!)
-
--- Both BRIN and GIN execute as Bitmap Index Scan -> Bitmap Heap Scan (with Recheck Cond)
-EXPLAIN (ANALYZE, BUFFERS)
-SELECT COUNT(*) FROM demo_orders
-WHERE created_at >= '2025-12-01' AND created_at < '2025-12-02';
-
-EXPLAIN (ANALYZE, BUFFERS)
-SELECT COUNT(*) FROM demo_orders
-WHERE metadata @> '{"vip": true, "channel": "ios"}';
-```
-
----
-
-#### d. Step-by-Step Query Tuning Workflow
-
-##### Interaction
-
-```mermaid
-flowchart TD
-    Start["Run EXPLAIN (ANALYZE, BUFFERS)"] --> Step1{"Find node with highest self-time or buffer count"}
-    Step1 --> Step2{"Estimated rows off by >= 10x from actual rows?"}
-    Step2 -->|"Yes"| FixStats["Run ANALYZE / increase statistics target / CREATE STATISTICS"]
-    Step2 -->|"No"| Step3{"High temp read/written, external merge Disk, or lossy blocks?"}
-    Step3 -->|"Yes"| FixMem["Eliminate sort via ESR index OR tune work_mem"]
-    Step3 -->|"No"| Step4{"Seq Scan or Index Scan with high Rows Removed by Filter?"}
-    Step4 -->|"Yes"| FixIdx["Check SARGability & add B-Tree (ESR) / Partial / GIN / BRIN index"]
-    Step4 -->|"No"| Step5{"Index Only Scan with high Heap Fetches?"}
-    Step5 -->|"Yes"| FixVac["Run VACUUM / tune autovacuum to keep Visibility Map fresh"]
-    Step5 -->|"No"| Done["Check Nested Loop loops, SubPlans, or query rewrite"]
-```
+> [!NOTE]
+> **What "SARGable" Means**:
+> **SARGable** = **S**earch **ARG**ument-**able** — a predicate written so PostgreSQL can seek directly into an index instead of evaluating an expression on every row. Keep the **indexed column bare** on one side of the operator (`indexed_col <op> value`) rather than wrapping it in a function, cast, or arithmetic (e.g., `price > 100 / 1.1` instead of `price * 1.1 > 100`).
