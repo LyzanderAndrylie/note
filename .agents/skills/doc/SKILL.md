@@ -31,7 +31,7 @@ Always read the template file before creating, restructuring, or simplifying a d
 | :------------------- | :------------------------------------------------------- | :-------------------------------------------- | :------------------------------------------------------- |
 | `lib`                | [`lib.md`](./templates/software-engineer/lib.md)         | `software-engineer/lib/<category>/<name>.md`  | `software-engineer/lib/go/retry.md`                      |
 | `concept` (software) | [`concept.md`](./templates/software-engineer/concept.md) | `software-engineer/concept/<topic>/<name>.md` | `software-engineer/concept/data/postgres/lock.md`        |
-| `concept` (general)  | [`concept.md`](./templates/interest/concept.md)          | `interest/<topic>/<name>.md`                  | `interest/english/concepts/ergative.md`                  |
+| `concept` (general)  | [`concept.md`](./templates/interest/concept.md)          | `interest/<topic>/<name>.md`                  | `interest/english/grammar/verbs/ergative.md`             |
 | `lang`               | [`lang.md`](./templates/software-engineer/lang.md)       | `software-engineer/lang/<language>/<name>.md` | `software-engineer/lang/python/file_io.md`               |
 | `product`            | [`product.md`](./templates/software-engineer/product.md) | `software-engineer/product/<name>/<name>.md`  | `software-engineer/product/phonenumbers/phonenumbers.md` |
 
