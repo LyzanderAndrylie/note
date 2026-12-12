@@ -1,14 +1,15 @@
 ---
 name: doc
 description: >-
-  Create, update, check, simplify, and refresh technical documentation for libraries,
-  concepts, languages, and products using standardized templates. Use when the user invokes /doc
-  or asks to write, update, audit, condense, or refresh documentation in the repository.
+  Create, update, check, simplify, and refresh documentation for software engineering
+  (libraries, concepts, languages, products) and general concepts using standardized templates.
+  Use when the user invokes /doc or asks to write, update, audit, condense, or refresh
+  documentation in the repository.
 ---
 
 # Documentation Skill (`/doc`)
 
-Manage technical documentation across the repository using the canonical templates in [`templates`](./templates/).
+Manage documentation across the repository using the canonical templates in [`templates`](./templates/).
 
 ## Command Reference
 
@@ -26,15 +27,16 @@ Manage technical documentation across the repository using the canonical templat
 
 Always read the template file before creating, restructuring, or simplifying a document of that type:
 
-| Type      | Template                                                 | Default Output Path                           | Example                                                  |
-| :-------- | :------------------------------------------------------- | :-------------------------------------------- | :------------------------------------------------------- |
-| `lib`     | [`lib.md`](./templates/software-engineer/lib.md)         | `software-engineer/lib/<category>/<name>.md`  | `software-engineer/lib/go/retry.md`                      |
-| `concept` | [`concept.md`](./templates/software-engineer/concept.md) | `software-engineer/concept/<topic>/<name>.md` | `software-engineer/concept/data/postgres/lock.md`        |
-| `lang`    | [`lang.md`](./templates/software-engineer/lang.md)       | `software-engineer/lang/<language>/<name>.md` | `software-engineer/lang/python/file_io.md`               |
-| `product` | [`product.md`](./templates/software-engineer/product.md) | `software-engineer/product/<name>/<name>.md`  | `software-engineer/product/phonenumbers/phonenumbers.md` |
+| Type                 | Template                                                 | Default Output Path                           | Example                                                  |
+| :------------------- | :------------------------------------------------------- | :-------------------------------------------- | :------------------------------------------------------- |
+| `lib`                | [`lib.md`](./templates/software-engineer/lib.md)         | `software-engineer/lib/<category>/<name>.md`  | `software-engineer/lib/go/retry.md`                      |
+| `concept` (software) | [`concept.md`](./templates/software-engineer/concept.md) | `software-engineer/concept/<topic>/<name>.md` | `software-engineer/concept/data/postgres/lock.md`        |
+| `concept` (general)  | [`concept.md`](./templates/interest/concept.md)          | `interest/<topic>/<name>.md`                  | `interest/english/concepts/ergative.md`                  |
+| `lang`               | [`lang.md`](./templates/software-engineer/lang.md)       | `software-engineer/lang/<language>/<name>.md` | `software-engineer/lang/python/file_io.md`               |
+| `product`            | [`product.md`](./templates/software-engineer/product.md) | `software-engineer/product/<name>/<name>.md`  | `software-engineer/product/phonenumbers/phonenumbers.md` |
 
 > [!NOTE]
-> If the user provides an explicit file path in `<context>` (even outside `software-engineer/`, such as `interest/english/concepts/...` or `interest/invest/...`), write to that exact path.
+> For `concept`, use [`concept.md`](./templates/software-engineer/concept.md) for software engineering topics and [`concept.md`](./templates/interest/concept.md) for general (non-software-engineering) concepts. If the user provides an explicit file path in `<context>`, write to that exact path.
 
 ---
 
@@ -44,13 +46,13 @@ Always read the template file before creating, restructuring, or simplifying a d
 
 Write a new document from the matching template.
 
-1. **Load Template**: Read the matching template in [`software-engineer`](./templates/software-engineer/) and follow its section structure and inline `<!-- ... -->` instructions.
+1. **Load Template**: Read the matching template in [`templates`](./templates/) (selecting [`software-engineer`](./templates/software-engineer/) or [`interest`](./templates/interest/) for `concept` docs) and follow its section structure and inline `<!-- ... -->` instructions.
 2. **Gather Facts**:
    - **`lib`**: Inspect the target codebase or repository in `<context>`. Identify entry points, package/module paths, core abstractions, public APIs, configuration, error handling, git commit hash, and version. For large codebases, spawn parallel research subagents to analyze subsystems before synthesizing.
    - **`product`**: Inspect the target repository in `<context>` to explain how it works under the hood and how its ecosystem fits together — focus on architecture/subsystems, core end-to-end flows, data/state/key mechanisms, runtime/config/isolation, plugins/extensibility, distribution, monetization/licensing, and trade-offs without dumping file-by-file trees or exhaustive symbol lists. For large codebases, spawn parallel research subagents per area before synthesizing.
-   - **`concept` / `lang`**: Check existing notes in the same topic or language folder (e.g., [`concept`](../../../software-engineer/concept/) or [`lang`](../../../software-engineer/lang/)) so terminology and cross-links stay consistent.
+   - **`concept` / `lang`**: Check existing notes in the same topic or language folder (e.g., [`concept`](../../../software-engineer/concept/), [`lang`](../../../software-engineer/lang/), or [`interest`](../../../interest/)) so terminology and cross-links stay consistent.
 3. **Draft & Finalize**:
-   - Fill out all sections grounded in the actual codebase or technical references.
+   - Fill out all sections grounded in the actual codebase or reliable references (and generate/inspect inline visuals when applicable per [`concept.md`](./templates/interest/concept.md)).
    - Strip all template HTML comments (`<!-- ... -->`) and ensure zero `{placeholder}` tokens remain.
 
 ---
@@ -60,12 +62,12 @@ Write a new document from the matching template.
 Refresh an existing document to reflect code changes, new scope, or updated knowledge.
 
 1. **Resolve Target**: Locate the document by file path or by searching filenames and headings matching `<topic>`.
-2. **Determine Type & Template**: Identify whether the doc is a `lib`, `concept`, `lang`, or `product` doc and read its template in [`templates`](./templates/).
+2. **Determine Type & Template**: Identify whether the doc is a `lib`, `concept` (software or general), `lang`, or `product` doc and read its matching template in [`templates`](./templates/).
 3. **Analyze Changes**:
    - If `<what changed>` references code/commits, inspect the relevant source files, diffs, or git history.
    - If `<what changed>` describes new concepts, sections, or corrections, research the affected areas.
 4. **Apply Updates**:
-   - Update affected sections, tables, code examples, file references, and Mermaid diagrams.
+   - Update affected sections, tables, code examples, visuals/images, file references, and Mermaid diagrams.
    - If modified sections deviate from the current template conventions, bring them into alignment with the template.
    - Update metadata.
 
@@ -79,18 +81,18 @@ Audit documentation and report issues without modifying the files (unless explic
    - Specific file path → audit that file.
    - Type (`lib`, `concept`, `lang`, `product`) → audit all docs of that type.
    - Topic or folder → audit all `.md` files in that directory.
-   - Omitted → audit all docs under `software-engineer/`.
+   - Omitted → audit all docs under `software-engineer/` and `interest/`.
 2. **Run Checks**:
    1. **Incorrect Facts**:
       - Verify technical statements, formulas, complexity claims, protocol flows, SQL/code syntax, and commented `Output:` values.
    2. **Inconsistencies**:
-      - Check internal consistency across metadata tables, prose, code snippets, and Mermaid diagrams within the same document.
+      - Check internal consistency across metadata tables, prose, code snippets, embedded images, and Mermaid diagrams within the same document.
       - Check cross-document consistency across related notes in the same topic folder.
    3. **Stale Claims**:
       - For `lib` and `product` docs, check referenced source paths, package names, function/type signatures, CLI flags, config defaults, versions, and commit hashes against the codebase.
       - Flag deprecated APIs, renamed files, or outdated version numbers.
    4. **Broken Links**:
-      - Verify every markdown link `[text](path)` resolves to an existing file on disk relative to the document's directory.
+      - Verify every markdown link `[text](path)` and embedded image `![alt](path)` resolves to an existing file on disk relative to the document's directory.
       - Verify `#heading-anchor` fragments match actual headings in the target file.
       - Flag any file links that violate [`markdown.md`](../../rules/markdown.md).
    5. **Template/Formatting Issues**:
@@ -107,14 +109,14 @@ Rewrite the document to convey **the exact same facts in fewer words, bullets fi
 
 1. **Read & Classify**: Read `<doc path>` and its matching template in [`templates`](./templates/).
 2. **Preserve Every Fact**:
-   - Keep 100% of technical facts, numbers, formulas, config keys, defaults, edge cases, limits, trade-offs, gotchas, tables, code snippets, links, and valid Mermaid diagrams.
+   - Keep 100% of facts, numbers, formulas, config keys, defaults, edge cases, limits, trade-offs, gotchas, tables, code snippets, links, visuals/images, and valid Mermaid diagrams.
    - Never delete a factual claim to save words.
 3. **Apply Simplification Rules**:
    - **Bullets First**: Replace multi-sentence prose paragraphs with flat, high-signal bullet points (`- **Key term**: concise fact`).
    - **Lead with the Takeaway**: Keep section openings to 1–2 direct sentences, then move immediately to bullets, tables, code blocks, or diagrams.
    - **Use Tables for Comparisons & Options**: Convert repetitive comparative prose into compact markdown tables.
    - **Eliminate Filler & Redundancy**: Cut throat-clearing phrases, conversational transitions, and prose that merely repeats what an adjacent table, code block, or Mermaid diagram already shows.
-   - **Align Structure with Template**: If the document uses verbose legacy headings (e.g., long narrative sections in a `concept`, `lang`, `lib`, or `product` doc), reshape it to follow [`concept.md`](./templates/software-engineer/concept.md), [`lang.md`](./templates/software-engineer/lang.md), [`lib.md`](./templates/software-engineer/lib.md), or [`product.md`](./templates/software-engineer/product.md) cleanly.
+   - **Align Structure with Template**: If the document uses verbose legacy headings (e.g., long narrative sections in a `concept`, `lang`, `lib`, or `product` doc), reshape it to follow its matching template ([`concept.md`](./templates/software-engineer/concept.md), [`concept.md`](./templates/interest/concept.md), [`lang.md`](./templates/software-engineer/lang.md), [`lib.md`](./templates/software-engineer/lib.md), or [`product.md`](./templates/software-engineer/product.md)) cleanly.
 
 ---
 
