@@ -1,22 +1,41 @@
-# PostgreSQL Logical Replication Architecture & Commands Guide
+# PostgreSQL Logical Replication
 
-PostgreSQL Logical Replication follows a **Publish-Subscribe** model. Instead of copying raw disk blocks byte-for-byte (like physical replication), logical replication streams data changes dynamically based on SQL-like operations (`INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`).
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Aug 17, 2026               |
+| Last Updated  | Dec 12, 2026               |
 
----
+## References
 
-## 1. Core Architecture Under the Hood
+- [PostgreSQL Official Documentation: Logical Replication](https://www.postgresql.org/docs/current/logical-replication.html): Publish-subscribe architecture, publications, subscriptions, row filters, column lists, and restrictions
+- [PostgreSQL Official Documentation: Logical Decoding](https://www.postgresql.org/docs/current/logicaldecoding.html): WAL logical decoding, output plugins (`pgoutput`), replication slots, and `pg_logical_emit_message`
+- [PostgreSQL Official Documentation: `pg_replication_slots`](https://www.postgresql.org/docs/current/view-pg-replication-slots.html): Slot state columns (`restart_lsn`, `confirmed_flush_lsn`, `wal_status`, `safe_wal_size`)
+- [PostgreSQL Official Documentation: `CREATE PUBLICATION`](https://www.postgresql.org/docs/current/sql-createpublication.html): Publication syntax, row filtering, column lists, and `publish` action parameters
+- [Debezium Documentation: PostgreSQL Connector](https://debezium.io/documentation/reference/stable/connectors/postgresql.html): Streaming changes with `pgoutput`, heartbeat action queries, and Outbox Event Router integration
+- [outbox.md](../../distributed-systems/outbox.md): Transactional Outbox pattern using logical replication and Debezium CDC
+- [kafka.md](../../distributed-systems/kafka.md): Streaming decoded PostgreSQL WAL changes into Kafka / Redpanda topics
 
-Logical replication relies on three distinct components working together: the **Publication**, the **Shared WAL Pool**, and the **Logical Replication Slot**.
+## Description
 
-### The Roles Explained
+**PostgreSQL Logical Replication** uses a publish-subscribe model to stream row-level data changes (`INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`) decoded from Write-Ahead Logs (WAL) rather than copying raw disk blocks byte-for-byte like physical replication. It enables selective table/row replication across PostgreSQL instances and real-time Change Data Capture (CDC) pipelines (such as Debezium into Kafka/Redpanda).
 
-- **Publication (The Blueprint):** Lives on the publisher database. It is entirely passive and merely defines _what_ tables, actions, and row-level criteria (`WHERE` clauses) should be made available for replication.
-- **Shared WAL Pool (The Engine):** Postgres maintains a single global directory of Write-Ahead Logs (`pg_wal`). When `wal_level = logical`, Postgres writes enough transaction information to these files to reconstruct standard SQL operations.
-- **Logical Replication Slot (The Safeguard/Bookmark):** Lives on the publisher database. It acts as an active pointer or "bookmark" tracking exactly how far a subscriber (Debezium) has read through the shared WAL files. It explicitly protects unread WAL files from being deleted by Postgres' space-clearing processes.
+## Concepts
 
----
+### 1. Core Publish-Subscribe Architecture (Publication, Shared WAL, Slot)
 
-### System Architecture Flow
+Logical replication coordinates three publisher-side primitives to capture, decode, filter, and stream transactional changes:
+
+- **Publication (Blueprint)**: Passive catalog definition on the publisher specifying _which_ tables, columns, DML actions, and row-level filters (`WHERE` clauses) are exposed.
+- **Shared WAL Pool (`pg_wal`)**: Single cluster-wide directory of Write-Ahead Logs. With `wal_level = logical`, PostgreSQL writes sufficient metadata to reconstruct row-level SQL changes.
+- **Logical Replication Slot (Bookmark)**: Active server-side pointer tracking a subscriber's progress via `confirmed_flush_lsn` (last LSN acknowledged by the consumer) and `restart_lsn` (oldest WAL position required to restart decoding). It prevents PostgreSQL from deleting unread WAL segments.
+- **End-to-End Lifecycle**:
+  1. **Write**: Application commits a mutation (e.g., into `outbox_event`); PostgreSQL appends it to the shared WAL pool.
+  2. **Decode & Filter**: The `walsender` background process reads WAL records, decodes them with the `pgoutput` output plugin into structured row events, and checks the publication catalog (table membership and row filters like `WHERE topic = '<topic-name>'`); non-matching rows are skipped.
+  3. **Stream & Advance**: `walsender` streams decoded logical events (not raw WAL bytes) to the subscriber (e.g., Kafka Connect / Debezium). Once the subscriber acknowledges a flush LSN, `walsender` advances the slot's `confirmed_flush_lsn` and `restart_lsn`.
+  4. **Transform (CDC)**: Debezium's Outbox SMT routes the payload directly into target Kafka / Redpanda topics (see [outbox.md](../../distributed-systems/outbox.md)).
+
+#### Interaction
 
 ```mermaid
 sequenceDiagram
@@ -41,60 +60,61 @@ sequenceDiagram
     Note over WAL: Append transaction data<br/>to current WAL file
     deactivate WAL
 
-    WS->>WAL: Read WAL records
-    WS->>Pub: Check publication membership & row filters
-    Note over WS: Decode WAL to logical change events<br/>(using pgoutput plugin)
+    alt Subscriber connected
+        WS->>WAL: Read WAL records
+        WS->>Pub: Check publication membership & row filters
+        Note over WS: Decode WAL to logical change events<br/>(using pgoutput plugin)
 
-    alt Row matches publication filter
-        WS->>Deb: Stream Decoded Logical Change Events
-        activate Deb
-
-        Note over Deb: • Receives logical change events<br/>• Runs Built-in Outbox SMT<br/>• Routes payload to target topic
-
-        Deb->>Kafka: Publish to Dynamic Outbox Topic
-        Deb-->>WS: Send ACK (Flush LSN)
-        deactivate Deb
-        WS->>Slot: Advance confirmed_flush_lsn & restart_lsn
-    else Debezium is Disconnected
-        Note over Slot: ⚠️ Slot protects WAL Files 102+<br/>from deletion on disk!
-    else Row does not match filter
-        Note over WS: Filtered out / Skipped
+        alt Row matches publication filter
+            WS->>Deb: Stream Decoded Logical Change Events
+            activate Deb
+            Note over Deb: Receive logical events,<br/>run Outbox SMT, route to target topic
+            Deb->>Kafka: Publish to Dynamic Outbox Topic
+            Deb-->>WS: Send ACK (Flush LSN)
+            deactivate Deb
+            WS->>Slot: Advance confirmed_flush_lsn & restart_lsn
+        else Row does not match filter
+            Note over WS: Filtered out / Skipped
+        end
+    else Subscriber disconnected (slot inactive)
+        Note over Slot: Slot pins WAL Files 102+<br/>and blocks deletion on disk
     end
 ```
 
----
+### 2. Shared WAL Retention & the Low-Traffic Slot Problem
 
-### Lifecycle Breakdown
+Because all replication slots share the same cluster-wide `pg_wal` directory, PostgreSQL **never removes a WAL segment** until the slowest slot (active **or** inactive) no longer needs it.
 
-1. **The Write:** Your application drops a row into the `outbox_event` table. Postgres logs this mutation directly to the **Shared WAL Pool**.
-2. **The Decode & Filter:** The **`walsender` background process** reads WAL records on the server, uses the **`pgoutput` output plugin** to perform logical decoding (translating physical WAL entries into structured row-level change events), and checks the **Publication** catalog to apply table membership and row filters (`WHERE topic = '<topic-name>'`). If the row doesn't match, it is skipped.
-3. **The Stream:** If the row matches, the `walsender` streams the **decoded logical change events** (not raw WAL bytes) across the network to your Kafka Connect container, and the **Replication Slot** tracks how far the consumer has read (`confirmed_flush_lsn`) and the oldest WAL position needed for restart (`restart_lsn`).
-4. **The Transform:** The **Debezium Postgres Connector** receives the structured logical events and passes them to the lightweight Outbox SMT to route the final payload directly into your designated **Redpanda** topics.
+![replication_slot_lsn_lag.jpg](./attachments/replication_slot_lsn_lag.jpg)
 
-### The Risk of Shared WAL & Slots
+- **LSN Ordering & Lag Formulas**: Always `restart_lsn` ≤ `confirmed_flush_lsn` ≤ `pg_current_wal_lsn()`. `retained_wal` (`pg_current_wal_lsn() - restart_lsn`) is the total WAL pinned on disk (including any in-flight transaction restart buffer); `flush_lag` (`pg_current_wal_lsn() - confirmed_flush_lsn`) is unconfirmed consumer lag.
+- **Disk Exhaustion Risk**: A permanently offline subscriber freezes its slot, causing `pg_wal` to grow until the primary runs out of disk and crashes.
+- **Safety Cap (`max_slot_wal_keep_size`, PG 13+)**: Caps the maximum WAL retained per slot. Once exceeded, PostgreSQL invalidates the slot (`wal_status = 'lost'`) and purges old WAL to protect the primary.
+- **Recovery Cost**: `safe_wal_size` reports remaining headroom before invalidation. A `lost` slot must be recreated, and any missed rows in the gap must be recovered (e.g., by re-snapshotting).
 
-Because all slots share the same physical WAL files on disk, Postgres will **never delete a WAL file** until the slowest slot (active **or** inactive) no longer needs it. If a subscriber goes offline permanently, its slot stands still, causing WAL files to accumulate.
+#### a. Active Low-Traffic Slot Lag
 
-To prevent your publisher's disk from filling up and crashing the database, use the `max_slot_wal_keep_size` setting (available in Postgres 13+). If a slot falls behind past this threshold, Postgres will **invalidate** the slot, purge the old WAL files to protect the primary database, and change the slot's status to `lost`.
+Even when `active = true` and a Debezium connector is healthy, a slot whose publication rarely receives writes can pin gigabytes of WAL:
 
-### The Low-Traffic Slot Problem (Active Slot, Still Lagging)
+| `slot_name`       | `active` | `retained_wal` | `flush_lag` |
+| ----------------- | -------- | -------------- | ----------- |
+| `debezium_slot`   | `true`   | 1187 kB        | 705 kB      |
+| `debezium_slot_2` | `true`   | **20 GB**      | **18 GB**   |
 
-A slot can pile up WAL even when it is `active = true` and the connector is healthy, if its publication rarely sees changes. Example:
+- **Root Cause**: All slots read the same cluster-wide WAL. `debezium_slot_2`'s `walsender` decodes everything and drops changes outside its publication, so Debezium receives nothing (keepalives do not advance offsets). Because Debezium only advances `confirmed_flush_lsn` after emitting and committing a record, the slot stays pinned at its last published event while other traffic fills `pg_wal`.
 
-| slot_name         | active | retained_wal | flush_lag |
-| ----------------- | ------ | ------------ | --------- |
-| `debezium_slot`   | true   | 1187 kB      | 705 kB    |
-| `debezium_slot_2` | true   | **20 GB**    | **18 GB** |
+> [!NOTE]
+> `restart_lsn` trailing `confirmed_flush_lsn` is normal. The warning sign is `confirmed_flush_lsn` falling far behind `pg_current_wal_lsn()`.
 
-**Why:** both slots read the same cluster-wide WAL. The `debezium_slot_2` walsender decodes everything and drops changes outside its publication, so Debezium receives nothing (keepalives don't count). Debezium only advances `confirmed_flush_lsn` when it emits a record, so the slot stays stuck at its last published event and pins all WAL written since.
+##### Interaction
 
 ```mermaid
 flowchart LR
-    E["slot_2 event<br/><b>debezium_slot_2</b><br/>confirmed_flush_lsn (stuck)"]
+    E["slot_2 event<br/>debezium_slot_2<br/>confirmed_flush_lsn (stuck)"]
     O1["other"]
     O2["other"]
     O3["... 20 GB of other traffic ...<br/>(retained on disk)"]
-    N["now<br/><b>debezium_slot</b><br/>(keeps up)"]
+    N["now<br/>debezium_slot<br/>(keeps up)"]
     E --> O1 --> O2 --> O3 --> N
 
     classDef stuck stroke:#e5534b,stroke-width:2px
@@ -103,29 +123,27 @@ flowchart LR
     class N ok
 ```
 
-> 💡 `restart_lsn` trailing `confirmed_flush_lsn` is normal. The problem is `confirmed_flush_lsn` falling behind `pg_current_wal_lsn()`.
+#### b. Fix: Heartbeat Interval + Action Query
 
-#### Fix: heartbeat + action query
-
-A slot only advances when this whole chain runs:
+A Debezium slot only advances when the entire offset-commit chain completes:
 
 ```mermaid
 flowchart LR
-    A["Debezium receives<br/>a change"] --> B["offset =<br/>change's LSN"]
+    A["Debezium receives<br/>a change"] --> B["offset =<br/>change LSN"]
     B --> C["Record passes through<br/>Kafka Connect"]
     C --> D["Connect commits<br/>the offset"]
     D --> E["Debezium confirms<br/>LSN to Postgres"]
     E --> F["Slot advances"]
 ```
 
-A low-traffic slot breaks this chain in two places, and each setting fixes one of them:
+A low-traffic slot breaks this chain in two places; `heartbeat.interval.ms` drives both on every tick, and omitting `heartbeat.action.query` only fixes the second gap (Debezium keeps committing the same stuck offset):
 
-| Gap                                                                   | Fixed by                                                                             |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| **Nothing arrives.** No published changes, so the offset never moves. | `heartbeat.action.query` writes a change into the WAL that this slot _will_ receive. |
-| **Nothing is emitted.** No records, so Connect never commits.         | The **heartbeat record** that Debezium emits on each tick, which forces a commit.    |
+| Broken Link                                                           | Fixed By                                                                           |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Nothing arrives**: No published changes, so the offset never moves. | `heartbeat.action.query` writes a WAL change that this slot _will_ receive.        |
+| **Nothing is emitted**: No records, so Kafka Connect never commits.   | The **heartbeat record** emitted on each `heartbeat.interval.ms` tick triggers it. |
 
-`heartbeat.interval.ms` is the timer that does both on every tick. Setting it **without** an action query only fixes the second gap: Debezium keeps committing the same stuck offset.
+##### Interaction
 
 ```mermaid
 sequenceDiagram
@@ -145,305 +163,171 @@ sequenceDiagram
     Note over PG: Slot advances, old WAL can be removed
 ```
 
-##### Choosing the action query
+Choose one of two `heartbeat.action.query` strategies:
+
+| Option                                    | DB Setup                                                                       | Watch Out For                                                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| **A. `pg_logical_emit_message` (PG 14+)** | None (`pgoutput` forwards logical decoding messages regardless of publication) | Emits a record to `<topic.prefix>.message`; must be filtered out before the outbox transform.                  |
+| **B. Heartbeat table**                    | Create table and run `ALTER PUBLICATION <pub> ADD TABLE debezium_heartbeat;`   | Keep out of `table.include.list` so Debezium updates its offset then drops the event before the outbox router. |
+
+- **Filter Heartbeats Before Outbox SMT**: Outbox connectors using `ByteArrayConverter` only serialize raw bytes; heartbeat and Option A message records carry a `Struct` and crash the task if not dropped. Dropping records in a Filter SMT does **not** undo the offset update because Debezium records the offset when polling the change, before transforms execute.
 
 ```jsonc
 {
   "heartbeat.interval.ms": "60000",
 
-  // Option A (PG 14+): logical decoding message. pgoutput forwards it regardless of the publication.
+  // Option A (PG 14+): logical decoding message (no table setup needed)
   "heartbeat.action.query": "SELECT pg_logical_emit_message(false, 'heartbeat', now()::varchar)",
 
-  // Option B: heartbeat table. Add it to the publication, but NOT to table.include.list,
-  // so Debezium drops the event after its offset has moved.
+  // Option B: heartbeat table (add to publication, omit from table.include.list)
   // "heartbeat.action.query": "INSERT INTO debezium_heartbeat (id, ts) VALUES (1, now()) ON CONFLICT (id) DO UPDATE SET ts = EXCLUDED.ts",
+
+  // Drop heartbeat (and Option A .message) Struct records before ByteArrayConverter / Outbox SMT
+  "transforms": "dropHeartbeat,outbox",
+  "transforms.dropHeartbeat.type": "org.apache.kafka.connect.transforms.Filter",
+  "transforms.dropHeartbeat.predicate": "isHeartbeat",
+  "predicates": "isHeartbeat",
+  "predicates.isHeartbeat.type": "org.apache.kafka.connect.transforms.predicates.TopicNameMatches",
+  "predicates.isHeartbeat.pattern": "__debezium-heartbeat\\..*|<topic.prefix>\\.message",
 }
 ```
 
-| Option                       | Setup                                                                          | Watch out for                                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| A. `pg_logical_emit_message` | None                                                                           | Debezium emits the message as its own record to `<topic.prefix>.message`. It must be filtered out too (see below). |
-| B. Heartbeat table           | Create the table, then `ALTER PUBLICATION <pub> ADD TABLE debezium_heartbeat;` | Must stay out of `table.include.list`, or the outbox router receives it.                                           |
+### 3. Publications (Publisher-Side Blueprints)
 
-##### Drop heartbeat records before the outbox transform
+Publications define the tables, columns, rows, and DML actions exposed to subscribers without holding WAL on their own.
 
-The outbox connector uses `ByteArrayConverter`, which only serializes raw bytes. Heartbeat records (and Option A message records) carry a `Struct`, so the converter throws and the task fails. Drop them with a Filter SMT placed before the outbox transform:
-
-```jsonc
-"transforms": "dropHeartbeat,outbox",
-"transforms.dropHeartbeat.type": "org.apache.kafka.connect.transforms.Filter",
-"transforms.dropHeartbeat.predicate": "isHeartbeat",
-"predicates": "isHeartbeat",
-"predicates.isHeartbeat.type": "org.apache.kafka.connect.transforms.predicates.TopicNameMatches",
-// Option A: also match <topic.prefix>.message
-"predicates.isHeartbeat.pattern": "__debezium-heartbeat\\..*|<topic.prefix>\\.message",
-```
-
-Dropping the record does not undo the offset update. Debezium records the offset when it polls the change, before transforms run.
-
-#### Monitoring
-
-Alert on lag per slot, not only on `active = false`:
+- **Scope Options**: Publish all current and future tables (`FOR ALL TABLES`), specific tables, filtered rows (PG 15+), specific columns to omit sensitive fields (PG 15+), or specific DML actions (`WITH (publish = 'insert')` for append-only audit/outbox streams).
+- **Drop & Recreate Caveat**: `DROP PUBLICATION` destroys the publication completely; resuming replication requires recreating it on the publisher and running `ALTER SUBSCRIPTION ... REFRESH PUBLICATION` on the subscriber.
 
 ```sql
-SELECT slot_name, active,
-       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn))        AS retained_wal,
-       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), confirmed_flush_lsn)) AS flush_lag,
-       wal_status, safe_wal_size
-FROM pg_replication_slots
-ORDER BY pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) DESC;
-```
-
-With `max_slot_wal_keep_size` set, `safe_wal_size` is the headroom before the slot becomes `lost`. A lost slot must be re-created, and outbox rows written in the gap must be recovered (e.g. by re-snapshotting).
-
----
-
-## 2. Publication Commands (Publisher Side)
-
-These commands manage the blueprints of what data changes are available to stream.
-
-### Creating Publications
-
-- **Publish all tables in the database:**
-  _Automatically includes any tables created in the future._
-
-```sql
+-- Publish all tables (automatically includes future tables)
 CREATE PUBLICATION my_all_tables_pub FOR ALL TABLES;
 
-```
-
-- **Publish specific tables:**
-
-```sql
+-- Publish specific tables
 CREATE PUBLICATION my_specific_pub FOR TABLE users, orders;
 
-```
+-- Publish with row filtering (PG 15+)
+CREATE PUBLICATION us_users_pub
+FOR TABLE users WHERE (country = 'US' AND status = 'active');
 
-- **Publish tables with Row Filtering (Postgres 15+):**
-  _Only streams rows matching a specific criteria._
+-- Publish specific columns only (PG 15+)
+CREATE PUBLICATION public_profile_pub
+FOR TABLE users (id, username, email);
 
-```sql
-CREATE PUBLICATION us_users_pub FOR TABLE users WHERE (country = 'US' AND status = 'active');
+-- Publish INSERTs only (ignores UPDATE/DELETE; useful for audit logs)
+CREATE PUBLICATION insert_only_pub
+FOR TABLE logs WITH (publish = 'insert');
 
-```
-
-- **Publish specific columns only (Postgres 15+):**
-  _Excludes sensitive columns from replication._
-
-```sql
-CREATE PUBLICATION public_profile_pub FOR TABLE users (id, username, email);
-
-```
-
-- **Publish specific actions only:**
-  _Ignore certain operations like DELETEs (useful for audit logging)._
-
-```sql
-CREATE PUBLICATION insert_only_pub FOR TABLE logs WITH (publish = 'insert');
-
-```
-
-### Modifying & Recreating Publications
-
-If you completely drop a publication using `DROP PUBLICATION my_pub;`, it is destroyed. To reactivate replication, you must recreate it on the publisher and refresh the subscriber.
-
-- **Add a table to an existing publication:**
-
-```sql
+-- Modify or drop an existing publication
 ALTER PUBLICATION my_specific_pub ADD TABLE products;
-
-```
-
-- **Remove a table from a publication:**
-
-```sql
 ALTER PUBLICATION my_specific_pub DROP TABLE orders;
-
-```
-
-- **Replace all tables inside a publication:**
-
-```sql
 ALTER PUBLICATION my_specific_pub SET TABLE customers, invoices;
-
-```
-
-- **Completely drop a publication:**
-
-```sql
 DROP PUBLICATION IF EXISTS my_pub;
-
 ```
 
----
+### 4. Replica Identity (Old Row Keys for `UPDATE` & `DELETE`)
 
-## 3. Replica Identity (Publisher Side)
+When replicating `UPDATE` or `DELETE`, PostgreSQL logs an "old row key" in WAL—controlled by **Replica Identity**—so subscribers can locate the exact target row. Without one, mutations fail immediately:
 
-When a subscriber receives an `UPDATE` or `DELETE` event, it needs a way to locate the **exact row** to modify on the target table. The **Replica Identity** tells Postgres which column values to include in the WAL as the "old row key" so the subscriber can match the correct row.
-
-Without a configured replica identity, Postgres has no way to communicate _which_ row changed, and will throw a fatal error:
-
-```
+```text
 ERROR: cannot update table "orders" because it does not have a replica identity and publishes updates
 ```
 
-> 💡 If a publication only publishes `INSERT` operations (`WITH (publish = 'insert')`), replica identity is **not required** because inserts don't need to locate an existing row.
+> [!TIP]
+> Publications restricted to `INSERT` only (`WITH (publish = 'insert')`) do **not** require a replica identity because inserts never match existing rows.
 
-### Replica Identity Modes
-
-| Mode          | What gets logged in WAL                           | Requirements                                                             | Performance                                                                                |
-| ------------- | ------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `DEFAULT`     | Old values of **Primary Key** columns only        | Table must have a PK                                                     | ✅ Best — minimal WAL overhead                                                             |
-| `USING INDEX` | Old values of the chosen **unique index** columns | A non-partial, non-deferrable `UNIQUE` index with all columns `NOT NULL` | ✅ Good — similar to PK                                                                    |
-| `FULL`        | Old values of **all columns** in the row          | None (works on any table)                                                | ⚠️ Heavy — increased WAL volume, slower subscriber lookups, expensive with TOASTed columns |
-| `NOTHING`     | No old row values logged                          | N/A                                                                      | ❌ `UPDATE`/`DELETE` cannot be replicated at all                                           |
-
-> 📝 **`USING INDEX` requirements explained:**
->
-> - **Non-partial:** The index must cover _all_ rows in the table (no `WHERE` clause on the index definition), so every row can be uniquely identified.
-> - **Non-deferrable:** The uniqueness constraint must be checked immediately on each statement, not deferred to the end of a transaction.
->   - This matters because Postgres writes change events to WAL **at statement execution time**, not at commit time.
->   - A `DEFERRABLE` constraint allows temporarily duplicated values mid-transaction (e.g., swapping two rows' values), meaning the "old key" logged to WAL could match multiple rows — making it ambiguous on the subscriber.
->   - A non-deferrable constraint guarantees the key is always unique at the moment it is logged.
->
-> ```sql
-> -- Example: a deferrable unique constraint allows temporary duplicates
-> CREATE TABLE seats (
->    id INT PRIMARY KEY,
->    seat_number INT UNIQUE DEFERRABLE INITIALLY DEFERRED
-> );
->
-> BEGIN;
->  UPDATE seats SET seat_number = 2 WHERE id = 1;  -- seat 2 briefly duplicated!
->  UPDATE seats SET seat_number = 1 WHERE id = 2;  -- swap complete, no duplicates
-> COMMIT;  -- uniqueness checked HERE, passes — but WAL already logged ambiguous keys
-> ```
->
-> - **All columns `NOT NULL`:** `NULL` values cannot be reliably compared for equality (`NULL ≠ NULL`), so every column in the index must reject nulls to guarantee a deterministic row match on the subscriber.
-
-### Setting Replica Identity
-
-- **Use Primary Key (Default — nothing to do):**
-  _If the table already has a PK, Postgres uses it automatically._
+| Mode          | Old Values Logged in WAL        | Requirements                                                           | Performance / Behavior                                                               |
+| ------------- | ------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `DEFAULT`     | **Primary Key** columns only    | Table has a Primary Key (otherwise behaves like `NOTHING`)             | Best — minimal WAL overhead                                                          |
+| `USING INDEX` | Chosen **unique index** columns | Non-partial, non-deferrable `UNIQUE` index with all columns `NOT NULL` | Good — comparable to PK                                                              |
+| `FULL`        | **All columns** of the old row  | None (works on any table)                                              | Heavy — higher WAL volume, slower subscriber lookups, expensive with TOASTed columns |
+| `NOTHING`     | None                            | N/A                                                                    | `UPDATE` / `DELETE` cannot be replicated                                             |
 
 ```sql
--- Verify current replica identity
+-- Inspect current replica identity ('d'=default, 'n'=nothing, 'f'=full, 'i'=index)
 SELECT relname, relreplident
 FROM pg_class
 WHERE relname = 'orders';
--- 'd' = default (PK), 'n' = nothing, 'f' = full, 'i' = index
 
-```
-
-- **Use a Unique Index:**
-
-```sql
--- The index must be UNIQUE, non-partial, non-deferrable, and all columns NOT NULL
+-- Configure replica identity
 ALTER TABLE orders REPLICA IDENTITY USING INDEX orders_external_id_idx;
-
-```
-
-- **Use Full (fallback for tables without any key):**
-
-```sql
 ALTER TABLE legacy_events REPLICA IDENTITY FULL;
-
-```
-
-- **Reset back to Default:**
-
-```sql
 ALTER TABLE orders REPLICA IDENTITY DEFAULT;
-
 ```
 
-### Gotchas
+> [!WARNING]
+>
+> - **Partitioned Tables**: `ALTER TABLE ... REPLICA IDENTITY` on a parent table does **not** propagate to existing or future child partitions; set it on every leaf partition individually.
+> - **Row Filters (PG 15+)**: Every column referenced in a publication's `WHERE` clause must be part of the table's replica identity (or use `REPLICA IDENTITY FULL`), otherwise `UPDATE` and `DELETE` fail.
 
-> ⚠️ **Partitioned Tables:** Replica identity must be set on **each partition individually**. Setting it on the parent table does **not** propagate to existing or future partitions.
+#### a. `USING INDEX` Requirements
 
-> ⚠️ **Row Filter Gotcha (PG 15+):** If a table uses row filtering (`WHERE ...`), any columns referenced in the `WHERE` clause **must** be part of the replica identity (or the table must use `REPLICA IDENTITY FULL`), otherwise `UPDATE`/`DELETE` operations will fail with an error.
-
----
-
-## 4. Replication Slot Commands (Publisher Side)
-
-Replication slots are typically created automatically under the hood when a subscription is initialized. However, manual management is vital for monitoring and troubleshooting.
-
-### Monitoring Slots
-
-- **Check the status and lag of all slots:**
-  _Pay attention to the `active` column. If a slot is `false`, it means the subscriber is disconnected and WAL files might be piling up._
+- **Non-Partial**: No `WHERE` predicate on the index so every row in the table is uniquely covered.
+- **All Columns `NOT NULL`**: `NULL ≠ NULL` prevents deterministic equality matching on the subscriber.
+- **Non-Deferrable**: PostgreSQL logs WAL records at **statement execution time**, not at `COMMIT`. A `DEFERRABLE` unique constraint permits temporary duplicates mid-transaction (such as swapping values between two rows), which would emit an ambiguous old key to WAL before commit-time validation runs:
 
 ```sql
-SELECT slot_name, plugin, active, wal_status
-FROM pg_replication_slots;
+-- Why DEFERRABLE unique indexes are rejected for replica identity:
+CREATE TABLE seats (
+    id INT PRIMARY KEY,
+    seat_number INT UNIQUE DEFERRABLE INITIALLY DEFERRED
+);
 
+BEGIN;
+UPDATE seats SET seat_number = 2 WHERE id = 1;  -- seat 2 briefly duplicated in WAL
+UPDATE seats SET seat_number = 1 WHERE id = 2;  -- swap finishes before check
+COMMIT;  -- passes at commit, but WAL already logged an ambiguous old key
 ```
 
-- **Check exact WAL lag size per slot (Postgres 13+):**
-  _`restart_lsn` measures actual WAL retention on disk (what prevents Postgres from removing WAL files). `confirmed_flush_lsn` measures consumer consumption lag (what the client has processed)._
+### 5. Replication Slot Monitoring & Cleanup (Publisher Side)
+
+Slots are typically created automatically by subscriptions or CDC connectors, but require continuous lag monitoring and manual cleanup when subscribers are decommissioned.
+
+- **Alert on Lag, Not Only `active = false`**: Active low-traffic slots can still exhaust disk.
+- **`restart_lsn` vs. `confirmed_flush_lsn`**: `restart_lsn` tracks on-disk WAL retention (what blocks WAL removal); `confirmed_flush_lsn` tracks consumer processing lag.
+- **PG 13+ Health Columns**: `wal_status` (`reserved`, `extended`, `unreserved`, `lost`) and `safe_wal_size` expose proximity to `max_slot_wal_keep_size` invalidation.
 
 ```sql
+-- 1. Monitor slot status, retained WAL, flush lag, and invalidation headroom (wal_status/safe_wal_size: PG 13+)
 SELECT slot_name,
-       pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) AS wal_retained_bytes,
-       pg_wal_lsn_diff(pg_current_wal_lsn(), confirmed_flush_lsn) AS consumer_lag_bytes
-FROM pg_replication_slots;
+       plugin,
+       active,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn))        AS retained_wal,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), confirmed_flush_lsn)) AS flush_lag,
+       pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)                        AS wal_retained_bytes,
+       pg_wal_lsn_diff(pg_current_wal_lsn(), confirmed_flush_lsn)                AS consumer_lag_bytes,
+       wal_status,
+       safe_wal_size
+FROM pg_replication_slots
+ORDER BY pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) DESC;
 
-```
-
-### Manual Slot Maintenance & Cleanup
-
-_If a subscriber is permanently destroyed, you must manually drop its slot on the publisher to avoid filling up the disk with retained WAL files._
-
-```sql
--- 1. Identify if a stale slot is still stuck in the system
-SELECT slot_name, active FROM pg_replication_slots;
-
--- 2. Kill any zombie processes clinging to the slot (if still active)
+-- 2. Clean up a stale slot whose subscriber was permanently destroyed
+-- Terminate any zombie walsender still attached to the slot
 SELECT pg_terminate_backend(active_pid)
 FROM pg_replication_slots
 WHERE slot_name = 'your_slot_name' AND active = true;
 
--- 3. Drop the slot entirely
+-- Drop the slot to release pinned WAL segments
 SELECT pg_drop_replication_slot('your_slot_name');
 ```
 
----
+### 6. Subscription Control & `psql` Inspection (Subscriber Side)
 
-## 5. Subscription Control (Subscriber Side Shortcuts)
-
-Instead of dropping publications when troubleshooting or performing maintenance, it is safer to temporarily pause the data stream from the subscriber side.
-
-- **Pause replication safely:**
-  _Stops the stream but keeps the bookmark (slot) intact on the publisher._
+During maintenance or troubleshooting, pause replication from the subscriber side instead of dropping publications—disabling a subscription halts streaming while preserving the slot bookmark on the publisher.
 
 ```sql
+-- Pause streaming while keeping the publisher slot intact
 ALTER SUBSCRIPTION my_sub DISABLE;
 
-```
-
-- **Resume replication safely:**
-  _Resumes streaming exactly from where it was paused._
-
-```sql
+-- Resume streaming from the exact paused LSN
 ALTER SUBSCRIPTION my_sub ENABLE;
 
-```
-
-- **Refresh a subscription after publication changes:**
-  _Required if you dropped and recreated a publication, or added new tables to an existing publication._
-
-```sql
+-- Sync new tables or a recreated publication
 ALTER SUBSCRIPTION my_sub REFRESH PUBLICATION;
-
 ```
 
----
-
-### Quick Reference: Inspecting via `psql` CLI
-
-If you are logged directly into the interactive PostgreSQL command line utility (`psql`), use these short macros:
-
-- `\dRp` : List all publications.
-- `\dRp+` : List detailed publication rules (filters, specific columns, actions).
-- `\dRs` : List all subscriptions (run on the subscriber database).
+| `psql` Command | Scope      | Purpose                                                               |
+| -------------- | ---------- | --------------------------------------------------------------------- |
+| `\dRp`         | Publisher  | List all publications                                                 |
+| `\dRp+`        | Publisher  | Show publication details (tables, row filters, column lists, actions) |
+| `\dRs`         | Subscriber | List all subscriptions                                                |
