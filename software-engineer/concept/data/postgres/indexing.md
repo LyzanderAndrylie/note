@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Dec 6, 2026                |
-| Last Updated  | Dec 7, 2026                |
+| Last Updated  | Dec 12, 2026               |
 
 ## References
 
@@ -316,7 +316,7 @@ A composite B-Tree index on `(a, b, c)` sorts entries lexicographically: first b
 - **ESR Rule (Equality → Sort → Range)**:
   1. **Equality (`=`)** columns first: narrows the search to a single contiguous slice of the B-Tree.
   2. **Sort (`ORDER BY`)** columns next: rows within the equality slice are already ordered, avoiding an explicit `Sort` node.
-     - **Why no range filter can precede it**: If a range predicate on another column comes first (e.g., `(tenant_id, total, created_at)` for `total > 100 ORDER BY created_at`), `created_at` is only sorted within each distinct `total` value rather than globally—breaking global sort order and forcing PostgreSQL to run an explicit `Sort` node. (If the range and `ORDER BY` are on the *same* column, that single column satisfies both.)
+     - **Why no range filter can precede it**: If a range predicate on another column comes first (e.g., `(tenant_id, total, created_at)` for `total > 100 ORDER BY created_at`), `created_at` is only sorted within each distinct `total` value rather than globally—breaking global sort order and forcing PostgreSQL to run an explicit `Sort` node. (If the range and `ORDER BY` are on the _same_ column, that single column satisfies both.)
   3. **Range (`>`, `<`, `BETWEEN`, `>=`)** columns last: once a range matches multiple values of column `b`, subsequent column `c` is **not** globally sorted across that range, so PostgreSQL cannot use `c` to stop scanning early or satisfy `ORDER BY c`.
 - **Sort Direction (`ASC` / `DESC` / `NULLS FIRST|LAST`)**:
   - Single-column B-Trees can be scanned backward (`Index Scan Backward`) at the same speed as forward, so `DESC` is unnecessary on single-column indexes.
@@ -349,15 +349,16 @@ CREATE INDEX idx_orders_tenant_status_created
 
 Beyond choosing the access method and column order, PostgreSQL offers four structural index modifiers that dramatically cut index size and heap I/O.
 
-| Pattern                           | Syntax                                       | Primary Benefit                                                                                      | Key Gotcha                                                                                      |
-| :-------------------------------- | :------------------------------------------- | :--------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
-| **Covering (`INCLUDE`)**          | `ON t (a) INCLUDE (b, c)`                    | Enables `Index-Only Scan` without bloating upper B-Tree branch pages or adding columns to uniqueness | Included columns cannot be used in `WHERE` or `ORDER BY`; requires `VACUUM` to keep VM fresh    |
-| **Partial (`WHERE`)**             | `ON t (a) WHERE status = 'open'`             | Shrinks index to only hot/active rows; enforces conditional uniqueness                               | Query `WHERE` must **logically imply** the index predicate or planner ignores it                |
-| **Expression (Functional)**       | `ON t (LOWER(email))`                        | Accelerates transformed/computed filters without modifying table schema                              | Query must repeat the **exact** expression; expression must be `IMMUTABLE`                      |
+| Pattern                           | Syntax                                       | Primary Benefit                                                                                      | Key Gotcha                                                                                                            |
+| :-------------------------------- | :------------------------------------------- | :--------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| **Covering (`INCLUDE`)**          | `ON t (a) INCLUDE (b, c)`                    | Enables `Index-Only Scan` without bloating upper B-Tree branch pages or adding columns to uniqueness | Included columns cannot be used in `WHERE` or `ORDER BY`; requires `VACUUM` to keep VM fresh                          |
+| **Partial (`WHERE`)**             | `ON t (a) WHERE status = 'open'`             | Shrinks index to only hot/active rows; enforces conditional uniqueness                               | Query `WHERE` must **logically imply** the index predicate or planner ignores it                                      |
+| **Expression (Functional)**       | `ON t (LOWER(email))`                        | Accelerates transformed/computed filters without modifying table schema                              | Query must repeat the **exact** expression; expression must be `IMMUTABLE`                                            |
 | **Unique (`NULLS NOT DISTINCT`)** | `CREATE UNIQUE INDEX ... NULLS NOT DISTINCT` | Enforces data integrity at database level; `NULLS NOT DISTINCT` (PG 15+) allows at most one `NULL`   | Default (`NULLS DISTINCT`) treats `NULL != NULL` (multiple `NULL`s allowed); PG < 15 needs a partial index workaround |
 
 > [!NOTE]
 > **How `NULLS NOT DISTINCT` Behaves (Single-Column vs. Composite)**:
+>
 > - **Single-column** (`ON t (email) NULLS NOT DISTINCT`): allows **at most one `NULL`** in the entire table; a second `NULL` triggers a unique violation.
 > - **Composite** (`ON api_keys (tenant_id, key_name) NULLS NOT DISTINCT`): treats `NULL = NULL` **per tuple**, so `(1, NULL)` + `(1, NULL)` is **rejected** (duplicate), while `(1, NULL)` + `(2, NULL)` is **allowed** (different `tenant_id`). Without `NULLS NOT DISTINCT` (default `NULLS DISTINCT`), `(1, NULL)` can be inserted unlimited times because SQL treats `NULL != NULL`.
 
@@ -397,8 +398,14 @@ CREATE UNIQUE INDEX uq_api_keys_tenant_null_name
 
 > [!WARNING]
 > **Expression Index Immutability Trap (`timestamptz` vs. `::date`)**:
-> - Expressions in indexes must be `IMMUTABLE` (same input always produces same output regardless of session settings). `DATE(timestamptz_col)` depends on the session `TimeZone` (`STABLE`, not `IMMUTABLE`) and fails in `CREATE INDEX`. Pinning a `timestamptz` column to a fixed zone via `((created_at AT TIME ZONE 'UTC')::date)` **is `IMMUTABLE`** because `AT TIME ZONE 'UTC'` converts `timestamptz` → `timestamp` (independent of session `TimeZone`) and `timestamp::date` is `IMMUTABLE`. *(For plain `timestamp` without time zone, `created_at::date` is already `IMMUTABLE` directly.)*
-> - **Cardinality & Size Trade-Off**: Because `timestamptz` keeps microsecond precision, almost every row has a distinct key (~20 B/row in B-Tree), whereas `::date` collapses all rows per day so PG 13+ B-Tree deduplication merges them into compact posting lists (~6–7 B/row, ~2–3× smaller). Still, for general date filtering, indexing `created_at` once (or using **BRIN** on huge append-only tables) and querying with a half-open range (`created_at >= '2026-12-10 00:00:00+00' AND created_at < '2026-12-11 00:00:00+00'`) avoids maintaining a duplicate index; reserve `::date` expression indexes mainly for per-day `UNIQUE` constraints or queries locked to `::date`.
+>
+> - **Direct `timestamptz` indexing works without conversion**: Internally, `timestamptz` is stored as a UTC microsecond integer, so ordering and comparisons (`=`, `<`, `>=`) never depend on the session `TimeZone`. `CREATE INDEX ON orders (created_at)` works directly.
+> - **Why direct `::date` fails on `timestamptz`**: Expressions in indexes must be `IMMUTABLE` (same input always produces same output regardless of session settings). Extracting a calendar date from `timestamptz` (`::date` / `DATE(...)`) depends on the session `TimeZone` — e.g., `2026-12-10 23:00:00+00` is `2026-12-10` in UTC, but `2026-12-11` in `UTC+7`. Because the output varies by session `TimeZone`, `timestamptz::date` is `STABLE`, not `IMMUTABLE`, so PostgreSQL rejects `CREATE INDEX ON orders ((created_at::date))`. _(For plain `timestamp` without time zone, `created_at::date` is already `IMMUTABLE` directly.)_
+> - **How `AT TIME ZONE 'UTC'` fixes it**: Pinning to a fixed timezone converts `timestamptz` → `timestamp`, locking in the calendar date so `::date` becomes `IMMUTABLE`:
+>   ```sql
+>   CREATE INDEX idx_orders_created_day ON orders (((created_at AT TIME ZONE 'UTC')::date));
+>   ```
+> - **Cardinality & Size Trade-Off**: Because `timestamptz` (and `timestamp`) keeps microsecond precision, almost every row has a distinct key (~20 B/row in B-Tree), whereas `::date` collapses all rows per day so PG 13+ B-Tree deduplication merges them into compact posting lists (~6–7 B/row, ~2–3× smaller). Still, for general date filtering, indexing `created_at` once (or using **BRIN** on huge append-only tables) and querying with a half-open range (`created_at >= '2026-12-10 00:00:00+00' AND created_at < '2026-12-11 00:00:00+00'`) avoids maintaining a duplicate index; reserve `::date` expression indexes mainly for per-day `UNIQUE` constraints or queries locked to `::date`.
 
 ---
 
@@ -408,29 +415,30 @@ Creating, rebuilding, or leaving unused indexes in production directly impacts a
 
 - **Blocking vs. Online Index Creation**:
   - `CREATE INDEX` acquires a **`SHARE` lock** on the table—concurrent `SELECT`s continue, but **all `INSERT`, `UPDATE`, and `DELETE` queries block** until the build completes.
-  - `CREATE INDEX CONCURRENTLY` acquires a **`SHARE UPDATE EXCLUSIVE` lock**—reads and writes continue without blocking. It performs two table scans and waits for concurrent transactions to finish, so it takes longer and cannot run inside an explicit `BEGIN ... COMMIT` transaction block.
+  - `CREATE INDEX CONCURRENTLY` acquires a **`SHARE UPDATE EXCLUSIVE` lock**—concurrent `SELECT`, `INSERT`, `UPDATE`, and `DELETE` queries continue without blocking, though it still conflicts with schema changes (`ALTER TABLE`), `VACUUM`/`ANALYZE`, and another `CREATE INDEX CONCURRENTLY` on the **same table**.
+    - **Why Two Table Scans & Wait Phases Are Needed**:
+      1. _Phase 1 (Initial Build)_: Registers the index in `pg_index` (`indisready = false, indisvalid = false`), waits for in-flight writers to see the catalog entry, performs the **first full table scan** to build the initial index, then flips `indisready = true` so new writes start maintaining it.
+      2. _Phase 2 (Catch-Up Scan)_: Waits for transactions that started _before_ `indisready = true` (and didn't update the index) to finish, then performs a **second full table scan** to insert any tuples modified during Phase 1.
+      3. _Phase 3 (Snapshot Wait)_: Waits for all transactions holding snapshots older than Phase 2 to finish before marking `indisvalid = true`, ensuring an older snapshot cannot scan an index that omitted tuples deleted before Phase 2 (e.g., a row inserted after Phase 1 and deleted before Phase 2 is skipped by Scan 2's MVCC snapshot, yet must still be visible to an older `REPEATABLE READ` transaction).
+
+      ![create_index_concurrently.jpg](./attachments/create_index_concurrently.jpg)
+
+    - **Why It Cannot Run Inside `BEGIN ... COMMIT`**: PostgreSQL must commit each phase's catalog update (`indisready`, `indisvalid`) in separate internal transactions so other sessions can observe the index and start maintaining it mid-build. An explicit transaction block hides uncommitted catalog changes from other sessions until final commit (so migration tools like Flyway, Prisma, or Rails must disable transaction wrapping for concurrent index migrations).
+    - **Operational Trade-Offs**: Two full table scans mean longer build time and higher CPU/I/O, and any **long-running transaction** in the same database (even an `IDLE IN TRANSACTION` session or slow `SELECT`/`pg_dump`) can stall the wait phases indefinitely.
   - **Invalid Index Cleanup**: If `CREATE INDEX CONCURRENTLY` fails (e.g., unique violation or deadlock), PostgreSQL leaves behind an **`INVALID`** index that still slows down writes while never being used for reads. Inspect `pg_index.indisvalid` and drop/recreate it.
-- **Rebuilding Bloated Indexes Online**: Heavy `UPDATE`/`DELETE` churn fragments B-Tree pages. Since PostgreSQL 12, use `REINDEX INDEX CONCURRENTLY idx_name;` instead of locking the table.
+- **Rebuilding Bloated Indexes Online**: Heavy `UPDATE`/`DELETE` churn fragments B-Tree pages, inflating disk footprint and evicting hot pages from `shared_buffers`.
+  - **Why `VACUUM` Alone Doesn't Shrink Indexes**: `VACUUM` removes dead index entries and marks _completely empty_ pages reusable in the Free Space Map, but it does **not** merge partially empty leaf pages or return space to the OS. Sparse leaf pages (e.g., 20–40% full vs. ~90% default `fillfactor`) stay bloated until rebuilt (inspect `avg_leaf_density` via `pgstatindex()` from the `pgstattuple` extension).
+  - **Blocking `REINDEX` vs. `REINDEX ... CONCURRENTLY` (PG 12+)**:
+    - Plain `REINDEX INDEX` takes a **`SHARE` lock on the table** (blocking all `INSERT`/`UPDATE`/`DELETE`) and an **`ACCESS EXCLUSIVE` lock on the index** (blocking queries trying to scan it).
+    - `REINDEX INDEX CONCURRENTLY` (or `REINDEX TABLE CONCURRENTLY`) takes only a **`SHARE UPDATE EXCLUSIVE` lock**—reads and writes continue unblocked, with the same constraints as `CREATE INDEX CONCURRENTLY` (cannot run inside `BEGIN ... COMMIT` and stalls on long-running transactions).
+  - **How It Works (Shadow-Index Swap)**: Rather than compacting pages in place, PostgreSQL builds a fresh shadow index (`<idx_name>_ccnew`) alongside the bloated one using the same 3-phase concurrent build (2 table scans + snapshot waits), atomically swaps their catalog entries and constraint dependencies (allowing **primary key** and **`UNIQUE` constraint** indexes to rebuild online without dropping dependent foreign keys), waits for active readers to finish scanning the old index (`_ccold`), and drops it.
+  - **Operational Gotchas**:
+    - **Disk headroom**: Temporarily requires up to **2× index size** while the bloated index and `_ccnew` coexist.
+    - **Failed rebuild cleanup**: An interrupted `REINDEX CONCURRENTLY` leaves behind an `INVALID` `<idx_name>_ccnew` (failed before swap—original index is still healthy) or `<idx_name>_ccold` (failed after swap—new index is already live). Drop the leftover `INVALID` index with `DROP INDEX CONCURRENTLY` and retry if it was `_ccnew`.
+
+  ![reindex_index_concurrently.jpg](./attachments/reindex_index_concurrently.jpg)
+
 - **Auditing Unused & Bloated Indexes**: Every unused index wastes disk, pollutes `shared_buffers`, generates WAL, and blocks HOT updates. Periodically audit `pg_stat_user_indexes` (after sufficient uptime to include weekly/monthly batch jobs, and never drop `UNIQUE` or foreign-key-supporting indexes without checking constraints).
-
-#### Interaction
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Admin as Migration / DBA
-    participant PG as PostgreSQL Engine
-    participant App as App Writers (INSERT/UPDATE/DELETE)
-
-    Admin->>PG: CREATE INDEX CONCURRENTLY idx_orders_user ON orders (user_id)
-    Note over PG: Phase 1: Register catalog entry (indisready=false, indisvalid=false)
-    App->>PG: INSERT / UPDATE orders (Proceeds unblocked)
-    PG->>PG: First table scan builds initial index snapshot
-    Note over PG: Phase 2: Mark indisready=true (writers now maintain index)
-    PG->>PG: Second table scan catches up tuples modified during Phase 1
-    Note over PG: Phase 3: Wait for older snapshots, mark indisvalid=true
-    PG-->>Admin: CREATE INDEX complete (Zero write downtime)
-```
 
 ```sql
 -- Safe online creation, rebuild, and removal in production
@@ -458,3 +466,17 @@ WHERE NOT i.indisunique
   AND s.idx_scan < 50
 ORDER BY pg_relation_size(s.indexrelid) DESC;
 ```
+
+> [!TIP]
+> **Recovering from a Failed `CREATE INDEX CONCURRENTLY`**:
+> Use `DROP INDEX CONCURRENTLY` followed by `CREATE INDEX CONCURRENTLY`:
+>
+> ```sql
+> DROP INDEX CONCURRENTLY idx_orders_customer;
+> CREATE INDEX CONCURRENTLY idx_orders_customer ON orders (customer_id);
+> ```
+>
+> - **Why drop first**: A failed concurrent build leaves behind an `INVALID` catalog entry (`indisvalid = false`), so retrying `CREATE INDEX CONCURRENTLY` directly fails with `relation already exists`—and if it failed after Phase 1 (`indisready = true`), writers keep paying overhead maintaining a broken index.
+> - **Why `DROP INDEX CONCURRENTLY` (not plain `DROP INDEX`)**: Plain `DROP INDEX` takes an **`ACCESS EXCLUSIVE` lock** on the table (blocking reads/writes and risking lock-queue pile-ups behind active queries); `DROP INDEX CONCURRENTLY` takes only `SHARE UPDATE EXCLUSIVE`.
+> - **`UNIQUE` violation failures**: When `CREATE UNIQUE INDEX CONCURRENTLY` hits duplicate keys (either pre-existing duplicates or concurrent inserts racing during Phase 1 before uniqueness is enforced), PostgreSQL aborts with `could not create unique index ... Key (...) is duplicated` and cannot roll back the committed catalog entry—leaving an `INVALID` index behind. Because finding and deduplicating bad rows in production can take minutes or hours, **drop the `INVALID` index first** (`DROP INDEX CONCURRENTLY`) to immediately stop wasted CPU/I/O/WAL and HOT-update blocking on writes, then fix the duplicate rows, and finally re-run `CREATE UNIQUE INDEX CONCURRENTLY`.
+> - **Why `DROP` + `CREATE` beats `REINDEX INDEX CONCURRENTLY` here**: While PG 12+ technically permits `REINDEX INDEX CONCURRENTLY` on an `INVALID` index, dropping first immediately frees disk space and halts write overhead instead of carrying the broken index through a shadow rebuild.
