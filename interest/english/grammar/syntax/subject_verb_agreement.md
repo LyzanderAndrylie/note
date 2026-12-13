@@ -1,99 +1,68 @@
-# Subject–Verb & Number Agreement in Academic and Technical Writing
+# Subject–Verb and Number Agreement in Academic Writing
 
-Subject–verb agreement in scientific and technical prose often breaks down around compound structures, predicate complements, Latin plurals, numerical ranges, and introductory prepositional phrases.
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 26, 2026               |
+| Last Updated  | Dec 13, 2026               |
 
-```mermaid
-flowchart TD
-    Start["Check Grammatical Subject"] --> Type{"What is the Subject?"}
+## References
 
-    Type -->|"Plural Subject + Linking Verb"| Copula["Match Predicate Noun Number"]
-    Copula --> ExCopula["'SAEs are an unsupervised method' ❌<br>'SAEs are unsupervised methods' ✔️<br>'An SAE is an unsupervised method' ✔️"]
+- [10_articles_and_nouns.md](../../books/english-grammar-in-use/10_articles_and_nouns.md): Unit 79 (singular and plural nouns) and Unit 80 (singular noun adjuncts) from _English Grammar in Use_
+- [single_vs_repeated_the.md](../articles/single_vs_repeated_the.md): Singular vs. plural verb agreement with coordinated `the` phrases
 
-    Type -->|"Range / Multiple References"| Range["Plural Verb Required"]
-    Range --> ExRange["'Figures 1–3 shows' ❌<br>'Figures 1–3 show' ✔️"]
+## Description
 
-    Type -->|"Introductory Prepositional Phrase"| PrepPhrase["Find True Subject Noun"]
-    PrepPhrase --> ExPrep["'In earlier layers focus on...' ❌ (No subject!)<br>'The earlier layers focus on...' ✔️"]
+Subject–verb and number agreement in formal prose most often breaks down across linking-verb definitions, numbered ranges, classical Latin plurals, compound subjects, and introductory prepositional phrases mistaken for subjects.
 
-    Type -->|"Latin / Irregular Nouns"| Latin["Identify Singular vs. Plural Form"]
-    Latin --> ExLatin["'the entire corpora' ❌<br>'the entire corpus' ✔️ (singular)"]
-```
+## Concepts
 
----
+### 1. Match number across linking verbs, math definitions, and categorization phrases
 
-## 1. Copula & Predicate Noun Agreement (Plural Subject vs. Singular Complement)
+- **Plural subject vs. singular predicate noun**: keep subject and complement aligned in number (or switch to an active verb):
+  - Singular–singular: _"**An SAE is an unsupervised method** for discovering features."_
+  - Plural–plural: _"**Sparse autoencoders (SAEs) are unsupervised methods** for discovering features."_
+  - Active verb: _"**SAEs provide an unsupervised approach** to discovering features."_ (avoid _SAEs are an unsupervised method_)
+- **Mathematical symbols and sets**: match the noun to the symbol's type:
+  - Vector symbol: _"where $\mathbf{h}$ **denotes the intermediate activation vector**"_ (not _is the intermediate activations_)
+  - Set symbol: _"$\mathcal{T}_K \subseteq \{0, \ldots, n-1\}$ **is the set of indices** of the top-$k$ values"_ (not _is the indices_)
+- **Categorization expressions (`a type / kind / class of`)**: take a **singular** noun:
+  - _"…are **a type of HFL**"_ or _"…**belong to HFLs**"_ (not _a type of HFLs_)
 
-While linking verbs grammatically agree with the subject, mismatched singular/plural complements create logical dissonance in scientific definitions:
+### 2. Treat numbered ranges and compound subjects as plural (but keep noun adjuncts singular)
 
-- ❌ _"Sparse autoencoders (SAEs) **are an unsupervised method** to discover features."_ (Plural subject _SAEs_ vs. singular complement _an unsupervised method_).
-- ✔️ _"**An SAE is an unsupervised method** used to discover features..."_ (Singular–singular).
-- ✔️ _"Sparse autoencoders (SAEs) **are unsupervised methods** used to discover features..."_ (Plural–plural).
-- ✔️ _"Sparse autoencoders (SAEs) **provide an unsupervised approach** to discover features..."_ (Rephrased with an active transitive verb).
-
-### Mathematical Variables and Set Definitions
-
-- ❌ _"where $\bm{h}$ **is the intermediate activations**..."_ ($\bm{h}$ is a singular vector symbol, but _activations_ is plural).
-- ✔️ _"where $\bm{h}$ **denotes the intermediate activation vector**..."_
-- ❌ _"$\mathcal{T}_K \subseteq \{0, \ldots, n-1\}$ **is the indices** of the top-$k$ values..."_
-- ✔️ _"$\mathcal{T}_K \subseteq \{0, \ldots, n-1\}$ **is the set of indices** of the top-$k$ values..."_
-
----
-
-## 2. Plural Cross-References and Number Ranges
-
-When referencing a range of figures, tables, equations, or layers, the subject is plural and requires a plural verb:
-
-- ❌ _"**Figures 1--3 shows** the distribution of language-specific neurons..."_
-- ✔️ _"**Figures 1--3 show** the distribution of language-specific neurons..."_
-- ❌ _"Initially, in earlier layers (e.g., **layer 0--1**)..."_
-- ✔️ _"Initially, in earlier layers (e.g., **layers 0--1**)..."_
+- **Numbered ranges** refer to multiple items and take plural nouns and verbs:
+  - _"**Figures 1–3 show** the distribution…"_ (not _Figures 1–3 shows_)
+  - _"…in earlier layers (e.g., **layers 0–1**)…"_ (not _layer 0–1_)
+- **Compound subjects joined by `and`** take a plural verb:
+  - _"The configuration of the models and their training process **are described** below."_ (not _is described_)
 
 > [!NOTE]
-> In contrast, singular noun adjuncts are preferred when modifying another noun:
->
-> - ❌ _"Language-Specific **Features** Counts"_ (Heading)
-> - ✔️ _"Language-Specific **Feature** Counts"_ (Noun adjunct _feature_ remains singular).
+> When a noun modifies another noun as a **noun adjunct**, keep the modifier singular even when counting multiple items: write _"Language-Specific **Feature** Counts"_ (not _Features Counts_).
 
----
+### 3. Distinguish classical and Latin singular vs. plural forms
 
-## 3. Categorization Expressions: "A Type of [Singular Noun]"
+| Singular       | Plural                  | Common Pitfall                  | Correct Academic Usage                                    |
+| :------------- | :---------------------- | :------------------------------ | :-------------------------------------------------------- |
+| **corpus**     | **corpora**             | _the entire corpora_            | _the entire corpus_ / _across all corpora_                |
+| **criterion**  | **criteria**            | _a criteria_                    | _a criterion_ / _these criteria_                          |
+| **phenomenon** | **phenomena**           | _this phenomena_                | _this phenomenon_ / _these phenomena_                     |
+| **matrix**     | **matrices**            | _matrixes_                      | _matrices_                                                |
+| **index**      | **indices** / _indexes_ | _the index of top-k values_     | _the indices of the top-$k$ values_                       |
+| **datum**      | **data**                | _this data show_ (mixed number) | _these data show_ (formal plural) or _this dataset shows_ |
 
-Phrases like _a type of_, _a kind of_, or _a class of_ categorize an item into a single class and take a **singular noun**:
+### 4. Never use an introductory prepositional phrase as the grammatical subject
 
-- ❌ _"The features we aim to find are **a type of HFLs**."_
-- ✔️ _"The features we aim to find are **a type of HFL**."_
-- ✔️ _"The features we aim to find **belong to HFLs**."_
+An opening prepositional phrase (`In…`, `During…`, `Across…`) sets location or context — it cannot act as the subject of the main verb:
 
----
+- General: _"**In the first chapter, the author introduces** the main thesis."_ (not _In the first chapter introduces_)
+- Technical:
+  - Drop the preposition: _"**The earlier layers (layers 0–5) primarily focus on** fundamental building blocks."_
+  - Or supply a subject: _"**In the earlier layers (layers 0–5), the model primarily focuses on** fundamental building blocks."_
 
-## 4. Classical & Latin Plurals in Science
-
-Academic English retains classical singular/plural distinctions that must match their modifiers and determiners:
-
-| Singular Form  | Plural Form           | Common Pitfall                  | Correct Academic Usage                                       |
-| :------------- | :-------------------- | :------------------------------ | :----------------------------------------------------------- |
-| **corpus**     | **corpora**           | ❌ _the entire corpora_         | ✔️ _the entire corpus_ / _across all corpora_                |
-| **criterion**  | **criteria**          | ❌ _a criteria_                 | ✔️ _a criterion_ / _these criteria_                          |
-| **phenomenon** | **phenomena**         | ❌ _this phenomena_             | ✔️ _this phenomenon_ / _these phenomena_                     |
-| **matrix**     | **matrices**          | ❌ _matrixes_                   | ✔️ _matrices_                                                |
-| **index**      | **indices** / indexes | ❌ _index with values_          | ✔️ _indices of the top-k values_                             |
-| **datum**      | **data**              | ❌ _this data show_ (ambiguous) | ✔️ _these data show_ (formal plural) or _this dataset shows_ |
-
----
-
-## 5. Compound Subjects Joined by "And"
-
-Two distinct subjects linked by _and_ take a plural verb:
-
-- ❌ _"Furthermore, the specific configuration of the SAEs and their training process **is described** below."_
-- ✔️ _"Furthermore, the specific configuration of the SAEs and their training process **are described** below."_
-
----
-
-## 6. Prepositional Phrases Cannot Serve as Grammatical Subjects
-
-An introductory prepositional phrase indicates setting, location, or circumstance; it cannot function as the grammatical subject of a finite verb:
-
-- ❌ _"**In the earlier layers (layers 0--5) primarily focus on** identifying fundamental building blocks."_ (Who or what focuses? The prepositional phrase _In the earlier layers_ cannot perform the action).
-- ✔️ _"**The earlier layers (layers 0--5) primarily focus on** identifying fundamental building blocks."_ (Noun phrase as subject).
-- ✔️ _"**In the earlier layers (layers 0--5), the model primarily focuses on** identifying fundamental building blocks."_ (Subject _the model_ supplied).
+| Incorrect                                                | Correct                                                  | Why                                                                      |
+| :------------------------------------------------------- | :------------------------------------------------------- | :----------------------------------------------------------------------- |
+| _SAEs are an unsupervised method…_                       | _SAEs are unsupervised methods…_                         | Match plural subject (`SAEs`) with plural complement                     |
+| _Figures 1–3 shows the trend._                           | _Figures 1–3 show the trend._                            | A multi-figure range is plural                                           |
+| _In earlier layers focus on basic patterns._             | _The earlier layers focus on basic patterns._            | A prepositional phrase cannot serve as grammatical subject               |
+| _This phenomena was observed across the entire corpora._ | _This phenomenon was observed across the entire corpus._ | `phenomenon` and `corpus` are singular; `phenomena`/`corpora` are plural |

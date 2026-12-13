@@ -1,81 +1,58 @@
-# Note
+# IELTS Academic Writing Guide (Tasks 1–2)
 
-## Task 1
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Aug 17, 2026               |
+| Last Updated  | Dec 13, 2026               |
 
-### Essay Structure
+## References
 
-You can use the same basic structure for all IELTS Academic Writing Task 1 questions. Ideally, your essay should have 4 paragraphs:
+- [README.md](../README.md): IELTS Academic overview and results
+- [note.md](../speaking/note.md): IELTS Speaking guide (Parts 1–3)
+- [labels_and_numbers.md](../../grammar/articles/labels_and_numbers.md): `in` vs. `for` with Writing Task 1 / Task 2 labels
+- [scientific_conventions.md](../../grammar/articles/scientific_conventions.md): Article and determiner precision in academic writing
+- [academic_register.md](../../writing/academic_register.md): Formal verbs, quantitative collocations, and lexical precision
 
-- **Paragraph 1** • Introduction
-- **Paragraph 2** • Overview
-- **Paragraph 3** • 1st main feature
-- **Paragraph 4** • 2nd main feature
+## Description
 
-> ⚠️ You are only required to _write 150 words_. You **will not** score extra marks for writing a longer essay. It is what you write that gains you marks.
+Four-paragraph essay blueprints, trend and map vocabulary, article rules for change nouns, question-type strategies, and high-frequency synonyms for **IELTS Academic Writing Task 1** (minimum 150 words) and **Task 2** (minimum 250 words).
 
-### Vocabulary
+## Concepts
 
-#### Adjectives
+### 1. Task 1: Academic Data and Visual Reports (150+ words, 4 paragraphs)
 
-- **Significant**
-  - There are no ==significant differences between the two groups of students==.
-  - ==A significant== difference/increase/decrease/reduction/loss
-- **Rapid**
-  - The company has experienced ==significant growth in sales in recent years==.
-  - There was ==a rapid decline in sales== during the economic downturn.
-- **Substantial**
-  - The findings show a substantial difference between the opinions of men and women.
-- **Considerable**
-- **Sharp**
-- **Sudden**
-  - The price of the stock took ==a steep dive==.
-- **Slight**
-  - There was only a slight improvement in her condition.
-- **Gradual**
-  - There has been a gradual change in the climate.
-- **Moderate**
-  - Even moderate amounts of the drug can be fatal.
-- **Marginal**: small and not important
-  - The difference between the two estimates is marginal.
+#### a. Four-paragraph structure
 
-#### Adverbs
+Use the same four-paragraph framework for every Task 1 prompt:
 
-- **Dramatically**
-  - Prices ==have fallen== dramatically.
-- **Precipitously**: very steep or sudden
-  - Sales dropped precipitously following the product recall.
+1. **Paragraph 1 — Introduction**: paraphrase the prompt
+2. **Paragraph 2 — Overview**: summarize the biggest trends, extremes, or changes
+3. **Paragraph 3 — 1st Main Feature**: detailed comparisons with data
+4. **Paragraph 4 — 2nd Main Feature**: detailed comparisons with data
 
-#### Verb
+> [!WARNING]
+> You only need to write **150 words**. Writing a much longer essay earns no extra marks — clarity, accuracy, and key feature selection do.
 
-- **Rise**
-- **Grow**
-- **Climb**
-  - The paper's circulation continues to climb.
-- **Jump**
-  - Prices jumped by 60% last year.
-  - Sales jumped from $2.7 billion to $3.5 billion.
-- **Peak**
-  - Unemployment peaked at 17 percent.
-- **Go up/down**
-- **Fall**
-  - House prices have fallen.
-- **Drop**: significant, often large decrease
-- **Dip**: mild decrease
-  - Sales for this quarter have dipped from 38.7 million to 33 million.
-  - There has been a sharp dip in profits.
-- **Plummet**: to fall suddenly and quickly from a high level or position.
-  - Share prices plummeted to an all-time low.
-- **Fluctuate**
-  - The rate of inflation has been fluctuating around 4% for some time.
+#### b. Trend vocabulary and collocations
 
-#### Little or no change
-
-- to remain ==the same==/==static==/==unchanges==
-- to stablize
-- to ==level out==/==level off==
-- a period stability
-
-#### Collocations
+- **Adjectives**:
+  - **Significant**: _"There are no <mark>significant differences between the two groups of students</mark>."_ / _"<mark>A significant</mark> difference / increase / decrease / reduction / loss"_
+  - **Rapid**: _"The company has experienced <mark>significant growth in sales in recent years</mark>."_ / _"There was <mark>a rapid decline in sales</mark> during the economic downturn."_
+  - **Substantial**: _"The findings show a substantial difference between the opinions of men and women."_
+  - **Considerable**, **Sharp**, **Sudden**: _"The price of the stock took <mark>a steep dive</mark>."_
+  - **Slight**: _"There was only a slight improvement in her condition."_
+  - **Gradual**: _"There has been a gradual change in the climate."_
+  - **Moderate**: _"Even moderate amounts of the drug can be fatal."_
+  - **Marginal** (small and unimportant): _"The difference between the two estimates is marginal."_
+- **Adverbs**:
+  - **Dramatically**: _"Prices <mark>have fallen</mark> dramatically."_
+  - **Precipitously** (very steep or sudden): _"Sales dropped precipitously following the product recall."_
+- **Verbs**:
+  - Upward: **rise**, **grow**, **climb** (_"The paper's circulation continues to climb."_), **jump** (_"Prices jumped by 60% last year."_ / _"Sales jumped from \$2.7 billion to \$3.5 billion."_), **peak** (_"Unemployment peaked at 17 percent."_), **go up**
+  - Downward: **go down**, **fall** (_"House prices have fallen."_), **drop** (significant/large decrease), **dip** (mild decrease: _"Sales for this quarter have dipped from 38.7 million to 33 million."_ / _"There has been a sharp dip in profits."_), **plummet** (fall suddenly from a high level: _"Share prices plummeted to an all-time low."_)
+  - Variable: **fluctuate** (_"The rate of inflation has been fluctuating around 4% for some time."_)
+  - Little or no change: _to remain <mark>the same</mark> / <mark>static</mark> / <mark>unchanged</mark>_, _to stabilize_, _to <mark>level out</mark> / <mark>level off</mark>_, _a period of stability_
 
 | Verb + Adverb           | Adjective + Noun       |
 | :---------------------- | :--------------------- |
@@ -88,112 +65,61 @@ You can use the same basic structure for all IELTS Academic Writing Task 1 quest
 | dropped dramatically    | a steep drop           |
 | dipped sharply          | a sharp decline        |
 
-#### Articles with Trend & Change Nouns (Countable vs. Uncountable)
+#### c. Articles with trend and change nouns (countable vs. uncountable)
 
-Understanding when to use **"a / an"** vs. **no article** is crucial for IELTS Task 1 grammar accuracy (Grammatical Range & Accuracy).
+- **Countable (`a/an` + singular noun)**: refers to a **single, specific shift or measured movement** (_a sharp rise_, _a sudden drop_, _a slight fluctuation_).
+- **Uncountable (zero article)**: refers to an **ongoing process, general activity, or abstract state** (_considerable development_, _steady economic growth_, _constant fluctuation_).
 
-##### General Rule
+- **`development`**:
+  - Uncountable (most common in Task 1 — broad process): _"There was <mark>considerable development</mark> of the settlement over the 80-year period."_ / _"The village underwent <mark>significant development</mark> between 1930 and 2010."_
+  - Countable (specific building project or news event): _a residential housing development_, _an important development in trade negotiations_.
+- **`growth`**:
+  - Uncountable (general process): _"The country experienced <mark>steady growth</mark> in solar power production."_ / _"There was <mark>rapid population growth</mark> throughout the 1990s."_
+  - Countable (defined rate / specific period): _"The chart illustrates <mark>a steady growth of 5%</mark> year-over-year."_
+- **`fluctuation`**:
+  - Plural (most natural): _"The figure experienced <mark>minor fluctuations</mark> between May and September."_
+  - Countable singular: _"There was <mark>a slight fluctuation</mark> in oil prices during the second quarter."_
+  - Uncountable abstract state: _"The market was characterized by <mark>constant fluctuation</mark>."_
+- **`increase / decrease / rise / fall / drop / decline`** (always countable with `a/an` in `There was a [Adj] + [Noun]`):
+  - _"There was <mark>a sharp increase</mark> in the number of car owners."_ (not _There was sharp increase_)
+  - _"The graph shows <mark>a dramatic drop</mark> in sales in 2020."_
+  - _"Expenditure saw <mark>a gradual decline</mark> over the five-year period."_
+- **`expansion`**:
+  - Uncountable (general enlargement): _"The town underwent <mark>rapid urban expansion</mark>."_
+  - Countable (specific project): _"The primary school underwent <mark>a substantial expansion</mark> to double its capacity."_
+- **`change`**:
+  - Countable (specific alteration): _"There was <mark>a noticeable change</mark> in land use from 1930 to 2010."_
+  - Uncountable (broad concept): _"The region was subject to <mark>rapid change</mark>."_
+- **`progress / stability`** (always uncountable — never use `a`):
+  - _"The sector made <mark>steady progress</mark> throughout the decade."_ (not _a steady progress_)
+  - _"Prices maintained <mark>stability</mark> over the two-year period."_ (not _a stability_)
 
-- **Countable (Use "a / an" + Singular Noun):** Used when referring to a **single, specific instance, shift, or measured movement** (e.g., _a sharp rise, a sudden drop, a slight fluctuation_).
-- **Uncountable (No article):** Used when referring to an **ongoing process, general activity, or abstract concept** (e.g., _considerable development, steady economic growth, constant fluctuation_).
+#### d. Trends, comparisons, projections, and durations
 
----
+- **Trends & extremes**:
+  - _upward / downward trend_: _"The number of internet users showed a continuous <mark>upward trend</mark>."_ / _"Car manufacturing followed a clear <mark>downward trend</mark>, <mark>dropping from</mark> 1.2 million <mark>to</mark> 800,000 units."_
+  - _highest / lowest point_: _"Solar energy production reached its <mark>highest point</mark> in 2020 at ~450 MW."_ / _"The unemployment rate hit its <mark>lowest point</mark> of 3.2% in June."_
+- **Comparisons**:
+  - _compared to / in comparison with / a comparison with_: _"Sales of desktop computers were lower <mark>compared to</mark> those of smartphones."_ / _"<mark>In comparison with</mark> 1990, carbon emissions in 2010 <mark>decreased noticeably</mark>."_ / _"<mark>A comparison with</mark> other European nations reveals a similar pattern."_
+  - _relative to_: _"Expenditure on food was minor <mark>relative to</mark> spending on housing."_
+  - _second/third highest/lowest_: _"Coal <mark>accounted</mark> for the <mark>second highest</mark> proportion at 28%."_ / _"France <mark>recorded</mark> the <mark>third lowest</mark> rate of carbon emissions."_
+- **Future projections & predictions**:
+  - `Subject + be + Past Participle + to-infinitive`:
+    - **forecast to** (_forecast_ is preferred over _forecasted_ in academic English): _"The people of Africa <mark>are forecast to make up</mark> a fifth of world population by 2050."_
+    - **projected to**: _"The population of Europe <mark>is projected to decline</mark> to just 7% in 2050."_
+    - **expected to**: _"Europe <mark>is expected to have</mark> the greatest drop in proportion <mark>over the same time span</mark>."_
+    - **predicted to**: _"Global energy consumption <mark>is predicted to rise</mark> sharply by 2035."_
+    - **estimated to**: _"The number of commuters <mark>is estimated to reach</mark> 1.5 million."_
+  - `It is + Past Participle + that + clause`:
+    - _"<mark>It is forecast that</mark> the population will reach 9 billion by 2050."_
+    - _"<mark>It is predicted that</mark> solar power will become the dominant energy source."_
+  - Prepositional phrasing: _"The table compares population distribution between 1950 and 2000, <mark>with predictions for the year 2050</mark>."_
+- **Time periods & compound-adjective hyphenation**:
+  - **an [X]-year period** (introducing duration as a general span) vs. **the [X]-year period** (emphasizing a specific defined span):
+    - _"The village changed noticeably <mark>over an 80-year period from 1930 to 2010</mark>."_ / _"<mark>over the 80-year period from 1930 to 2010</mark>."_
+  - Keep `number + singular unit` hyphenated before a noun: <mark>an 80-year period</mark>, <mark>a 10-year span</mark>, <mark>a period of 80 years</mark> (never _an 80 years period_ or _an 80-years period_).
 
-##### Detailed Breakdown by Noun
-
-- **`development`**
-  - **Without "a" (Uncountable - Most Common in Task 1):** Broad process of growth, construction, or modernization of an area over time.
-    - ✅ _There was ==considerable development== of the settlement over the 80-year period._
-    - ✅ _The village underwent ==significant development== between 1930 and 2010._
-  - **With "a" (Countable):** Refers to a _specific building project/complex_ (e.g., _a residential housing development_) or a _specific new event_ (e.g., _an important development in trade negotiations_).
-- **`growth`**
-  - **Without "a" (Uncountable - General Process):** Continuous expansion or increase in economy, population, or sales.
-    - ✅ _The country experienced ==steady growth== in solar power production._
-    - ✅ _There was ==rapid population growth== throughout the 1990s._
-  - **With "a" (Countable - Defined Rate / Specific Instance):** When paired with a descriptive phrase or specific percentage/period (similar to _"a growth rate of"_ or _"a period of growth"_).
-    - ✅ _The chart illustrates ==a steady growth of 5%== year-over-year._
-- **`fluctuation`**
-  - **Plural: `fluctuations` (Most Natural in Task 1):**
-    - ✅ _The figure experienced ==minor fluctuations== between May and September._
-  - **With "a" (`a fluctuation` - Single Instance):**
-    - ✅ _There was ==a slight fluctuation== in oil prices during the second quarter._
-  - **Without "a" (Uncountable - Abstract State):**
-    - ✅ _The market was characterized by ==constant fluctuation==._
-- **`increase / decrease / rise / fall / drop / decline`**
-  - **Always with "a / an" (Countable - Singular):** When using the `There was a [Adjective] + [Noun]` pattern to describe a single upward or downward movement:
-    - ✅ _There was ==a sharp increase== in the number of car owners._
-    - ✅ _The graph shows ==a dramatic drop== in sales in 2020._
-    - ✅ _Expenditure saw ==a gradual decline== over the five-year period._
-    - ❌ _There was sharp increase in sales._ (Incorrect: Missing "a")
-- **`expansion`**
-  - **Without "a" (Uncountable - General Enlargement):**
-    - ✅ _The town underwent ==rapid urban expansion==._
-  - **With "a" (Countable - Specific Project / Instance):**
-    - ✅ _The primary school underwent ==a substantial expansion== to double its previous capacity._
-- **`change`**
-  - **With "a" (Countable - Specific Alteration):**
-    - ✅ _There was ==a noticeable change== in land use from 1930 to 2010._
-  - **Without "a" (Uncountable - Broad Concept):**
-    - ✅ _The region was subject to ==rapid change==._
-- **`progress / stability` (Always Uncountable - Never with "a")**
-  - ✅ _The sector made ==steady progress== throughout the decade._ (❌ _a steady progress_)
-  - ✅ _Prices maintained ==stability== over the two-year period._ (❌ _a stability_)
-
----
-
-#### Other Useful Phrases
-
-- **Trends & Extremes:**
-  - **upward trend**
-    - Overall, the number of internet users showed a continuous ==upward trend== throughout the period.
-  - **downward trend**
-    - Car manufacturing followed a clear ==downward trend==, ==dropping from== 1.2 million ==to== 800,000 units.
-  - **highest point**
-    - Solar energy production reached its ==highest point== in 2020 at approximately 450 megawatts.
-  - **lowest point**
-    - The unemployment rate hit its ==lowest point== of 3.2% in June before recovering.
-- **Comparisons:**
-  - **compare to / compared to**
-    - Sales of desktop computers were significantly lower ==compared to== those of smartphones in 2015.
-  - **a comparison with / in comparison with**
-    - ==In comparison with== 1990, the total carbon emissions in 2010 ==decreased noticeably==.
-    - ==A comparison with== other European nations reveals a similar pattern of population growth.
-  - **relative to**
-    - The proportion of expenditure on food was minor ==relative to== spending on housing.
-  - **second/third highest/lowest**
-    - Coal ==accounted== for the ==second highest== proportion of total energy consumption at 28%.
-    - France ==recorded== the ==third lowest== rate of carbon emissions among the countries surveyed.
-- **Future Projections & Predictions:**
-  - Standard passive structure used for objective reporting in Task 1:
-    - **Subject + [be] + Past Participle + to-infinitive**
-      - **forecast to** (_forecast_ is the standard/preferred irregular past participle in formal/academic English over _forecasted_)
-        - The people of Africa ==are forecast to make up== a fifth of the total world population by 2050.
-      - **projected to**
-        - The population of Europe ==is projected to decline== to just 7% in 2050.
-      - **expected to**
-        - Europe ==is expected to have== the greatest drop in proportion ==over the same time span==.
-      - **predicted to**
-        - Global energy consumption ==is predicted to rise== sharply by 2035.
-      - **estimated to**
-        - The number of commuters ==is estimated to reach== 1.5 million.
-    - **It is + Past Participle + that + [clause]**
-      - ==It is forecast that== the population will reach 9 billion by 2050.
-      - ==It is predicted that== solar power will become the dominant energy source.
-    - **with predictions / projections for...**
-      - The table compares population distribution between 1950 and 2000, ==with predictions for the year 2050==.
-- **Time Periods & Durations:**
-  - **an [X]-year period vs. the [X]-year period:**
-    - **an [X]-year period**: Most common and natural when introducing the duration for the first time as a general span of time.
-      - The village changed noticeably ==over an 80-year period from 1930 to 2010==.
-    - **the [X]-year period**: Also correct when emphasizing the specific, defined timeframe specified by the prepositional phrase (_from ... to ..._).
-      - The village changed noticeably ==over the 80-year period from 1930 to 2010==.
-  - **Compound Adjective Rule (Hyphenation):**
-    - When a number and unit of time act as a compound adjective modifying a noun (such as _period_, _span_, or _timeframe_), keep it singular and hyphenated:
-      - ✅ ==an 80-year period== / ==a 10-year span==
-      - ✅ ==a period of 80 years==
-      - ❌ _an 80 years period_ / _an 80-years period_
-
-### Percentages, Proportions, and Approximations
+#### e. Percentages, proportions, and approximations
 
 | Percentage | Proportion / Approximation        |
 | :--------- | :-------------------------------- |
@@ -208,541 +134,130 @@ Understanding when to use **"a / an"** vs. **no article** is crucial for IELTS T
 | 84%        | well over three quarters          |
 | 95%        | a significant majority            |
 
-- **Almost**
-- **Nearly**
-- **Respectively**
-  - Steven and james are aged 10 and 13 respectively.
-- **Well over**: significantly more than
-  - The attendance was ==well over== the expected number.
-  - She earned ==well over== the minimum wage.
-- **A little more than**: slightly greater than
-  - The journey took ==a little more than== two hours.
-- **Just Above**: a bit higher than
-- **Just Over**: a bit more than
-- **A large portion of**
-  - A large portion of the budget was allocated to research.
-- **A significant majority**: a large proportion or number that constitutes more than half
-  - The survey showed a significant majority ==in favor of== the new policy.
+- **Almost / Nearly / Just above / Just over**: approximate values cleanly.
+- **Respectively**: _"Steven and James are aged 10 and 13 respectively."_
+- **Well over** (significantly more than): _"The attendance was <mark>well over</mark> the expected number."_ / _"She earned <mark>well over</mark> the minimum wage."_
+- **A little more than**: _"The journey took <mark>a little more than</mark> two hours."_
+- **A large portion of**: _"A large portion of the budget was allocated to research."_
+- **A significant majority**: _"The survey showed a significant majority <mark>in favor of</mark> the new policy."_
 
-### Question Types
+#### f. Task 1 question-type checklists and map language
 
-#### Bar Chart and Line Graph
+- **Bar chart, line graph, table, and pie chart**:
+  1. Identify the most obvious overall trends (gradual or sharp increases/decreases).
+  2. Spot notable similarities or values that remain stable over time.
+- **Process diagram**:
+  1. Linear (distinct start/raw materials → finished product) or cyclical (repeating loop, e.g., frog life cycle)?
+  2. How many total steps, and can they be grouped into clear stages?
+  3. What are the raw materials, intermediate outputs, and final end result?
+- **Map**:
+  1. What time periods are shown?
+  2. What are the main changes between the maps?
+  3. Which features remained unchanged?
 
-1. What is the most obvious trend?
-   1. You should look for any clear increases or decreases in the data.
-   2. They could be gradual or sharp changes.
+![IELTS map prepositions contrasting in the east (inside), to the east (outside relative to landmark), and on the east side or bank (along an edge)](./attachments/map_prepositions_compass.svg)
 
-1. Are there any notable similarities?
-   1. As well as knowing market increases and decreases, you also need to look out for things that are similar or stay the same over a period of time.
+- **Prepositions of direction & location**:
+  - **`in the [direction] / in the [adj] part (of…)`** → inside the area boundary:
+    - _"A new supermarket was built <mark>in the north-east of the village</mark>."_
+    - _"The farmland <mark>in the eastern part of the town</mark> was converted into housing."_
+  - **`to the [direction] (of…)`** → outside / relative to a separate landmark:
+    - _"The two shops were situated <mark>to the north-west of the school</mark>."_
+    - _"A large retirement home was built <mark>to the south-east of the village centre</mark>."_
+  - **`on the [direction] side / bank (of…)`** → along a linear border, coast, river, or road:
+    - _"The village is situated <mark>on the east bank of the River Stoke</mark>."_
+    - _"Several houses were constructed <mark>on the eastern side of the main road</mark>."_
+- **Map position & proximity phrases**:
+  - **Compass points**: nouns (_in the north / south-east_) and adjectives (_the <mark>north-western corner</mark>_, _the <mark>south-eastern sector</mark>_).
+  - **Direct adjacency & closeness**: _<mark>adjacent to the primary school</mark>_, _<mark>adjoining the main hall</mark>_, _<mark>beside the post office</mark>_, _<mark>in close proximity to the railway station</mark>_, _<mark>within easy reach of the residential zone</mark>_.
+  - **Opposite & across**: _<mark>directly opposite the medical clinic</mark>_, _<mark>on the opposite side of the main road</mark>_, _<mark>across from the river bank</mark>_.
+  - **Linear alignment & borders**: _<mark>running along the east bank of the River Stoke</mark>_, _<mark>along the southern perimeter of the farmland</mark>_, _<mark>parallel to the existing railway line</mark>_, _<mark>surrounding the historic church on three sides</mark>_, _<mark>encircling the town centre</mark>_.
+  - **Junctions, corners, and peripheries**: _<mark>at the junction of Main Street and Station Road</mark>_, _<mark>in the north-west corner of the map</mark>_, _<mark>on the eastern outskirts of the village</mark>_, _<mark>on the northern periphery of the town</mark>_, _<mark>in the heart of the settlement</mark>_.
+  - **Between & connecting**: _<mark>between the school and the residential block</mark>_, _<mark>spanning the river</mark>, <mark>connecting the eastern and western districts</mark>_.
 
-#### Table Chart
+> [!NOTE]
+> In British English, _opposite_ takes no preposition (_opposite the school_), while _across from_ carries the same meaning (_across from the school_).
 
-#### Pie Chart
+### 2. Task 2: Academic Essays (250+ words, 4 paragraphs)
 
-#### Process Diagram
+#### a. Four-paragraph essay blueprint
 
-1. Is it a linear or a cyclical process?
-   1. A Linear process starts and finishes at different places.
-      1. It will often involve the manufacture or creation of something, with raw materials going in at one end and the finished product coming out the other end.
-   2. A Cyclical process is a process that goes back to the beginning and repeats over and over again, such as the life cycle of a frog.
-1. How many steps are there to the process?
-1. Can the process be easily broken down into stages?
-1. What is the end result?
-   1. What are the raw materials?
-   2. What is produced at the end of the process?
-   3. What is the end result of the process?
+1. **Introduction**: (1) Paraphrased question, (2) Thesis statement, (3) Outline statement
+2. **Main Body Paragraph 1**: Main idea → Explanation → Example (or further explanation)
+3. **Main Body Paragraph 2**: Main idea → Explanation → Example (or further explanation)
+4. **Conclusion**: Summary of main ideas (+ optional prediction or recommendation if needed to pass 250 words)
 
-#### Map
+#### b. Worked breakdown (rural youth migration prompt)
 
-1. What time periods are shown?
-2. What are the main differences between the maps?
-3. What features have remained the same over the time period?
-
-##### Prepositions of Direction & Location
-
-- **`in the [direction] (of)` vs. `to the [direction] (of)` vs. `on the [direction] (of)`:**
-  - **`in the east / in the eastern part (of...)`** → **Inside the boundary / area**
-    - Used when a feature is located within the borders of a village, town, city, island, or region.
-    - _Example:_ A new supermarket was built ==in the north-east of the village==.
-    - _Example:_ The farmland ==in the eastern part of the town== was converted into residential housing.
-  - **`to the east (of...)`** → **Outside / Relative to a reference landmark**
-    - Used when describing a feature's direction relative to another separate landmark or object (separated / external).
-    - _Example:_ The two shops were situated ==to the north-west of the school==.
-    - _Example:_ A large retirement home was built ==to the south-east of the village centre==.
-  - **`on the east / on the eastern side/bank (of...)`** → **Along an edge, border, coast, or line**
-    - Used when a feature lies along a linear boundary, coastline, river, or road.
-    - _Example:_ The village is situated ==on the east bank of the River Stoke==.
-    - _Example:_ Several houses were constructed ==on the eastern side of the main road==.
-
-##### Useful Map Location & Relative Position Phrases
-
-- **Compass Points:**
-  - **Nouns:** _in the north / south / east / west / north-east / north-west / south-east / south-west_
-  - **Adjectives:** _the northern / southern / eastern / western / north-eastern section/corner/sector_
-    - _Example:_ Housing expanded rapidly in the ==north-western corner== of the map.
-    - _Example:_ The farmland in the ==south-eastern sector== was repurposed for residential use.
-- **Position & Proximity (with Examples):**
-  - **1. Direct Adjacency & Closeness:**
-    - **adjacent to / adjoining / next to / beside**
-      - _Example:_ A new car park was constructed ==adjacent to the primary school==.
-      - _Example:_ Two new classrooms were built ==adjoining the main hall==.
-      - _Example:_ A small community garden was developed ==beside the post office==.
-    - **in close proximity to / within easy reach of**
-      - _Example:_ Newly built houses were positioned ==in close proximity to the railway station==.
-      - _Example:_ All commercial facilities remained ==within easy reach of the residential zone==.
-  - **2. Opposite & Across:**
-    - **across from / opposite / on the opposite side of**
-      - **Meaning:** Located on the other side of an intervening space, road, river, or corridor (facing it / _berseberangan_).
-      - > [!NOTE]
-        >
-        > In British English, _opposite_ is commonly used without "to" or "from" (_opposite the school_), while _across from_ is widely used with the exact same meaning (_across from the school_).
-      - _Example:_ The retirement home was established ==directly opposite the medical clinic==.
-      - _Example:_ A shopping area was opened ==on the opposite side of the main road==.
-      - _Example:_ The old warehouse was demolished to build apartments ==across from the river bank==.
-  - **3. Linear Alignment & Borders:**
-    - **along / running along**
-      - _Example:_ A pedestrian pathway was created ==running along the east bank of the River Stoke==.
-      - _Example:_ A line of trees was planted ==along the southern perimeter of the farmland==.
-    - **parallel to**
-      - _Example:_ A new bypass road was constructed ==parallel to the existing railway line==.
-    - **surrounding / encircling**
-      - _Example:_ Modern housing estates expanded, ==surrounding the historic church on three sides==.
-      - _Example:_ A ring road was added ==encircling the town centre==.
-  - **4. Junctions, Corners, and Peripheries:**
-    - **at the intersection / junction of**
-      - _Example:_ A roundabout was built ==at the junction of Main Street and Station Road==.
-    - **in the [direction] corner of**
-      - _Example:_ The two shops ==in the north-west corner of the map== were replaced by residential housing.
-    - **on the outskirts / periphery / edge of**
-      - _Example:_ An industrial zone was developed ==on the eastern outskirts of the village==.
-      - _Example:_ Farmland ==on the northern periphery of the town== was cleared for housing.
-    - **in the heart / centre of**
-      - _Example:_ The post office remained ==in the heart of the settlement== throughout the 80-year period.
-  - **5. Between & Connecting:**
-    - **between X and Y / nestled between**
-      - _Example:_ A children's playground was constructed ==between the school and the residential block==.
-    - **spanning / connecting**
-      - _Example:_ A new bridge was built ==spanning the river==, ==connecting the eastern and western districts==.
-
-## Task 2
-
-### Essay Structure
-
-First, here is the basic 4 part structure recommended to use for Task 2 essays:
-
-1. **Introduction**
-   1. Paraphrased question
-   2. Thesis statement
-   3. Outline statement
-2. **Main Body Paragraph 1**
-   1. Main idea
-   2. Explanation
-   3. Example
-      1. Alternative: further explanation
-3. **Main Body Paragraph 2**
-   1. Main idea
-   2. Explanation
-   3. Example
-      1. Alternative: further explanation
-4. **Conclusion**
-   1. Summary of main ideas
-   2. If required, restate your opinion
-
----
-
-#### Introduction Breakdown & Example
-
-##### 1. Paraphrased question
-
-Start your introduction by paraphrasing the question.
-
-- **Example Question:**
-
-  > _Some young people are leaving the countryside to live in cities and towns, leaving only old people in the countryside._
-  >
-  > _Do you think this is a positive or a negative development?_
-
-- **Paraphrased question:**
-
-  > _"The migration of the younger generation to urban areas is leaving many rural locations populated predominantly by the elderly."_
-
-- **Paraphrasing Variations (Contrasting / Two Views):**
-
-  There are various phrases you can use to paraphrase questions that present two opposing viewpoints (e.g., in _Discussion_ essays). They all convey the same idea using different sentence structures:
-  - **Variant 1:**
-    - `Some people argue that... while others say that...`
-    - _Example:_ ==Some people argue that== zoos help to preserve wild creatures, ==while others say that== they are inhumane and should be abolished.
-  - **Variant 2:**
-    - `It is considered by some... while there are others who think...`
-    - _Example:_ ==It is considered by some== that zoos help to preserve wild creatures, ==while there are others who think== that they are inhumane and should be abolished.
-  - **Variant 3:**
-    - `It is often argued that... whilst others disagree and think...`
-    - _Example:_ ==It is often argued that== zoos help to preserve wild creatures, ==whilst others disagree and think== that they are inhumane and should be abolished.
-
-##### 2. Thesis statement
-
-The thesis statement states your opinion on the topic. In most instances, you simply need to decide whether to _agree or disagree_ with it and to reiterate the main idea of the statement. For example:
-
-- **Thesis statement:**
-
-  > _"This essay argues that the loss of young people from the rural landscape has problematic consequences."_
-
-This thesis statement states the opinion of the writer and paraphrases the question again in a way that makes this view clear.
-
-##### 3. Outline statement
-
-Finally in the introduction, you must outline the two _main points_ that you will cover in the rest of the essay. This acts as a guide to the examiner and also helps to keep you focused and on track as you write.
-
-Do it in one sentence, or you can add them onto the end of the _thesis statement_ if appropriate.
-
-- **Outline statement:**
-
-  > _"The two most serious are, the depletion of the rural workforce and the loss of local education facilities."_
-
----
-
-#### Connecting Outline to Main Body Paragraphs
-
-These two ideas will become your two main body paragraphs:
-
-- **Main Body (Paragraph 1):** the depletion of the rural workforce.
-- **Main Body (Paragraph 2):** the loss of local education facilities.
-
----
-
-#### Main Body Paragraph 1 Breakdown & Example
-
-- **Topic sentence 1:**
-
-  > _"When 18-30 year olds move to towns and cities ==in search of== new opportunities, they leave behind ==an ageing population== to do all the work."_
-
-- **Explanation and example 1:**
-
-  > _"==Most employment== in the countryside involves manual labour. This can be difficult for older people to manage as it is far more suited to fit and healthy young adults. A government survey ==carried out== ==over the past decade== reveals that the number of family farms being ==sold off== to developers is increasing year by year. The main reason given for this is that the parents can no longer manage to do all the hard work themselves and their sons and daughters have moved to urban areas to seek new opportunities."_
+- **Prompt**: _Some young people are leaving the countryside to live in cities and towns, leaving only old people in the countryside. Do you think this is a positive or a negative development?_
+- **Introduction**:
+  - **Paraphrase**: _"The migration of the younger generation to urban areas is leaving many rural locations populated predominantly by the elderly."_
+    - Two-view paraphrase variants (for Discussion essays):
+      - _"<mark>Some people argue that</mark> zoos help to preserve wild creatures, <mark>while others say that</mark> they are inhumane and should be abolished."_
+      - _"<mark>It is considered by some</mark> that zoos help to preserve wild creatures, <mark>while there are others who think</mark> that they are inhumane and should be abolished."_
+      - _"<mark>It is often argued that</mark> zoos help to preserve wild creatures, <mark>whilst others disagree and think</mark> that they are inhumane and should be abolished."_
+  - **Thesis**: _"This essay argues that the loss of young people from the rural landscape has problematic consequences."_
+  - **Outline** (maps directly to Body 1 and Body 2): _"The two most serious are the depletion of the rural workforce and the loss of local education facilities."_
+- **Main Body Paragraph 1 (workforce depletion)**:
+  - **Topic sentence**: _"When 18–30 year olds move to towns and cities <mark>in search of</mark> new opportunities, they leave behind <mark>an ageing population</mark> to do all the work."_
+  - **Explanation & example**: _"<mark>Most employment</mark> in the countryside involves manual labour. This can be difficult for older people to manage as it is far more suited to fit and healthy young adults. A government survey <mark>carried out</mark> <mark>over the past decade</mark> reveals that the number of family farms being <mark>sold off</mark> to developers is increasing year by year. The main reason given for this is that the parents can no longer manage to do all the hard work themselves and their sons and daughters have moved to urban areas to seek new opportunities."_
+- **Main Body Paragraph 2 (loss of village schools — linked with _Furthermore_)**:
+  - **Topic sentence**: _"Furthermore, in many rural areas, there is no longer a village school for the local children to attend."_
+  - **Explanation & example**: _"With fewer young families living on the farms and in the villages, there are not enough kids to keep the local primary schools open. This is <mark>a big loss</mark> to rural communities as it means that children still living in the countryside often have to travel <mark>a long way</mark> to school each day. In the region of Devon where I live, every village had its own school just forty years ago. Now only <mark>a handful</mark> of them still exist. Most have been converted into houses or holiday cottages."_
+- **Conclusion (1–2 sentences)**:
+  - Open with `In conclusion,` or `To conclude,` and paraphrase your introduction's thesis and two main points:
+    - _"In conclusion, the significant rise in the average age of people living in rural areas has resulted in a lack of suitable people to fill the workforce and the closure of the majority of village schools, causing hardship to local communities."_
+  - Optional Sentence 2 (useful if just under <mark>minimum 250 words</mark>; otherwise <mark>leave it out</mark> and spend time proofreading):
+    - **Prediction** (_will_): _"It is predicted that there will be a steady increase in young families moving to country locations in the coming decade as parents seek a more relaxed lifestyle for themselves and their children."_ (or _"I predict that…"_)
+    - **Recommendation** (_should_): _"It is recommended that governments should improve public transport and provide affordable village housing to encourage young people back to rural areas."_ (or _"I recommend that…"_)
 
 > [!TIP]
->
-> Examples can come from many sources including personal experience, news reports and articles or academic studies you have read.
->
-> - Do not worry if you cannot think of a real example. It is fine to make one up, as this one is, as long as it is believable.
-> - If you really cannot think of an example, add another piece of information to support your idea instead.
-
----
-
-#### Main Body Paragraph 2 Breakdown & Example
-
-- **Topic sentence 2:**
-
-  > _"In many rural areas, there is no longer a village school for the local children to attend."_
-
-- **Explanation and example 2:**
-
-  > _"With fewer young families living on the farms and in the villages, there are not enough kids to keep the local primary schools open. This is ==a big loss== to rural communities as it means that children still living in the countryside often have to travel ==a long way== to school each day. In the region of Devon where I live, every village had its own school just forty years ago. Now only ==a handful== of them still exist. Most have been converted into houses or holiday cottages."_
-
-> [!NOTE]
->
-> Note how the word _furthermore_ has been added to the beginning of the second paragraph as a cohesive device to link the two ideas.
-
----
-
-#### Conclusion Breakdown & Example
-
-The ideal conclusion has **1 or 2 sentences**:
-
-- **Sentence 1:** a summary of your main ideas
-- **Sentence 2:** a prediction or recommendation statement _(optional)_
-
-Second sentence is optional but perfectly acceptable if you do want to add one. It is useful if you find that you are just below the word limit when you finish your essay and need just one more sentence to get you over the ==minimum 250 words==.
-
-> [!TIP]
->
-> If your essay is already long enough, ==leave it out== as it will not earn you extra marks. Your time will be better spent checking your grammar and spellings.
-
-##### Starting the Summary Sentence
-
-The first few words of a summary sentence are **extremely important**. You can use the same phrase for almost any Task 2 IELTS writing essay. It is recommended that you use:
-
-- `In conclusion,`
-- `To conclude,`
-
-##### Paraphrasing into the Conclusion
-
-Since your conclusion is about what the essay **did include** (your opinion and the main points), all you need to do now is to _paraphrase_ this same information.
-
-- **Summary Sentence:**
-
-  > _"In conclusion, the significant rise in the average age of people living in rural areas has resulted in a lack of suitable people to fill the workforce and the closure of the majority of village schools, causing hardship to local communities."_
-
-> [!NOTE]
->
-> Study the way synonyms and a different sentence structure have been used to form this **conclusion** from the **introduction**. This really is all you need to do.
-
-##### Prediction or Recommendation Sentence (Optional Sentence 2)
-
-Let's consider the optional prediction or recommendation sentence. What do these two words mean?
-
-- **A prediction** is a statement about what you think _will_ happen in the future.
-- **A recommendation** is a statement about what you think _should_ happen in the future.
-
-Here are examples of each type of sentence that you could use for this Task 2 IELTS writing essay:
-
-- **Prediction:**
-
-  > _"It is predicted that there will be a steady increase in young families moving to country locations in the coming decade as parents seek a more relaxed lifestyle for themselves and their children."_
-
-- **Recommendation:**
-
-  > _"It is recommended that governments should improve public transport and provide affordable village housing to encourage young people back to rural areas."_
-
-> [!NOTE]
->
-> Sometimes it will be appropriate to use _"I predict that..."_ or _"I recommend that..."_.
-
----
-
-### Question Types
-
-#### Opinion (Agree or Disagree)
-
-- What is your opinion?
-- Do you agree or disagree?
-- To what extent do you agree or disagree?
-
-##### Tips
-
-- Choose one side of the argument
-- State your opinion clearly in the introduction
-- Keep the same opinion throughout the essay
-- Give reasons why you hold this view
-
-> ⚠️ Do not change your opinion part way through the essay and do not give reasons for the opposing idea.
-
-##### Essay Structure
-
-1. **Introduction**
-   - Paraphrase the question
-   - Give your opinion
-   - State two supporting reasons
-
-1. **Main Body Paragraph 1**
-   - Topic sentence – outline 1st reason for supporting this view
-   - Explanation – explain this idea
-   - Example – give an example
-
-1. **Main Body Paragraph 2**
-   - Topic sentence – outline 2nd reason for supporting this view
-   - Explanation – explain this idea
-   - Example – give an example
-
-1. **Conclusion**
-   - Summarise opinion and key reasons
-   - Prediction or recommendation (optional)
-
-#### Discussion
-
-In discussion essays, you have to discuss both sides of an argument. Usually, you will be asked for your own opinion as well.
-
-The easiest way to approach this type of IELTS Task 2 question is to choose one point of view to agree with and one side to disagree with.
-
-##### Tips
-
-- Develop both sides of the argument
-- Talk about the view you do not agree with first
-
-##### Essay Structure
-
-1. **Introduction**
-   - Paraphrase the question
-     - `Some people argue that... while others say that...`
-     - `It is considered by some... while there are others who think...`
-     - `It is often argued that... whilst others disagree and think...`
-   - Give your opinion
-   - State two supporting reasons
-
-1. **Main Body Paragraph 1 – Negative Viewpoint**
-   - Topic sentence – outline the view you do not agree with
-   - Explanation – explain why this view is held by some people
-   - Example – give an example
-
-1. **Main Body Paragraph 2 – Positive Viewpoint**
-   - Topic sentence – outline the view you do agree with
-   - Explanation – explain why this view is held by some people
-   - Example – give an example
-
-1. **Conclusion**
-   - Summarise the key points and state your opinion
-
-#### Problem Solution (Causes and Solutions)
-
-##### Tips
-
-- Do not list lots of causes and solutions
-- Choose just one or two and develop them fully
-- Be sure to link each problem/cause and its solution
-
-> [!NOTE]
->
-> **One Problem/Cause and Solution or Two?**
->
-> Most questions will state problems, causes and solutions in the plural, that is, more than one. However, it is acceptable to write about just one.
->
-> This will give you an essay of just over the minimum 250 words. To write about two problems/causes and solutions will require you to write between 350 and 400 words which are a lot to plan and write in the 40 minutes allowed.
->
-> It is better to fully develop one problem/cause and solution than ending up with one idea missing an explanation or an example because you run out of time.
-
-##### Essay Structure
-
-1. **Introduction**
-   - Paraphrase the question
-   - State 1 key problem/cause and related solution
-
-1. **Main Body Paragraph 1 – Problem or Cause**
-   - Topic sentence – state the problem or cause
-   - Explanation – give detail explaining the problem or cause
-   - Example – give an example
-
-1. **Main Body Paragraph 2 – Solution**
-   - Topic sentence – state the solution
-   - Explanation – give detail explaining the solution
-   - Example – give an example
-
-1. **Conclusion**
-   - Summarise the key points and state your opinion
-
-#### Advantages vs Disadvantages
-
-- What are the advantages and disadvantages of....?
-- Do you think the advantages outweigh the disadvantages?
-- Discuss the advantages and disadvantages and give your opinion.
-
-IELTS advantages and disadvantages essay questions fall into two main categories:
-
-1. Questions that ask for your opinion
-2. Questions that do not require you to state your opinion
-
-> [!NOTE]
->
-> **One Advantage and Disadvantage or Two?**
->
-> The question will state _advantages_ and _disadvantages_ in the plural, that is, more than one. However, it is acceptable to write about just one.
->
-> This should give you an essay of just over the minimum 250 words. To write about two advantages and disadvantages will require you to write nearer 400 words which are a lot to plan and write in the 40 minutes allowed.
->
-> It is better to fully develop one advantage and one disadvantage than ending up with your second idea missing an explanation or an example because you run out of time, but you can write about two if you feel able to or more comfortable doing so.
->
-> Having said that, using **Essay structure 2**, where you start with the examples, will enable you to easily add more than one advantage and disadvantage without having to write many more words.
->
-> It will be more suitable for some questions than others so bear this in mind when you are writing practice essays and try out both structures.
-
-##### Essay Structure
-
-1. **Introduction**
-   - Paraphrase the question
-   - Outline the view or views stated the statement
-
-1. **Main Body Paragraph 1 – Advantage**
-   - Topic sentence – state 1 advantage
-   - Explanation – give detail explaining the advantage
-   - Example – give an example or
-   - Result – state the result
-
-1. **Main Body Paragraph 2 – Disadvantage**
-   - Topic sentence – state 1 disadvantage
-   - Explanation – give detail explaining the disadvantage
-   - Example – give an example or
-   - Result – state the result
-
-1. **Conclusion**
-   - Summarise the key points
-   - State your opinion (if required)
-
-#### Double Question
-
-This type of IELTS Task 2 question is sometimes called a _Direct question_ or _Two questions essay_. It has one statement with two different questions after it. The questions may or may not be linked.
-
-##### Tips
-
-- You must answer both questions fully
-- Do not confuse it with an _opinion_ or a _discussion essay_
-- Be careful that you do not end up with too many ideas to write about
-
-##### Essay Structure
-
-1. **Introduction**
-   - Paraphrase the question
-   - Outline sentence – state your answer to both questions
-
-1. **Main Body Paragraph 1 – Answer question 1**
-   - Topic sentence – state your answer
-   - Explanation – explain why you think this
-   - Example – give an example
-
-1. **Main Body Paragraph 2 – Answer question 2**
-   - Topic sentence – state your answer
-   - Explanation – explain why you think this
-   - Example – give an example
-
-1. **Conclusion**
-   - Summarise both questions and answers
-
-## Synonym
+> Task 2 examples can draw from personal experience, news, or studies — believable invented examples are completely acceptable. If stuck for an example, add further explanation instead.
+
+#### c. Five Task 2 question types
+
+| Question Type                    | Prompt Cues                                                            | Body Paragraph Split                                                        | Key Strategy                                                                                                         |
+| :------------------------------- | :--------------------------------------------------------------------- | :-------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| **Opinion (Agree / Disagree)**   | _What is your opinion? / Do you agree or disagree? / To what extent…?_ | Body 1: 1st supporting reason; Body 2: 2nd supporting reason                | Pick one side, state it in the intro, and never switch mid-essay or argue the opposite side                          |
+| **Discussion**                   | _Discuss both views and give your opinion_                             | Body 1: view you disagree with; Body 2: view you agree with                 | Develop both sides; put your rejected view first and your own view second                                            |
+| **Problem–Solution**             | _Causes / problems and solutions_                                      | Body 1: 1 main problem/cause; Body 2: directly linked solution              | One deeply developed problem + solution beats two rushed ideas (~250+ words vs. 350–400 words)                       |
+| **Advantages vs. Disadvantages** | _Advantages/disadvantages? / Do advantages outweigh…?_                 | Body 1: 1 main advantage (+ result); Body 2: 1 main disadvantage (+ result) | Check whether an opinion is requested; 1 fully developed pair fits 40 minutes well (or start with examples to fit 2) |
+| **Double Question**              | One statement + two distinct questions                                 | Body 1: answer Q1; Body 2: answer Q2                                        | Answer both questions fully; do not mistake it for an opinion or discussion essay                                    |
+
+### 3. High-frequency Task 2 synonyms and sentence variations
 
 > [!WARNING]
->
-> In Writing Task 2, it is fine to repeat one or two words. Do not spend too much time trying to think of synonyms or use ones you are not 100% sure are correct.
+> Repeating one or two words in Task 2 is completely fine. Never waste time hunting for synonyms or use a word you are not 100% sure is accurate.
 
-- **Poor area** – _deprived neighbourhood, impoverished locality_
-  - Governments should allocate more funding to improve infrastructure in ==deprived neighbourhoods==.
-  - Crime rates tend to be higher in ==impoverished localities== due to a lack of educational and economic opportunities.
-- **City** – _metropolis, urban area_
-  - Living in a bustling ==metropolis== offers numerous career prospects but often entails higher living expenses.
-  - Traffic congestion and air pollution remain major concerns across modern ==urban areas==.
-- **Night time** – _after dark_
-  - Many citizens avoid walking alone in the city centre ==after dark== due to safety concerns.
-  - Installing better street lighting can significantly reduce crime rates ==after dark==.
-- **Cause** – _reason for, source of, origin of_
-  - Excessive consumption of sugary foods is a primary ==reason for== childhood obesity.
-  - Industrial emissions are a leading ==source of== atmospheric pollution.
-  - The rapid growth of technology is the ==origin of== many modern employment shifts.
-- **What can be done** – _solution, answer to the problem_
-  - Investing in public transportation is a viable ==solution to== traffic congestion.
-  - Strict government regulations on carbon emissions provide a long-term ==answer to the problem== of global warming.
-- **As well as** – _in addition to, besides, not only... but also (Indonesian: selain / di samping itu)_
-  - **Meaning & Context:**
-    - _"==As well as learning new job skills==, their social skills will also improve..."_
-    - 👉 _"==In addition to learning new job skills==, their social skills will also improve..."_
-    - 👉 _"They will not only learn new job skills, ==but also improve their social skills==."_
-  - **Key Grammar Rules:**
-    - **1. Followed by a Verb $\rightarrow$ Use Gerund (`-ing`):**
-      - ✅ _"==As well as studying== for exams, students should do regular exercise."_
-      - ❌ _"As well as study for exams..."_
-    - **2. Connecting Nouns `As well as + Noun`:**
-      - _"The course covers theoretical knowledge ==as well as practical skills==."_
-  - **Useful Synonyms & Sentence Variations (Task 2):**
-    - **In addition to:** _"==In addition to== learning new job skills, ..."_
-    - **Besides:** _"==Besides== acquiring professional expertise, ..."_
-    - **Apart from:** _"==Apart from== developing technical abilities, ..."_
-    - **Not only... but also:** _"They ==not only== learn new job skills, ==but also== enhance their social skills."_
-- **Start working / Enter the workforce** – _take up employment_
-  - Many school leavers choose to ==take up employment== before pursuing higher education.
-- **Network / Build connections** – _make valuable contacts, establish professional networks_
-  - Internships enable undergraduates to ==make valuable contacts== that are beneficial when seeking a career.
-- **Survive financially / Cover living costs** – _make ends meet_
-  - Many undergraduates find it difficult to ==make ends meet== while studying at university.
-- **Fund one's education** – _help finance one's course/studies, cover tuition costs_
-  - Earning money through part-time work helps students ==finance their course== without accumulating heavy debt.
-- **Young people** – _younger generation, youth, adolescents_
-  - Governments should invest heavily in career development programs for the ==younger generation==.
-  - Many ==young people== face intense competition in the modern labor market.
-- **Countryside** – _rural locations, rural areas_
-  - Healthcare and transport infrastructure in ==rural locations== are often limited.
-  - Many people prefer living in the ==countryside== due to lower stress and pollution levels.
-- **Cities and towns** – _urban areas, municipalities_
-  - The rapid growth of ==urban areas== has placed immense pressure on housing and public transit.
-  - Employment opportunities are predominantly concentrated in major ==cities and towns==.
-- **Leaving / Relocating** – _migration, departure, rural-to-urban drift_
-  - The large-scale ==migration== of young workers has led to labor shortages in agricultural communities.
-  - Economic disparity is a primary driver behind people ==leaving== rural regions.
-- **Old people** – _the elderly, senior citizens, older generation_
-  - Governments must allocate sufficient funding to support ==the elderly== with healthcare and pension schemes.
-  - Many ==senior citizens== require accessible public infrastructure and specialized care.
+- **Poor area** — _deprived neighbourhood_, _impoverished locality_:
+  - _"Governments should allocate more funding to improve infrastructure in <mark>deprived neighbourhoods</mark>."_
+  - _"Crime rates tend to be higher in <mark>impoverished localities</mark> due to limited opportunities."_
+- **City / Cities and towns** — _metropolis_, _urban areas_, _municipalities_:
+  - _"Living in a bustling <mark>metropolis</mark> offers career prospects but entails higher living expenses."_
+  - _"Traffic congestion remains a major concern across modern <mark>urban areas</mark>."_
+- **Countryside** — _rural locations_, _rural areas_:
+  - _"Healthcare and transport infrastructure in <mark>rural locations</mark> are often limited."_
+- **Night time** — _after dark_:
+  - _"Many citizens avoid walking alone in the city centre <mark>after dark</mark>."_
+- **Cause** — _reason for_, _source of_, _origin of_:
+  - _"Excessive sugary food is a primary <mark>reason for</mark> childhood obesity."_ / _"Industrial emissions are a leading <mark>source of</mark> pollution."_ / _"Technology is the <mark>origin of</mark> many employment shifts."_
+- **What can be done** — _solution to_, _answer to the problem_:
+  - _"Public transport is a viable <mark>solution to</mark> traffic congestion."_ / _"Strict regulations provide a long-term <mark>answer to the problem</mark> of global warming."_
+- **As well as** — _in addition to_, _besides_, _apart from_, _not only… but also_ (_selain / di samping itu_):
+  - Followed by a verb → use gerund (`-ing`): _"<mark>As well as studying</mark> for exams, students should exercise."_ (not _As well as study_)
+  - Connecting nouns: _"The course covers theoretical knowledge <mark>as well as practical skills</mark>."_
+  - Variations: _"<mark>In addition to</mark> learning new job skills…"_, _"<mark>Besides</mark> acquiring expertise…"_, _"<mark>Apart from</mark> developing technical abilities…"_, _"They <mark>not only</mark> learn new job skills, <mark>but also</mark> enhance their social skills."_
+- **Start working / Enter the workforce** — _take up employment_:
+  - _"Many school leavers choose to <mark>take up employment</mark> before university."_
+- **Network / Build connections** — _make valuable contacts_, _establish professional networks_:
+  - _"Internships enable undergraduates to <mark>make valuable contacts</mark>."_
+- **Survive financially** — _make ends meet_:
+  - _"Many undergraduates find it difficult to <mark>make ends meet</mark> while studying."_
+- **Fund one's education** — _finance one's course / studies_, _cover tuition costs_:
+  - _"Part-time work helps students <mark>finance their course</mark> without heavy debt."_
+- **Young people** — _younger generation_, _youth_, _adolescents_:
+  - _"Governments should invest in career programmes for the <mark>younger generation</mark>."_
+- **Old people** — _the elderly_, _senior citizens_, _older generation_:
+  - _"Governments must allocate funding to support <mark>the elderly</mark>."_ / _"Many <mark>senior citizens</mark> require accessible infrastructure."_
+- **Leaving / Relocating** — _migration_, _departure_, _rural-to-urban drift_:
+  - _"The large-scale <mark>migration</mark> of young workers has led to labour shortages."_

@@ -1,65 +1,51 @@
 # Academic Register and Lexical Precision
 
-Maintaining an appropriate academic register and using precise lexical collocations ensures clarity, conciseness, and scientific rigor in research publications.
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 26, 2026               |
+| Last Updated  | Dec 13, 2026               |
 
-```mermaid
-flowchart TD
-    Writing["Drafting Research Prose"] --> Aspect{"Style Dimension"}
+## References
 
-    Aspect -->|Verb Choice| Verb["Replace Phrasal Verbs with Formal Verbs"]
-    Verb --> ExVerb["shows up ❌ ➔ emerges / appears ✔️<br>try ❌ ➔ evaluate / test ✔️<br>happens with ❌ ➔ occurs in ✔️"]
+- [latex_typography.md](./latex_typography.md): LaTeX dashes, quotation marks, and typesetting conventions for academic manuscripts
+- [technical_collocations.md](../grammar/prepositions/technical_collocations.md): Academic preposition pairings and mathematical syntax
+- [scientific_conventions.md](../grammar/articles/scientific_conventions.md): Article and determiner rules in scientific writing
 
-    Aspect -->|Quantities and Changes| Quant["Collocation Precision"]
-    Quant --> ExQuant1["Changes / Differences ➔ larger / smaller (never higher/lower)"]
-    Quant --> ExQuant2["Scores / Rates / Perplexities ➔ higher / lower"]
+## Description
 
-    Aspect -->|Tone / Formality| Tone["Expand All Contractions"]
-    Tone --> ExTone["there's ❌ ➔ there is ✔️"]
+Maintaining a formal academic register requires replacing conversational verbs with precise single-word verbs, matching quantitative adjectives to what is measured, expanding all contractions, and keeping parts of speech parallel in tables and legends.
 
-    Aspect -->|Tables and Figures| POS["Maintain Parallel Parts of Speech"]
-    POS --> ExPOS["Score 0 (Unchange) ❌ ➔ Score 0 (Unchanged) ✔️"]
-```
+## Concepts
 
----
+### 1. Replace conversational phrasal verbs and vague pronouns with formal alternatives
 
-## 1. Phrasal Verbs vs. Formal Academic Verbs
+Avoid informal idioms and vague stand-in pronouns (`ones`) in research prose:
 
-Avoid conversational idioms and informal phrasing in research papers:
+| Informal / Colloquial | Formal Academic Alternative               | Example                                                              |
+| :-------------------- | :---------------------------------------- | :------------------------------------------------------------------- |
+| **shows up**          | **emerges**, **is observed**, **appears** | _"A notable trend **emerges** in English."_ (not _shows up_)         |
+| **try**               | **evaluate**, **test**, **investigate**   | _"We **evaluate** alternative scaling factors."_ (not _try_)         |
+| **happens with**      | **occurs in**, **is observed with**       | _"An exception **occurs with** feature 97688."_ (not _happens with_) |
+| **the reported ones** | **those previously reported**             | _"…similar to **those previously reported**."_ (avoid vague _ones_)  |
+| **found X to vary**   | **found that X varies**                   | _"We found **that** neuron activations **vary** across layers."_     |
 
-| Informal / Colloquial | Formal Academic Alternative               | Example                                                                |
-| :-------------------- | :---------------------------------------- | :--------------------------------------------------------------------- |
-| **shows up**          | **emerges**, **is observed**, **appears** | _"A notable trend **emerges** in English..."_ (Not _shows up_)         |
-| **try**               | **evaluate**, **test**, **investigate**   | _"...we **evaluate** other scaling factors..."_ (Not _try_)            |
-| **happens with**      | **occurs in**, **is observed with**       | _"An exception **occurs with** feature 97688..."_ (Not _happens with_) |
-| **the reported ones** | **those previously reported**             | _"...similar to **those previously reported**."_ (Avoid vague _ones_)  |
-| **found X to vary**   | **found that X varies**                   | _"...found **that** neuron activations **vary**..."_                   |
+### 2. Match quantitative adjectives to what is being measured
 
----
+- **Changes, differences, and discrepancies → `larger`, `greater`, `smaller`** (never `higher` / `lower`):
+  - General: _"The second trial showed a **larger difference** between groups."_
+  - Technical: _"We observe **larger PPL changes** with higher-magnitude factors."_ (not _higher PPL changes_)
+- **Scores, rates, values, and perplexities → `higher`, `lower`**:
+  - General: _"Regular practice led to **higher scores** and **lower error rates**."_
+  - Technical: _"…resulting in **higher perplexity** and **lower accuracy**."_
 
-## 2. Quantitative Collocations: Describing Changes and Differences
+### 3. Expand contractions and keep table or legend parts of speech consistent
 
-Quantities, differences, and variations take specific modifying adjectives:
+- **No contractions in formal prose**: expand every contraction (`there's` → `there is`, `don't` → `do not`, `it's` → `it is`).
+- **Parallel parts of speech in tables and labels**: use adjectives or noun phrases consistently — never bare verbs as state labels.
 
-- **Changes / Differences / Discrepancies:** Described as **larger**, **greater**, or **smaller** (never _higher_ or _lower_):
-  - ❌ _"...and observe **higher PPL changes** with higher-magnitude factors."_
-  - ✔️ _"...and observe **larger PPL changes** with higher-magnitude factors."_
-- **Scores / Rates / Perplexities / Values:** Described as **higher** or **lower**:
-  - ✔️ _"...resulting in **higher perplexity** and **lower accuracy**."_
-
----
-
-## 3. Avoiding Contractions in Formal Prose
-
-Never use informal contractions in research publications:
-
-- ❌ _"...**there's** a refinement in layer 5..."_
-- ✔️ _"...**there is** a refinement in layer 5..."_
-
----
-
-## 4. Word Class Accuracy in Tables and Labels
-
-Maintain part-of-speech consistency in experimental tables, metrics, and legends:
-
-- ❌ _"Score 0 (**Unchange**):"_ (_Unchange_ is a bare verb).
-- ✔️ _"Score 0 (**Unchanged**):"_ or _"Score 0 (**No Change**):"_
+| Incorrect                           | Correct                                       | Why                                                          |
+| :---------------------------------- | :-------------------------------------------- | :----------------------------------------------------------- |
+| _…observe higher PPL changes…_      | _…observe larger PPL changes…_                | Changes and differences are `larger`/`smaller`, not `higher` |
+| _…there's a refinement in layer 5._ | _…there is a refinement in layer 5._          | Expand all contractions in academic prose                    |
+| _Score 0 (Unchange)_                | _Score 0 (Unchanged)_ / _Score 0 (No Change)_ | `Unchange` is a bare verb; use an adjective or noun phrase   |

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420" role="img" aria-label="LaTeX typography visual reference for quotation marks, hyphen, en-dash, and em-dash">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 25px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .col-hdr { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #64748B; text-transform: uppercase; letter-spacing: 0.05em; }
+      .name { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #0F172A; }
+      .purpose { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 500; fill: #475569; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 15px; font-weight: 700; text-anchor: middle; }
+      .glyph { font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .rendered { font-family: Georgia, "Times New Roman", serif; font-size: 17px; fill: #0F172A; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="420" fill="#FFFFFF" />
+  <text x="560" y="46" class="title">LaTeX Typography: Quotes &amp; Three Dash Lengths</text>
+
+  <!-- Column headers -->
+  <text x="64" y="88" class="col-hdr">Mark &amp; Use</text>
+  <text x="390" y="88" class="col-hdr" text-anchor="middle">LaTeX Source</text>
+  <text x="580" y="88" class="col-hdr" text-anchor="middle">Rendered Glyph</text>
+  <text x="705" y="88" class="col-hdr">Example Output</text>
+  <line x1="52" y1="98" x2="1068" y2="98" stroke="#CBD5E1" stroke-width="1.2" />
+
+  <!-- Row 1: Quotation Marks -->
+  <rect x="52" y="110" width="1016" height="64" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2" />
+  <text x="72" y="138" class="name">Curly Quotes</text>
+  <text x="72" y="158" class="purpose">Avoid straight double quotes (")</text>
+  <rect x="304" y="124" width="172" height="36" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2" />
+  <text x="390" y="147" class="code" fill="#1E40AF">``text''</text>
+  <text x="580" y="152" class="glyph">“ … ”</text>
+  <text x="705" y="148" class="rendered">“Golden Gate” features</text>
+
+  <!-- Row 2: Hyphen -->
+  <rect x="52" y="186" width="1016" height="64" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2" />
+  <text x="72" y="214" class="name">Hyphen</text>
+  <text x="72" y="234" class="purpose">Compound words &amp; modifiers</text>
+  <rect x="304" y="200" width="172" height="36" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2" />
+  <text x="390" y="223" class="code" fill="#065F46">-</text>
+  <text x="580" y="227" class="glyph">-</text>
+  <text x="705" y="224" class="rendered">language-specific</text>
+
+  <!-- Row 3: En-Dash -->
+  <rect x="52" y="262" width="1016" height="64" rx="10" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.2" />
+  <text x="72" y="290" class="name">En-Dash</text>
+  <text x="72" y="310" class="purpose">Numerical ranges &amp; spans</text>
+  <rect x="304" y="276" width="172" height="36" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.2" />
+  <text x="390" y="299" class="code" fill="#92400E">--</text>
+  <text x="580" y="303" class="glyph">–</text>
+  <text x="705" y="300" class="rendered">layers 3–13</text>
+
+  <!-- Row 4: Em-Dash -->
+  <rect x="52" y="338" width="1016" height="64" rx="10" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.2" />
+  <text x="72" y="366" class="name">Em-Dash</text>
+  <text x="72" y="386" class="purpose">Parenthetical break (no spaces)</text>
+  <rect x="304" y="352" width="172" height="36" rx="8" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.2" />
+  <text x="390" y="375" class="code" fill="#5B21B6">---</text>
+  <text x="580" y="379" class="glyph">—</text>
+  <text x="705" y="376" class="rendered">model—unlike SAEs—has</text>
+</svg>

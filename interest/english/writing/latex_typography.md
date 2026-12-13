@@ -1,32 +1,47 @@
 # LaTeX Typography Conventions for Academic Writing
 
-High-quality typesetting in academic and scientific manuscripts requires adhering to specific typographical conventions, particularly around dashes, quotation marks, and spacing in LaTeX.
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 26, 2026               |
+| Last Updated  | Dec 13, 2026               |
 
-```mermaid
-flowchart TD
-    Typo["LaTeX Typographical Elements"] --> Type{"Punctuation Mark"}
+## References
 
-    Type -->|Quotation Marks| Quotes["Use two backticks for opening and two apostrophes for closing"]
-    Quotes --> ExQuotes["Opening: `` and Closing: ''<br>Output: “Golden Gate”<br>(Avoid standard double quotes)"]
+- [academic_register.md](./academic_register.md): Formal register, lexical precision, and label consistency in academic manuscripts
 
-    Type -->|Hyphen| Hyphen["Single hyphen: Compound words"]
-    Hyphen --> ExHyphen["Example: language-specific"]
+## Description
 
-    Type -->|En-Dash| EnDash["Double hyphen: Numerical ranges and spans"]
-    EnDash --> ExEnDash["Example: layers 3 to 13 (written with --)"]
+Clean typesetting in LaTeX manuscripts depends on using the exact markup for curly quotation marks (` ``…'' `) and the three distinct dash lengths — hyphen (`-`), en-dash (`--`), and em-dash (`---`) — while adhering to conference style macros.
 
-    Type -->|Em-Dash| EmDash["Triple hyphen: Parenthetical thought"]
-    EmDash --> ExEmDash["Example: model—unlike SAEs—has (written with ---, no spaces)"]
-```
+## Concepts
 
----
+### 1. Distinguish the three dash lengths: hyphen (`-`), en-dash (`--`), and em-dash (`---`)
 
-## 1. LaTeX Typography Conventions Table
+- **Hyphen (`-`)** — compound words and modifiers:
+  - `language-specific` → language-specific (never `language--specific`)
+- **En-dash (`--`)** — numerical ranges and spans:
+  - `layers 3--13` → layers 3–13 (never single `3-13` or mixed `0–-2`)
+- **Em-dash (`---`)** — parenthetical breaks without surrounding spaces:
+  - `model---unlike SAEs---has` → model—unlike SAEs—has (never `model - unlike SAEs - has`)
 
-| Element                     | Incorrect                      | Correct LaTeX Syntax            | Visual Effect / Rule                                                                                                  |
-| :-------------------------- | :----------------------------- | :------------------------------ | :-------------------------------------------------------------------------------------------------------------------- |
-| **Quotation Marks**         | `"Golden Gate"`                | ` ``Golden Gate'' `             | Produces proper curly opening (``) and closing ('') quotes. Standard quotes `"` produce closing quotes on both sides. |
-| **Number Range**            | `layers 3-13`<br>`layers 0–-2` | `layers 3--13`                  | Use an **en-dash** (`--`) for numerical ranges. Never mix en-dash and hyphen (`–-`).                                  |
-| **Compound Modifier**       | `language--specific`           | `language-specific`             | Use a single **hyphen** (`-`) for hyphenated compound adjectives.                                                     |
-| **Em-Dash (Parenthetical)** | `model - unlike SAEs - has`    | `model---unlike SAEs---has`     | Use an **em-dash** (`---`) without surrounding spaces for parenthetical thoughts.                                     |
-| **Author Separator**        | `\AND` vs `\And`               | (Follow conference style sheet) | Check spelling (e.g., `separate`, not `seperate`).                                                                    |
+![LaTeX typography visual reference comparing source syntax and rendered output for curly quotes, hyphen, en-dash, and em-dash](./attachments/latex_dashes_and_quotes.svg)
+
+### 2. Type curly quotation marks with ` `` ` and `''` instead of straight `"`
+
+- Standard double quotes (`"Golden Gate"`) render as two **closing** quotes in LaTeX (`”Golden Gate”`).
+- Always open with two backticks (` `` `) and close with two apostrophes (`''`):
+  - ` ``Golden Gate'' ` → “Golden Gate”
+
+### 3. Follow conference style sheets for macros and verify spelling
+
+- **Author separators**: check the venue template (`\AND` vs. `\And`) rather than guessing macro casing.
+- **Common manuscript typos**: watch frequently misspelled terms (e.g., `separate`, not `seperate`).
+
+| Element              | Incorrect                     | Correct LaTeX               | Rule                                                   |
+| :------------------- | :---------------------------- | :-------------------------- | :----------------------------------------------------- |
+| **Quotation marks**  | `"Golden Gate"`               | ` ``Golden Gate'' `         | Two backticks open (`“`); two apostrophes close (`”`)  |
+| **Compound word**    | `language--specific`          | `language-specific`         | Single hyphen (`-`) joins compound modifiers           |
+| **Numerical range**  | `layers 3-13` / `layers 0–-2` | `layers 3--13`              | En-dash (`--`) marks spans; never mix `–` and `-`      |
+| **Parenthetical**    | `model - unlike SAEs - has`   | `model---unlike SAEs---has` | Em-dash (`---`) with no surrounding spaces             |
+| **Author separator** | Mixing `\AND` and `\And`      | Follow conference template  | Match the exact macro defined in the venue `.sty` file |

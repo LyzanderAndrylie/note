@@ -1,59 +1,46 @@
 # Parallel Comparisons: "That Of" and "Those Of"
 
-In formal and academic English, comparisons must be strictly parallel—comparing an attribute of an entity to the corresponding attribute of another, rather than to the entire entity itself. **"That of"** (singular/uncountable) and **"those of"** (plural) serve as essential pro-forms to maintain this grammatical and logical equivalence.
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 26, 2026               |
+| Last Updated  | Dec 13, 2026               |
 
-```mermaid
-flowchart TD
-    subgraph Faulty["❌ Faulty Comparison (Illogical)"]
-        A1["Attribute of X (e.g., Throughput)"] <-->|"compared directly to"| B1["Entity Y (System B)"]
-        ExFaulty["'The throughput of System A is higher than System B.' ❌"]
-    end
+## References
 
-    subgraph Parallel["✔️ Parallel Comparison (Logical)"]
-        A2["Attribute of X (e.g., Throughput)"] <-->|"compared to"| B2["Attribute of Y ('that of' System B)"]
-        ExCorrect["'The throughput of System A is higher than that of System B.' ✔️"]
-    end
-```
+- [10_articles_and_nouns.md](../../books/english-grammar-in-use/10_articles_and_nouns.md): Unit 81 (`-'s` vs. `of …` possession) from _English Grammar in Use_
+- [13_adjectives_and_adverbs.md](../../books/english-grammar-in-use/13_adjectives_and_adverbs.md): Units 105–107 (comparative structures) from _English Grammar in Use_
+- [modifiers_and_clauses.md](./modifiers_and_clauses.md): Clause integrity and logical alignment
+- [technical_collocations.md](../prepositions/technical_collocations.md): Comparative prepositions (`than` vs. `compared to`)
 
----
+## Description
 
-## 1. Ensuring Parallel Comparisons
+Formal comparisons must contrast equivalent categories — an attribute of Entity A against the same attribute of Entity B, never against Entity B as a whole. **`that of`** (singular/uncountable) and **`those of`** (plural) stand in for the repeated noun to keep comparisons logically parallel.
 
-A common error is comparing an attribute of something directly to the entire entity itself. **"That of"** ensures you compare items belonging to the same category:
+## Concepts
 
-- _Faulty:_ The throughput of System A is higher than System B. _(Compares throughput to a system)._
-- _Correct:_ The throughput of System A is higher than **that of** System B. _("that" = the throughput)._
+### 1. Compare equivalent categories with `that of` and `those of`
 
-### Additional Academic & Technical Examples
+When the subject is a specific attribute (_throughput_, _performance_, _behavior_, _population_), repeat it via **`that of`** / **`those of`** on the right-hand side instead of dropping it:
 
-- ❌ _"We observe that intervention in English exhibits different **behavior compared to other languages**."_ (Compares behavior to languages).
-- ✔️ _"We observe that intervention in English exhibits different **behavior compared to that in other languages**."_ (Compares behavior to behavior).
-- ❌ _"...shows that the performance of the SAE-based LID is slightly below **fastText**."_
-- ✔️ _"...shows that the performance of the SAE-based LID is slightly below **that of fastText**."_
+![Comparison showing faulty mismatch between an attribute and a whole entity versus parallel comparison using that of and those of](./attachments/parallel_comparisons_that_of.svg)
 
----
+| Incorrect                                                       | Correct                                                                     | Why                                                            |
+| :-------------------------------------------------------------- | :-------------------------------------------------------------------------- | :------------------------------------------------------------- |
+| _The throughput of System A is higher than System B._           | _The throughput of System A is higher than **that of** System B._           | Compares throughput to throughput, not to a system             |
+| _Intervention in English shows different behavior than French._ | _Intervention in English shows different behavior from **that in** French._ | Compares behavior to behavior (`that in` matches `in English`) |
+| _The performance of SAE-based LID is slightly below fastText._  | _The performance of SAE-based LID is slightly below **that of** fastText._  | Compares performance to performance, not to a tool             |
 
-## 2. Number Agreement (Singular vs. Plural)
+### 2. Match `that of` (singular/uncountable) vs. `those of` (plural) to the compared noun
 
-```mermaid
-flowchart LR
-    Noun["Compared Noun"] --> Num{"Singular or Plural?"}
-    Num -->|"Singular / Uncountable"| That["that of"]
-    Num -->|"Plural"| Those["those of"]
-```
+- **Singular or uncountable noun → `that of`**:
+  - _"The **latency** of the new service is lower than **that of** the legacy service."_
+- **Plural noun → `those of`**:
+  - _"The **latency metrics** of the new service are lower than **those of** the legacy service."_
 
-- **Singular / Uncountable $\rightarrow$ `that of`:**
-  - _"The latency of the new service is lower than **that of** the legacy service."_
-- **Plural $\rightarrow$ `those of`:**
-  - _"The latency metrics of the new service are lower than **those of** the legacy service."_
+### 3. Use possessive `'s` or active rephrasing when `that of` feels stiff
 
----
+Overusing `that of` can make prose heavy; two cleaner alternatives keep full parallelism:
 
-## 3. Alternatives & When to Omit
-
-While precise and standard in formal/academic writing, overusing "that of" can feel stiff. Common alternatives include:
-
-- **Possessive nouns (`'s`):**
-  - _"The performance of Model A exceeds Model B's."_
-- **Rephrasing for brevity:**
-  - _"System A has higher throughput than System B."_
+- **Possessive `'s`**: _"The performance of Model A exceeds **Model B's**."_
+- **Direct active rephrasing**: _"**System A has higher throughput than System B.**"_

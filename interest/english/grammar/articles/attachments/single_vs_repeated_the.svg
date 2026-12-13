@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-label="Single the versus repeated the visual comparison">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 26px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .card-hdr { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 18px; font-weight: 700; text-anchor: middle; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 500; fill: #475569; text-anchor: middle; }
+      .ex { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 600; fill: #0F172A; text-anchor: middle; }
+      .badge { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; text-anchor: middle; }
+      .mod-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15.5px; font-weight: 700; fill: #92400E; text-anchor: middle; }
+      .mod-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 500; fill: #78350F; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="470" fill="#FFFFFF" />
+  <text x="560" y="48" class="title">Single "the" vs. Repeated "the"</text>
+
+  <!-- Left Card: Single "the" -->
+  <rect x="60" y="76" width="470" height="248" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" />
+  <text x="295" y="110" class="card-hdr" fill="#1E40AF">Single "the" → 1 Unified Entity</text>
+  <text x="295" y="132" class="sub">One person with two roles (singular verb)</text>
+
+  <!-- Single person icon inside one shared pill -->
+  <rect x="175" y="152" width="240" height="92" rx="12" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5" />
+  <circle cx="295" cy="180" r="14" fill="#2563EB" />
+  <path d="M273 210 C273 197, 317 197, 317 210" fill="#2563EB" />
+  <text x="295" y="232" class="badge" fill="#1E40AF">Director + Producer (1 person)</text>
+
+  <text x="295" y="276" class="ex">"The director and producer was present."</text>
+  <text x="295" y="300" class="sub">Also paired units: "The knife and fork is on the table."</text>
+
+  <!-- Right Card: Repeated "the" -->
+  <rect x="590" y="76" width="470" height="248" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5" />
+  <text x="825" y="110" class="card-hdr" fill="#065F46">Repeated "the" → 2 Distinct Entities</text>
+  <text x="825" y="132" class="sub">Two separate people or contrasted items (plural verb)</text>
+
+  <!-- Two separate person boxes -->
+  <rect x="630" y="152" width="175" height="92" rx="12" fill="#FFFFFF" stroke="#34D399" stroke-width="1.5" />
+  <circle cx="717" cy="180" r="14" fill="#059669" />
+  <path d="M695 210 C695 197, 739 197, 739 210" fill="#059669" />
+  <text x="717" y="232" class="badge" fill="#065F46">The director</text>
+
+  <rect x="845" y="152" width="175" height="92" rx="12" fill="#FFFFFF" stroke="#34D399" stroke-width="1.5" />
+  <circle cx="932" cy="180" r="14" fill="#059669" />
+  <path d="M910 210 C910 197, 954 197, 954 210" fill="#059669" />
+  <text x="932" y="232" class="badge" fill="#065F46">The producer</text>
+
+  <text x="825" y="276" class="ex">"The director and the producer were present."</text>
+  <text x="825" y="300" class="sub">Also distinct series: "The production of steel and the consumption of coal…"</text>
+
+  <!-- Bottom Modifier Reset Callout -->
+  <rect x="60" y="350" width="1000" height="86" rx="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.4" />
+  <text x="560" y="382" class="mod-title">Repeating "the" Resets Adjective Scope</text>
+  <text x="560" y="408" class="mod-body">"The old cars and buses" (ambiguous: are buses old?)   →   "The old cars and the buses" (only cars are old)</text>
+</svg>

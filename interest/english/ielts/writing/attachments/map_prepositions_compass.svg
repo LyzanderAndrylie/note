@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 380" width="1120" height="380" role="img" aria-label="Map prepositions visual contrast: in the east, to the east, and on the east side">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 25px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .hdr { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 17px; font-weight: 700; text-anchor: middle; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 500; fill: #475569; text-anchor: middle; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; text-anchor: middle; }
+      .ex { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 600; fill: #0F172A; text-anchor: middle; }
+    </style>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+  </defs>
+
+  <rect width="1120" height="380" fill="#FFFFFF" />
+  <text x="560" y="44" class="title">IELTS Map Prepositions: "In" vs. "To" vs. "On"</text>
+
+  <!-- Card 1: IN the east -->
+  <rect x="44" y="72" width="322" height="278" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" />
+  <text x="205" y="104" class="hdr" fill="#1E40AF">IN the east (of X)</text>
+  <text x="205" y="124" class="sub">Inside the boundary or area</text>
+
+  <!-- Area rectangle with dot inside east side -->
+  <rect x="90" y="144" width="230" height="122" rx="14" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2" />
+  <text x="165" y="210" class="sub">Village / Town</text>
+  <circle cx="275" cy="205" r="18" fill="#2563EB" />
+  <text x="275" y="209" class="lbl" fill="#FFFFFF">NEW</text>
+
+  <text x="205" y="298" class="ex">"built in the north-east of the village"</text>
+  <text x="205" y="320" class="sub">Still inside the village border</text>
+
+  <!-- Card 2: TO the east -->
+  <rect x="399" y="72" width="322" height="278" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5" />
+  <text x="560" y="104" class="hdr" fill="#065F46">TO the east (of X)</text>
+  <text x="560" y="124" class="sub">Outside / relative to a landmark</text>
+
+  <!-- Landmark box + arrow + external dot -->
+  <rect x="435" y="168" width="110" height="74" rx="10" fill="#FFFFFF" stroke="#34D399" stroke-width="2" />
+  <text x="490" y="209" class="lbl" fill="#065F46">School</text>
+  <line x1="552" y1="205" x2="616" y2="205" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-g)" />
+  <text x="584" y="194" class="lbl" fill="#059669">East</text>
+  <circle cx="652" cy="205" r="22" fill="#059669" />
+  <text x="652" y="209" class="lbl" fill="#FFFFFF">NEW</text>
+
+  <text x="560" y="298" class="ex">"situated to the east of the school"</text>
+  <text x="560" y="320" class="sub">Separate object outside the landmark</text>
+
+  <!-- Card 3: ON the east side/bank -->
+  <rect x="754" y="72" width="322" height="278" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5" />
+  <text x="915" y="104" class="hdr" fill="#92400E">ON the east side / bank</text>
+  <text x="915" y="124" class="sub">Directly along a border, road, or river</text>
+
+  <!-- Vertical river/road + dot touching east edge -->
+  <rect x="798" y="144" width="234" height="122" rx="12" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.4" />
+  <rect x="886" y="144" width="28" height="122" fill="#BAE6FD" />
+  <text x="900" y="209" class="lbl" fill="#0369A1" transform="rotate(-90 900 205)">River / Road</text>
+  <circle cx="932" cy="205" r="18" fill="#D97706" />
+  <text x="932" y="209" class="lbl" fill="#FFFFFF">NEW</text>
+
+  <text x="915" y="298" class="ex">"on the east bank of the river"</text>
+  <text x="915" y="320" class="sub">Touching the linear edge or bank</text>
+</svg>

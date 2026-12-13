@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" width="1120" height="340" role="img" aria-label="IELTS Speaking three-part structure and timing overview">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 25px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .part { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 18px; font-weight: 700; text-anchor: middle; }
+      .time { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 700; text-anchor: middle; }
+      .item { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 500; fill: #334155; }
+      .foot { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8" />
+    </marker>
+  </defs>
+
+  <rect width="1120" height="340" fill="#FFFFFF" />
+  <text x="560" y="46" class="title">IELTS Speaking Test Flow (11–14 Minutes Total)</text>
+
+  <!-- Part 1 -->
+  <rect x="44" y="76" width="318" height="232" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" />
+  <text x="203" y="108" class="part" fill="#1E40AF">Part 1: Personal Q&amp;A</text>
+  <rect x="135" y="120" width="136" height="26" rx="13" fill="#DBEAFE" />
+  <text x="203" y="138" class="time" fill="#1E40AF">4–5 minutes</text>
+  <text x="66" y="176" class="item">• ~12 familiar topics (home, work)</text>
+  <text x="66" y="202" class="item">• Keep answers 2–3 sentences</text>
+  <text x="66" y="228" class="item">• Extend: reason, frequency, contrast</text>
+  <rect x="64" y="252" width="278" height="38" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.1" />
+  <text x="203" y="276" class="foot" fill="#1E40AF">Examiner: repeat verbatim only</text>
+
+  <line x1="362" y1="192" x2="398" y2="192" stroke="#94A3B8" stroke-width="2.2" marker-end="url(#arr)" />
+
+  <!-- Part 2 -->
+  <rect x="401" y="76" width="318" height="232" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5" />
+  <text x="560" y="108" class="part" fill="#065F46">Part 2: Cue Card Talk</text>
+  <rect x="492" y="120" width="136" height="26" rx="13" fill="#D1FAE5" />
+  <text x="560" y="138" class="time" fill="#065F46">3–4 minutes</text>
+  <text x="423" y="176" class="item">• 1 min prep (notes allowed)</text>
+  <text x="423" y="202" class="item">• Speak up to 2 min + 1–2 follow-ups</text>
+  <text x="423" y="228" class="item">• Use 5W+1H, 5 senses, story arc</text>
+  <rect x="421" y="252" width="278" height="38" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.1" />
+  <text x="560" y="276" class="foot" fill="#065F46">Bullets are a guide — stay on topic</text>
+
+  <line x1="719" y1="192" x2="755" y2="192" stroke="#94A3B8" stroke-width="2.2" marker-end="url(#arr)" />
+
+  <!-- Part 3 -->
+  <rect x="758" y="76" width="318" height="232" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5" />
+  <text x="917" y="108" class="part" fill="#92400E">Part 3: Discussion</text>
+  <rect x="849" y="120" width="136" height="26" rx="13" fill="#FEF3C7" />
+  <text x="917" y="138" class="time" fill="#92400E">4–5 minutes</text>
+  <text x="780" y="176" class="item">• Abstract follow-up to Part 2</text>
+  <text x="780" y="202" class="item">• Longer answers + examples</text>
+  <text x="780" y="228" class="item">• Opinion, hypothetical, contrast, future</text>
+  <rect x="778" y="252" width="278" height="38" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.1" />
+  <text x="917" y="276" class="foot" fill="#92400E">May ask max 2 clarification Qs</text>
+</svg>

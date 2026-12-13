@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" width="1120" height="460" role="img" aria-label="Prepositions across the 24-hour day">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 26px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .seg-main { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; text-anchor: middle; }
+      .seg-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 500; text-anchor: middle; fill: #475569; }
+      .pin-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 600; fill: #92400E; text-anchor: middle; }
+      .tick { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 500; fill: #64748B; text-anchor: middle; }
+      .callout-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16.5px; font-weight: 700; fill: #065F46; text-anchor: middle; }
+      .callout-ex { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14.5px; font-weight: 500; fill: #065F46; text-anchor: middle; }
+      .legend { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 600; fill: #64748B; }
+    </style>
+    <clipPath id="bar-clip">
+      <rect x="80" y="205" width="960" height="76" rx="12" ry="12" />
+    </clipPath>
+  </defs>
+
+  <!-- Crisp white background -->
+  <rect width="1120" height="460" fill="#FFFFFF" />
+
+  <!-- Title -->
+  <text x="560" y="50" class="title">Prepositions Across the 24-Hour Day</text>
+
+  <!-- Subtle legend for pin markers -->
+  <circle cx="445" cy="76" r="4.5" fill="#B45309" />
+  <text x="457" y="80" class="legend">AT = exact clock &amp; solar points (+ at night)</text>
+
+  <!-- Pin: at midnight (00:00, x=80) -->
+  <line x1="80" y1="142" x2="80" y2="205" stroke="#B45309" stroke-width="1.8" stroke-dasharray="3 3" />
+  <rect x="34" y="112" width="116" height="30" rx="15" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2" />
+  <text x="92" y="132" class="pin-text">at midnight</text>
+  <circle cx="80" cy="205" r="4.5" fill="#B45309" />
+
+  <!-- Pin: at dawn / sunrise (06:00, x=320) -->
+  <line x1="320" y1="132" x2="320" y2="205" stroke="#B45309" stroke-width="1.8" stroke-dasharray="3 3" />
+  <rect x="234" y="102" width="164" height="30" rx="15" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2" />
+  <text x="316" y="122" class="pin-text">at dawn / sunrise</text>
+  <circle cx="320" cy="205" r="4.5" fill="#B45309" />
+
+  <!-- Pin: at 7:00 AM (07:00, x=360) - staggered lower to avoid overlap -->
+  <line x1="360" y1="180" x2="360" y2="205" stroke="#B45309" stroke-width="1.8" stroke-dasharray="3 3" />
+  <rect x="346" y="150" width="110" height="30" rx="15" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2" />
+  <text x="401" y="170" class="pin-text">at 7:00 AM</text>
+  <circle cx="360" cy="205" r="4.5" fill="#B45309" />
+
+  <!-- Pin: at noon / midday (12:00, x=560) -->
+  <line x1="560" y1="142" x2="560" y2="205" stroke="#B45309" stroke-width="1.8" stroke-dasharray="3 3" />
+  <rect x="480" y="112" width="160" height="30" rx="15" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2" />
+  <text x="560" y="132" class="pin-text">at noon / midday</text>
+  <circle cx="560" cy="205" r="4.5" fill="#B45309" />
+
+  <!-- Pin: at sunset (18:00, x=800) -->
+  <line x1="800" y1="142" x2="800" y2="205" stroke="#B45309" stroke-width="1.8" stroke-dasharray="3 3" />
+  <rect x="746" y="112" width="108" height="30" rx="15" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2" />
+  <text x="800" y="132" class="pin-text">at sunset</text>
+  <circle cx="800" cy="205" r="4.5" fill="#B45309" />
+
+  <!-- 24-hour shaded span segments -->
+  <g clip-path="url(#bar-clip)">
+    <!-- 00:00 - 06:00: at night -->
+    <rect x="80" y="205" width="240" height="76" fill="#E2E8F0" />
+    <!-- 06:00 - 12:00: in the morning -->
+    <rect x="320" y="205" width="240" height="76" fill="#DBEAFE" />
+    <!-- 12:00 - 18:00: in the afternoon -->
+    <rect x="560" y="205" width="240" height="76" fill="#BFDBFE" />
+    <!-- 18:00 - 21:00: in the evening -->
+    <rect x="800" y="205" width="120" height="76" fill="#DBEAFE" />
+    <!-- 21:00 - 24:00: at night -->
+    <rect x="920" y="205" width="120" height="76" fill="#E2E8F0" />
+
+    <!-- Segment dividers -->
+    <line x1="320" y1="205" x2="320" y2="281" stroke="#FFFFFF" stroke-width="2" />
+    <line x1="560" y1="205" x2="560" y2="281" stroke="#FFFFFF" stroke-width="2" />
+    <line x1="800" y1="205" x2="800" y2="281" stroke="#FFFFFF" stroke-width="2" />
+    <line x1="920" y1="205" x2="920" y2="281" stroke="#FFFFFF" stroke-width="2" />
+  </g>
+
+  <!-- Outer border of timeline bar -->
+  <rect x="80" y="205" width="960" height="76" rx="12" ry="12" fill="none" stroke="#CBD5E1" stroke-width="1.2" />
+
+  <!-- Segment Labels -->
+  <text x="200" y="240" class="seg-main" fill="#1E293B">at night</text>
+  <text x="200" y="260" class="seg-sub">(idiomatic exception)</text>
+
+  <text x="440" y="249" class="seg-main" fill="#1E40AF">in the morning</text>
+  <text x="680" y="249" class="seg-main" fill="#1E3A8A">in the afternoon</text>
+
+  <text x="860" y="239" class="seg-main" fill="#1E40AF">in the</text>
+  <text x="860" y="259" class="seg-main" fill="#1E40AF">evening</text>
+
+  <text x="980" y="249" class="seg-main" fill="#1E293B">at night</text>
+
+  <!-- Hour ticks & labels -->
+  <line x1="80" y1="281" x2="80" y2="290" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="80" y="307" class="tick">00:00</text>
+
+  <line x1="320" y1="281" x2="320" y2="290" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="320" y="307" class="tick">06:00</text>
+
+  <line x1="560" y1="281" x2="560" y2="290" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="560" y="307" class="tick">12:00</text>
+
+  <line x1="800" y1="281" x2="800" y2="290" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="800" y="307" class="tick">18:00</text>
+
+  <line x1="920" y1="281" x2="920" y2="290" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="920" y="307" class="tick">21:00</text>
+
+  <line x1="1040" y1="281" x2="1040" y2="290" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="1040" y="307" class="tick">24:00</text>
+
+  <!-- Bottom ON override callout -->
+  <rect x="160" y="344" width="800" height="78" rx="12" fill="#D1FAE5" stroke="#6EE7B7" stroke-width="1.4" />
+  <text x="560" y="376" class="callout-title">Specific Day + Part of Day → ON</text>
+  <text x="560" y="403" class="callout-ex">on Monday morning   •   on Friday night   •   on the morning of July 4th</text>
+</svg>

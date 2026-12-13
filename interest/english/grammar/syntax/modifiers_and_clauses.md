@@ -1,89 +1,60 @@
 # Sentence Structure, Modifiers, and Clause Integrity
 
-Academic manuscripts frequently lose clarity due to dangling modifiers, non-finite subordinate clauses, and intransitive participles.
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 26, 2026               |
+| Last Updated  | Dec 13, 2026               |
 
-```mermaid
-flowchart TD
-    Mod["Participial / Subordinate Clause"] --> Check{"Clause Integrity Check"}
+## References
 
-    Check -->|"Subordinate Conjunction ('as', 'because')"| Finite["Must have Subject + Finite Verb"]
-    Finite --> ExFinite["'...as it explicitly supporting eight languages' ❌<br>'...as it explicitly supports eight languages' ✔️"]
+- [12_relative_clauses.md](../../books/english-grammar-in-use/12_relative_clauses.md): Units 92–97 (relative clauses and `-ing` / `-ed` clauses) from _English Grammar in Use_
+- [participial_clause.md](../clauses/participial_clause.md): Participial clause forms and the shared-subject rule
+- [but_that.md](../clauses/but_that.md): Parallel finite subordinate clauses
+- [that_those_of_comparisons.md](./that_those_of_comparisons.md): Ensuring logical parallel comparisons (`that of` / `those of`)
 
-    Check -->|"Introductory / Attached Participle"| Dangling["Agent Check: Does subject match action?"]
-    Dangling --> ExDangling["'due to its capabilities, explicitly supporting languages' ❌ (capabilities don't support!)<br>'...capabilities, as the model explicitly supports languages' ✔️"]
+## Description
 
-    Check -->|"Past Participle Modifying Noun"| Trans{"Is the Verb Transitive?"}
-    Trans -->|"No (Intransitive)"| IntransError["Cannot use as passive participle"]
-    IntransError --> ExIntrans["'the intervened language' ❌ (intervene is intransitive)<br>'the targeted language' / 'the language intervened in' ✔️"]
-```
+Clear academic and formal sentences require complete finite verbs inside subordinate clauses, modifiers anchored directly to their logical referent, valid passive participles, and consistent tense and modality across linked clauses.
 
----
+## Concepts
 
-## 1. Finite Verbs vs. Bare Participles in Subordinate Clauses
+### 1. Subordinate conjunctions require a finite verb, not a bare participle
 
-A subordinate clause introduced by a conjunction (_as, because, since, although_) requires a complete grammatical predicate with a **finite (tensed) verb**, not a bare participle (-ing):
+Clauses introduced by subordinate conjunctions (_as_, _because_, _since_, _although_) must contain a **finite (tensed) verb** rather than a bare `-ing` participle:
 
-- ❌ _"We adopt Llama 3.2 1B as the primary model due to its multilingual capabilities, **as it explicitly supporting eight languages**..."_
-- ✔️ _"We adopt Llama 3.2 1B as the primary model due to its multilingual capabilities, **as it explicitly supports eight languages**..."_
+- General: _"We selected this venue **because it accommodates** 200 guests."_ (not _because it accommodating_)
+- Technical: _"We adopt Llama 3.2 1B due to its multilingual capabilities, **as it explicitly supports** eight languages."_ (not _as it explicitly supporting_)
 
----
+### 2. Attach participial and relative modifiers directly to their logical referent
 
-## 2. Dangling and Misplaced Participial Modifiers
+- **Dangling participial modifiers**: an attached `-ing` clause modifies the nearest subject/noun phrase — if that noun cannot perform the action, convert to a full clause with an explicit subject (see [participial_clause.md](../clauses/participial_clause.md)):
+  - Faulty: _"We adopt Llama 3.2 1B due to its multilingual capabilities, **explicitly supporting** eight languages."_ (capabilities do not support languages — the model does)
+  - Fixed: _"We adopt Llama 3.2 1B due to its multilingual capabilities, **as the model explicitly supports** eight languages."_
+- **Misplaced relative clauses (`which` / `who`)**: place the relative clause right after the noun it actually modifies:
+  - Faulty: _"…presenting these contexts **to LLMs with predefined instructions, which generate** an explanation."_ (attaches _which generate_ to _instructions_ instead of _LLMs_)
+  - Fixed: _"…presenting these contexts **along with predefined instructions to LLMs, which generate** an explanation."_
 
-A participial modifier must logically modify the agent capable of performing the action:
+### 3. Intransitive verbs cannot act as passive pre-nominal participles
 
-- ❌ _"We adopt Llama 3.2 1B as the primary model in this study due to its multilingual capabilities, **explicitly supporting eight languages**..."_
-  - _Why it fails:_ The modifier attaches to the immediately preceding noun phrase _multilingual capabilities_. But capabilities do not support languages—the model does!
-- ✔️ _"We adopt Llama 3.2 1B as the primary model in this study due to its multilingual capabilities, **as the model explicitly supports eight languages**..."_
+Because intransitive verbs take no direct object (you _intervene in_ something, not _intervene_ something), their past participles cannot modify a noun as passive adjectives:
 
-### Misplaced Relative Clauses
+- Use a transitive synonym: _"**the targeted language**"_
+- Or keep the required preposition post-nominally: _"**the language intervened in**"_ (never _the intervened language_)
 
-- ❌ _"In contrast, automatic interpretation involves presenting these contexts **to LLMs with predefined instructions, which generate an explanation**..."_
-  - _Why it fails:_ Grammatically, _which generate_ attaches to _predefined instructions_ rather than _LLMs_.
-- ✔️ _"In contrast, automatic interpretation involves presenting these contexts **along with predefined instructions to LLMs, which generate an explanation**..."_
+### 4. Use non-restrictive `, which` for uniquely identified items and keep clauses aligned
 
----
+- **Restrictive `that` vs. non-restrictive `, which`**:
+  - Use **`that`** (no comma) to narrow down one item out of many.
+  - Use **`, which`** (with comma) to add extra info about an already uniquely named or numbered item (e.g., _"feature 32154 in layer 8\**, which\** is strongly active for Bulgarian morphemes"_ — not _that is strongly active_).
+- **Consistent tense and modality across linked clauses**:
+  - Match indicative/modal strength: _"…activating features **has** minimal impact on the target language, but **can** significantly disrupt other languages."_ (not indicative _has_ paired with hypothetical _could_)
+  - Match reporting tenses: _"…shallower features **are associated** with generic tokens, while deeper features **promote** language-specific vocabulary."_ (not _are associated_ paired with past _promoted_)
+- **Logical parallel comparisons**: always compare equivalent categories (e.g., _behavior compared to **that in** other languages_); see [that_those_of_comparisons.md](./that_those_of_comparisons.md) for rules and alternatives.
 
-## 3. Intransitive Verbs Cannot Form Passive Participles
-
-Intransitive verbs do not take direct objects (_you intervene in something_, you do not _intervene something_). Therefore, their past participles cannot serve as passive pre-nominal adjectives:
-
-- ❌ _"Conversely, activating language-specific features has a minimal impact on **the intervened language**..."_
-- ✔️ _"Conversely, activating language-specific features has a minimal impact on **the targeted language**..."_
-- ✔️ _"Conversely, activating language-specific features has a minimal impact on **the language intervened in**..."_
-
----
-
-## 4. Restrictive ("That") vs. Non-Restrictive ("Which") with Unique Identifiers
-
-- **Restrictive (`that` without comma):** Defines which specific item is being discussed out of many.
-- **Non-Restrictive (`which` with comma):** Provides supplementary information about an already uniquely identified item.
-
-When an item is uniquely designated by name, layer, or ID, use **comma + which**:
-
-- ❌ _"Another surprising instance is Japanese-specific feature 32154 in layer 8 **that is strongly active for Bulgarian morphemes**..."_ (Incorrectly implies there are multiple features with ID 32154 in layer 8).
-- ✔️ _"Another surprising instance is Japanese-specific feature 32154 in layer 8, **which is strongly active for Bulgarian morphemes**..."_
-
----
-
-## 5. Illogical Comparisons (Reinforcing "That of")
-
-Ensure that comparisons contrast equivalent grammatical and logical categories:
-
-- ❌ _"We observe that intervention in English exhibits different **behavior compared to other languages**."_ (Compares behavior to languages).
-- ✔️ _"We observe that intervention in English exhibits different **behavior compared to that in other languages**."_ (Compares behavior to behavior).
-- ❌ _"...shows that the performance of the SAE-based LID is slightly below **fastText**."_
-- ✔️ _"...shows that the performance of the SAE-based LID is slightly below **that of fastText**."_
-
-_(For more details, see [that_those_of_comparisons.md](./that_those_of_comparisons.md).)_
-
----
-
-## 6. Tense & Modality Consistency
-
-Maintain consistent tense and modality across related clauses in an analytical sentence:
-
-- ❌ _"Conversely, activating language-specific features **has** a minimal impact on the target language, but **could** significantly disrupt other languages."_ (Clash between indicative _has_ and hypothetical conditional _could_).
-- ✔️ _"Conversely, activating language-specific features **has** a minimal impact on the target language, but **can** significantly disrupt other languages."_
-- ❌ _"...we found that shallower features **are associated** with generic tokens, while deeper features **promoted** language-specific vocabulary."_
-- ✔️ _"...we found that shallower features **are associated** with generic tokens, while deeper features **promote** language-specific vocabulary."_
+| Incorrect                                                   | Correct                                                    | Why                                                      |
+| :---------------------------------------------------------- | :--------------------------------------------------------- | :------------------------------------------------------- |
+| _…as it explicitly supporting eight languages._             | _…as it explicitly supports eight languages._              | Subordinate conjunction (`as`) requires a finite verb    |
+| _…minimal impact on the intervened language._               | _…minimal impact on the targeted language._                | Intransitive `intervene` cannot form a passive adjective |
+| _…feature 32154 in layer 8 that is strongly active…_        | _…feature 32154 in layer 8, which is strongly active…_     | Uniquely identified item takes non-restrictive `, which` |
+| _…features are associated with X, while deeper promoted Y._ | _…features are associated with X, while deeper promote Y._ | Keep parallel clauses in the same tense                  |

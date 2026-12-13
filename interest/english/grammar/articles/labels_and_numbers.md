@@ -1,64 +1,51 @@
 # Articles and Prepositions with Named Labels and Numbers
 
-When referring to labeled sections, exam parts, chapters, or rooms, the choice of articles and prepositions follows specific grammatical rules.
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 26, 2026               |
+| Last Updated  | Dec 13, 2026               |
 
-```mermaid
-flowchart TD
-    Ref["Reference to Section / Task / Chapter"] --> Category{"Pattern Type"}
+## References
 
-    Category -->|"Noun + Cardinal Number / Code"| ProperLabel["Proper Label: NO 'The'"]
-    ProperLabel --> Ex1["• 'In Writing Task 2'<br>• 'In Chapter 4'<br>• 'In Section 1'"]
+- [10_articles_and_nouns.md](../../books/english-grammar-in-use/10_articles_and_nouns.md): Units 72–78 (`the` vs. zero article with names and labels) from _English Grammar in Use_
+- [uk_vs_the_uk.md](./uk_vs_the_uk.md): Definite article rules for proper names vs. modifiers
+- [time_in_at_on.md](../prepositions/time_in_at_on.md): Preposition precision with time expressions
 
-    Category -->|"Ordinal Number (first, second, final) + Noun"| Descriptive["Descriptive: ALWAYS Use 'The'"]
-    Descriptive --> Ex2["• 'In the second writing task'<br>• 'In the fourth chapter'<br>• 'In the first section'"]
+## Description
 
-    Ref --> PrepCheck{"Preposition Choice: 'In' vs. 'For'"}
-    PrepCheck -->|"Inside the content / essay / structure"| PrepIn["Use 'In'"]
-    PrepIn --> ExIn["'In Writing Task 2, present a clear stance.'"]
-    PrepCheck -->|"Requirement, target time, strategy"| PrepFor["Use 'For'"]
-    PrepFor --> ExFor["'For Writing Task 2, allow 40 minutes.'"]
-```
+When referring to numbered sections, chapters, exam tasks, or rooms, drop **`the`** after `Noun + Number/Code` proper labels, always keep **`the`** before ordinal numbers, and distinguish **`in`** (inside the content) from **`for`** (requirements or time targets).
 
----
+## Concepts
 
-## 1. Noun + Number / Label $\rightarrow$ No "the"
+### 1. Drop `the` for proper labels (`Noun + Number/Code`)
 
-When a noun is followed directly by a number, letter, or code name (_Task 2_, _Part 1_, _Section 3_, _Chapter 5_, _Room 101_), it acts as a proper label. **Do not use the definite article ("the")**:
+When a noun is followed directly by a cardinal number, letter, or code (_Task 2_, _Part 1_, _Section 3_, _Chapter 5_, _Room 101_), it functions as a proper label and takes no article:
 
-- ✔️ _"**In Writing Task 2**, candidates are required to write an essay of at least 250 words."_
-- ✔️ _"Please refer to **Section 3** for additional details."_
-- ✔️ _"The instructions are given in **Part 1** of the test."_
-- ❌ _"In the Writing Task 2..."_ (Incorrect)
-- ❌ _"Please refer to the Section 3..."_ (Incorrect)
+- _"**In Writing Task 2**, candidates write an essay of at least 250 words."_
+- _"Please refer to **Section 3** for additional details."_
+- _"The instructions appear in **Part 1** of the test."_
 
----
+### 2. Always use `the` before ordinal numbers (`the + Ordinal + Noun`)
 
-## 2. Ordinal Numbers $\rightarrow$ Use "the"
+When you rephrase a label using an ordinal adjective (_first_, _second_, _third_, _final_), **`the`** is mandatory:
 
-If you rephrase using an ordinal number (_first, second, third, final_), you **must use "the"**:
+- _"In **the second writing task**, support your opinion with examples."_
+- _"Please read **the third section** carefully."_
+- _"Questions in **the first part** are generally easier."_
 
-- ✔️ _"In **the second writing task**, you must support your opinion with examples."_
-- ✔️ _"Please read **the third section** carefully."_
-- ✔️ _"Questions in **the first part** are generally easier."_
+### 3. Use `in` for content inside a section and `for` for requirements or strategy
 
----
-
-## 3. Preposition Choice: "In" vs. "For"
-
-- **`In [Task / Section]`** $\rightarrow$ Refers to content, arguments, or structures **inside** the task/essay:
-  - _"**In Writing Task 2**, you need to present a clear stance throughout the essay."_
-  - _"**In Task 1**, candidates must provide an overview of key trends."_
-
-- **`For [Task / Section]`** $\rightarrow$ Refers to requirements, time allocation, or strategies **aimed at** the task:
-  - _"**For Writing Task 2**, it is recommended to spend around 40 minutes."_
+- **`in [Task / Section]`** — refers to content, arguments, or structure **inside** the task or text:
+  - _"**In Writing Task 2**, present a clear stance throughout the essay."_
+  - _"**In Task 1**, provide an overview of key trends."_
+- **`for [Task / Section]`** — refers to requirements, timing, or strategies **aimed at** the task:
+  - _"**For Writing Task 2**, allow around 40 minutes."_
   - _"**For Task 1**, a minimum of 150 words is required."_
 
----
-
-## 4. Summary Table
-
-| Pattern                    | Rule                                                                            | Examples                                                                                        |
-| :------------------------- | :------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------- |
-| **`Noun + Number/Label`**  | **No "the"**                                                                    | • _In Writing Task 2_<br>• _In Chapter 4_<br>• _In Section 1_                                   |
-| **`the + Ordinal + Noun`** | **Always use "the"**                                                            | • _In the second task_<br>• _In the fourth chapter_<br>• _In the first section_                 |
-| **`In` vs. `For`**         | **In** = Inside the essay/content<br>**For** = Requirement, strategy, or timing | • _**In** Writing Task 2, explain both views._<br>• _**For** Writing Task 2, allow 40 minutes._ |
+| Incorrect                          | Correct                             | Why                                                              |
+| :--------------------------------- | :---------------------------------- | :--------------------------------------------------------------- |
+| _In the Writing Task 2…_           | _In Writing Task 2…_                | `Noun + Number` is a proper label (no `the`)                     |
+| _Please refer to the Section 3._   | _Please refer to Section 3._        | Numbered section acts as a proper name                           |
+| _In second writing task…_          | _In the second writing task…_       | Ordinal adjectives require `the`                                 |
+| _In Writing Task 2, allow 40 min._ | _For Writing Task 2, allow 40 min._ | Timing and requirements target the task (`for`), not its content |

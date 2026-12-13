@@ -36,10 +36,11 @@
 - One `###` per building block, ordered so each builds on the one before; the title is its one-line takeaway.
 - Use bullets or tables when appropriate.
 - Include concrete examples (e.g., worked examples, contrasts, or real-world scenarios) and LaTeX formulas (`$$ ... $$`) when applicable.
-- Visuals: Include an inline image directly under a concept or subconcept whenever a visual clarifies it better than text alone (e.g., timelines, charts, comparisons, mental models, or annotated diagrams); omit when no visual adds clarity:
-  - Prefer Python (`matplotlib`) for exact quantitative plots, charts, timelines, and data comparisons.
-  - Use AI image generation tools (e.g., `image-generator` subagent or `gemini-api` CLI) for conceptual illustrations, visual metaphors, side-by-side scenarios, or annotated diagrams.
-  - Save images to `./attachments/<descriptive_snake_case_name>.png` and visually inspect them to verify legibility, labels, and accuracy before embedding.
+- Visuals: Include an inline visual directly under a concept or subconcept whenever it clarifies the concept better than text alone (e.g., timelines, charts, comparisons, mental models, or annotated diagrams); omit when no visual adds clarity:
+  - Use handcrafted **SVG** (`.svg`) for crisp flat-vector diagrams, timelines, side-by-side comparisons, and exact label alignment.
+  - Prefer Python (`matplotlib`) for exact quantitative plots, charts, and data comparisons.
+  - Use AI image generation tools (e.g., `image-generator` subagent or `gemini-api` CLI) for conceptual illustrations, visual metaphors, or annotated scenes.
+  - Save visual assets to `./attachments/<descriptive_snake_case_name>.{svg,png,jpg}` and inspect them to verify legibility, labels, and accuracy before embedding.
   - Use Mermaid (`flowchart`, `graph`, `mindmap`, or `sequenceDiagram`) when a lightweight structural diagram, decision tree, or flow works better.
 -->
 
@@ -50,7 +51,7 @@
 - **{key_point_or_rule}**: {concise_explanation_or_example}
 - **{exception_or_gotcha}**: {concise_note}
 
-![{visual_description}](./attachments/{image_name}.png)
+![{visual_description}](./attachments/{visual_name}.{svg|png})
 
 #### a. {subconcept_1_title}
 
@@ -60,7 +61,7 @@
 
 {simple_subconcept_description}
 
-![{subvisual_description}](./attachments/{subimage_name}.png)
+![{subvisual_description}](./attachments/{subvisual_name}.{svg|png})
 
 ## Applications
 

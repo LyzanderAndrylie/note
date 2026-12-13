@@ -3,7 +3,7 @@
 ## 1. Present continuous (I am doing)
 
 - She is driving to work → this means: she is driving _now,_ at the time of speaking. **The action is not finished.**
-- **I am doing \*\***something: I started doing it and I haven’t finished; I’m in the middle of doing it.
+- **I am doing** something: I started doing it and I haven’t finished; I’m in the middle of doing it.
 - Sometimes the action is not happening at the time of speaking.
   - I’m reading a really good book at the moment. → He means that he has started reading the book, but has not finished it yet. He is in the middle of reading it.
   - Kate wants to work in Italy, so she’s learning Italian.
