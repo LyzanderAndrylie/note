@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 650" width="1280" height="650">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="node-shadow" x="-4%" y="-4%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+    <clipPath id="c1-clip"><rect x="40" y="116" width="566" height="504" rx="12"/></clipPath>
+    <clipPath id="c2-clip"><rect x="654" y="116" width="586" height="504" rx="12"/></clipPath>
+    <clipPath id="root-clip"><rect x="218" y="190" width="210" height="54" rx="9"/></clipPath>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#16A34A"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="650" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="46" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">PostgreSQL GIN Internals: Entry B-Tree &amp; Posting Trees</text>
+  <rect x="276" y="62" width="728" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="82" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Inline Posting Lists for Few Matching Rows  •  Dedicated Posting B-Trees for High-Frequency Keys</text>
+
+  <!-- ==================== CARD 1: ENTRY B-TREE (UNIQUE KEYS) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="116" width="566" height="504" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#c1-clip)">
+    <rect x="40" y="116" width="566" height="5" fill="#2563EB"/>
+  </g>
+  <text x="323" y="156" text-anchor="middle" class="sans" font-size="17.5" font-weight="700" fill="#0F172A">1. Entry B-Tree (Unique Keys)</text>
+
+  <!-- Root ['rust'] -->
+  <g filter="url(#node-shadow)">
+    <rect x="218" y="190" width="210" height="54" rx="9" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  </g>
+  <g clip-path="url(#root-clip)">
+    <rect x="218" y="190" width="210" height="5" fill="#2563EB"/>
+  </g>
+  <text x="323" y="224" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#0F172A">Root ['rust']</text>
+
+  <!-- Branches from Root -->
+  <path d="M 288 244 V 270 Q 288 278 280 278 H 191 Q 183 278 183 286 V 310" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <text x="170" y="272" text-anchor="end" class="mono" font-size="12" font-weight="600" fill="#475569">&lt; 'rust'</text>
+
+  <path d="M 358 244 V 270 Q 358 278 366 278 H 453 Q 461 278 461 286 V 310" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <text x="474" y="272" text-anchor="start" class="mono" font-size="12" font-weight="600" fill="#475569">&gt;= 'rust'</text>
+
+  <!-- Leaf Page 1 -->
+  <rect x="66" y="316" width="234" height="196" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="183" y="348" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#0F172A">Leaf Page 1</text>
+
+  <rect x="82" y="368" width="202" height="50" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="183" y="399" text-anchor="middle" class="mono" font-size="14" font-weight="600" fill="#1E293B">'json' → [(p2,4)]</text>
+
+  <rect x="82" y="434" width="202" height="50" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="183" y="465" text-anchor="middle" class="mono" font-size="14" font-weight="600" fill="#1E293B">'pg' → [(p1,1)]</text>
+
+  <!-- Sibling Arrow Leaf 1 -> Leaf 2 -->
+  <line x1="300" y1="414" x2="334" y2="414" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Leaf Page 2 -->
+  <rect x="342" y="316" width="238" height="196" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="461" y="348" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#0F172A">Leaf Page 2</text>
+
+  <rect x="356" y="368" width="210" height="50" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="461" y="399" text-anchor="middle" class="mono" font-size="14" font-weight="600" fill="#1E293B">'rust' → [(p5,2)]</text>
+
+  <!-- Highlighted Green Entry: 'sql' -> Ptr: Blk #42 -->
+  <rect x="356" y="434" width="210" height="50" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="461" y="465" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#14532D">'sql' → Ptr: Blk #42</text>
+
+  <!-- Footer Note -->
+  <rect x="66" y="538" width="514" height="54" rx="9" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="323" y="570" text-anchor="middle" class="sans" font-size="14" font-weight="600" fill="#334155">Sorted unique keys in a standard B-Tree (8 KB pages)</text>
+
+  <!-- ==================== CARD 2: POSTING STORAGE (LIST VS. TREE) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="654" y="116" width="586" height="504" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#c2-clip)">
+    <rect x="654" y="116" width="586" height="5" fill="#2563EB"/>
+  </g>
+  <text x="947" y="156" text-anchor="middle" class="sans" font-size="17.5" font-weight="700" fill="#0F172A">2. Posting Storage (List vs. Tree)</text>
+
+  <!-- Top Sub-Box: Posting List (Inline) -->
+  <rect x="680" y="184" width="534" height="118" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="947" y="211" text-anchor="middle" class="sans" font-size="14.5" fill="#0F172A">
+    <tspan font-weight="700">Posting List </tspan>
+    <tspan font-weight="500" fill="#475569">(Inline — Few Rows)</tspan>
+  </text>
+  <rect x="698" y="224" width="498" height="40" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="947" y="249" text-anchor="middle" class="mono" font-size="14.5" font-weight="700" fill="#0F172A">Key 'rust' → [(p5,2)]</text>
+  <text x="947" y="287" text-anchor="middle" class="sans" font-size="12.5" font-weight="500" fill="#475569">Sorted, compressed ctids stored inline inside Entry Leaf</text>
+
+  <!-- Middle Sub-Box: Posting Tree (GREEN) -->
+  <rect x="680" y="318" width="534" height="196" rx="10" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.6"/>
+  <text x="947" y="344" text-anchor="middle" class="sans" font-size="14.5" fill="#065F46">
+    <tspan font-weight="700">Posting Tree </tspan>
+    <tspan font-weight="500" fill="#047857">(B-Tree of ctids — Many Rows)</tspan>
+  </text>
+
+  <!-- Posting Tree Root -->
+  <rect x="780" y="358" width="334" height="46" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>
+  <text x="947" y="387" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#14532D">Root (Blk #42) | sep: (p50,9)</text>
+
+  <!-- Posting Tree Branches -->
+  <path d="M 947 404 V 420 Q 947 426 941 426 H 820 Q 814 426 814 432 V 444" fill="none" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="802" y="432" text-anchor="end" class="mono" font-size="12" font-weight="700" fill="#15803D">≤ (p50,9)</text>
+
+  <path d="M 947 404 V 420 Q 947 426 953 426 H 1076 Q 1082 426 1082 432 V 444" fill="none" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="1094" y="432" text-anchor="start" class="mono" font-size="12" font-weight="700" fill="#15803D">&gt; (p50,9)</text>
+
+  <!-- Posting Tree Leaf 1 -->
+  <rect x="696" y="450" width="234" height="46" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.4"/>
+  <text x="813" y="478" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#14532D">[(p1,1), ..., (p50,9)]</text>
+
+  <!-- Leaf Sibling Arrow -->
+  <line x1="930" y1="473" x2="958" y2="473" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Posting Tree Leaf 2 -->
+  <rect x="964" y="450" width="234" height="46" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.4"/>
+  <text x="1081" y="478" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#14532D">[(p51,3), ..., (p99,2)]</text>
+
+  <!-- Bottom Amber Callout -->
+  <rect x="680" y="530" width="534" height="66" rx="9" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="947" y="558" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#92400E">When a posting list exceeds ~1/3 of an 8 KB page (~2.7 KB),</text>
+  <text x="947" y="580" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#78350F">GIN promotes it into a Posting Tree.</text>
+
+  <!-- Cross-Card Green Connector: 'sql' -> Ptr: Blk #42 into Root (Blk #42) -->
+  <path d="M 566 459 H 622 Q 630 459 630 451 V 389 Q 630 381 638 381 H 772" fill="none" stroke="#16A34A" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+</svg>

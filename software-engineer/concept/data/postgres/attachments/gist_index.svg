@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" width="1280" height="620">
+  <defs>
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="card1-clip">
+      <rect x="40" y="114" width="376" height="466" rx="12"/>
+    </clipPath>
+    <clipPath id="card2-clip">
+      <rect x="452" y="114" width="376" height="466" rx="12"/>
+    </clipPath>
+    <clipPath id="card3-clip">
+      <rect x="864" y="114" width="376" height="466" rx="12"/>
+    </clipPath>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#16A34A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="620" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">PostgreSQL GiST Index (Generalized Search Tree)</text>
+  <rect x="285" y="64" width="710" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Bounding Predicates  •  Overlapping Sibling Regions  •  Lossy Candidates + Heap Recheck</text>
+
+  <!-- ==================== CARD 1: OVERLAPPING BOUNDING BOXES ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="376" height="466" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card1-clip)">
+    <rect x="40" y="114" width="376" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="228" y="152" text-anchor="middle" class="sans" font-size="18" font-weight="700" fill="#0F172A">1. Overlapping</text>
+  <text x="228" y="176" text-anchor="middle" class="sans" font-size="18" font-weight="700" fill="#0F172A">Bounding Boxes</text>
+
+  <!-- 2D Grid Lines -->
+  <g stroke="#E2E8F0" stroke-width="1">
+    <line x1="132" y1="216" x2="132" y2="474"/>
+    <line x1="168" y1="216" x2="168" y2="474"/>
+    <line x1="204" y1="216" x2="204" y2="474"/>
+    <line x1="240" y1="216" x2="240" y2="474"/>
+    <line x1="276" y1="216" x2="276" y2="474"/>
+    <line x1="312" y1="216" x2="312" y2="474"/>
+    <line x1="348" y1="216" x2="348" y2="474"/>
+    <line x1="96" y1="246" x2="366" y2="246"/>
+    <line x1="96" y1="284" x2="366" y2="284"/>
+    <line x1="96" y1="322" x2="366" y2="322"/>
+    <line x1="96" y1="360" x2="366" y2="360"/>
+    <line x1="96" y1="398" x2="366" y2="398"/>
+    <line x1="96" y1="436" x2="366" y2="436"/>
+  </g>
+
+  <!-- Axes -->
+  <line x1="96" y1="474" x2="96" y2="210" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-axis)"/>
+  <line x1="96" y1="474" x2="378" y2="474" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-axis)"/>
+  <text x="78" y="224" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#475569">Y</text>
+  <text x="368" y="497" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#475569">X</text>
+
+  <!-- Bounding Box R1 (Blue Dashed) -->
+  <rect x="114" y="244" width="152" height="198" rx="8" fill="#3B82F6" fill-opacity="0.14" stroke="#2563EB" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="255" y="432" text-anchor="end" class="sans" font-size="14" font-weight="700" fill="#1D4ED8">R1</text>
+
+  <!-- Bounding Box R2 (Amber Dashed, overlaps R1) -->
+  <rect x="226" y="244" width="136" height="138" rx="8" fill="#F59E0B" fill-opacity="0.15" stroke="#D97706" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="352" y="264" text-anchor="end" class="sans" font-size="14" font-weight="700" fill="#B45309">R2</text>
+
+  <!-- Query Box Q (Green Solid, overlaps R1 & R2) -->
+  <rect x="176" y="278" width="128" height="130" rx="8" fill="#10B981" fill-opacity="0.18" stroke="#16A34A" stroke-width="2.2"/>
+  <text x="294" y="398" text-anchor="end" class="sans" font-size="14.5" font-weight="700" fill="#15803D">Q</text>
+
+  <!-- Points -->
+  <circle cx="132" cy="276" r="5" fill="#0F172A"/>
+  <text x="142" y="295" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">P1</text>
+
+  <circle cx="198" cy="370" r="5" fill="#0F172A"/>
+  <text x="208" y="390" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">P2</text>
+
+  <circle cx="282" cy="304" r="5" fill="#0F172A"/>
+  <text x="274" y="326" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">P3</text>
+
+  <circle cx="336" cy="346" r="5" fill="#0F172A"/>
+  <text x="336" y="368" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">P4</text>
+
+  <!-- Card 1 Caption -->
+  <text x="228" y="534" text-anchor="middle" class="sans" font-size="14" font-weight="500" fill="#334155">Sibling bounding regions</text>
+  <text x="228" y="555" text-anchor="middle" class="sans" font-size="14" font-weight="500" fill="#334155">may overlap</text>
+
+  <!-- Connector Arrow 1 -> 2 -->
+  <line x1="422" y1="348" x2="445" y2="348" stroke="#64748B" stroke-width="2.2" marker-end="url(#arrow-slate)"/>
+
+  <!-- ==================== CARD 2: BALANCED GIST TREE TRAVERSAL ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="452" y="114" width="376" height="466" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card2-clip)">
+    <rect x="452" y="114" width="376" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="640" y="152" text-anchor="middle" class="sans" font-size="18" font-weight="700" fill="#0F172A">2. Balanced GiST</text>
+  <text x="640" y="176" text-anchor="middle" class="sans" font-size="18" font-weight="700" fill="#0F172A">Tree Traversal</text>
+
+  <!-- Root Node -->
+  <rect x="596" y="224" width="88" height="42" rx="10" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+  <text x="640" y="250" text-anchor="middle" class="sans" font-size="15.5" font-weight="700" fill="#0F172A">Root</text>
+
+  <!-- Green Branches from Root to R1 & R2 -->
+  <path d="M 640 266 V 292 H 552 V 315" fill="none" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <path d="M 640 266 V 292 H 728 V 315" fill="none" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+
+  <!-- Internal Nodes R1 & R2 -->
+  <rect x="516" y="320" width="72" height="42" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="552" y="346" text-anchor="middle" class="sans" font-size="15.5" font-weight="700" fill="#14532D">R1</text>
+
+  <rect x="692" y="320" width="72" height="42" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="728" y="346" text-anchor="middle" class="sans" font-size="15.5" font-weight="700" fill="#14532D">R2</text>
+
+  <!-- Branches from R1 & R2 to Leaves -->
+  <path d="M 552 362 V 386 H 512 V 410" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow-dark)"/>
+  <path d="M 552 362 V 386 H 592 V 410" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow-dark)"/>
+  <path d="M 728 362 V 386 H 688 V 410" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow-dark)"/>
+  <path d="M 728 362 V 386 H 768 V 410" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow-dark)"/>
+
+  <!-- Leaf Nodes P1..P4 -->
+  <rect x="475" y="414" width="74" height="58" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="1.5"/>
+  <text x="512" y="438" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">P1</text>
+  <text x="512" y="458" text-anchor="middle" class="mono" font-size="12" fill="#475569">(p1,2)</text>
+
+  <rect x="555" y="414" width="74" height="58" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="1.5"/>
+  <text x="592" y="438" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">P2</text>
+  <text x="592" y="458" text-anchor="middle" class="mono" font-size="12" fill="#475569">(p3,1)</text>
+
+  <rect x="651" y="414" width="74" height="58" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="1.5"/>
+  <text x="688" y="438" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">P3</text>
+  <text x="688" y="458" text-anchor="middle" class="mono" font-size="12" fill="#475569">(p4,5)</text>
+
+  <rect x="731" y="414" width="74" height="58" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="1.5"/>
+  <text x="768" y="438" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">P4</text>
+  <text x="768" y="458" text-anchor="middle" class="mono" font-size="12" fill="#475569">(p6,2)</text>
+
+  <!-- Card 2 Caption -->
+  <text x="640" y="534" text-anchor="middle" class="sans" font-size="14" font-weight="500" fill="#334155">Multiple branches searched</text>
+  <text x="640" y="555" text-anchor="middle" class="sans" font-size="14" font-weight="500" fill="#334155">(lossy predicates)</text>
+
+  <!-- Connector Arrow 2 -> 3 -->
+  <line x1="834" y1="348" x2="857" y2="348" stroke="#64748B" stroke-width="2.2" marker-end="url(#arrow-slate)"/>
+
+  <!-- ==================== CARD 3: HEAP RECHECK (EXACT MATCH) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="864" y="114" width="376" height="466" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card3-clip)">
+    <rect x="864" y="114" width="376" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="1052" y="152" text-anchor="middle" class="sans" font-size="18" font-weight="700" fill="#0F172A">3. Heap Recheck</text>
+  <text x="1052" y="176" text-anchor="middle" class="sans" font-size="18" font-weight="700" fill="#0F172A">(Exact Match)</text>
+
+  <!-- Candidates Box -->
+  <rect x="896" y="224" width="312" height="48" rx="10" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+  <text x="1052" y="253" text-anchor="middle" class="sans" font-size="15.5" font-weight="600" fill="#0F172A">Candidates: P1, P2, P3, P4</text>
+
+  <!-- Fork Connectors from Candidates to Both Branches -->
+  <path d="M 1052 272 V 296 H 882 V 348 H 903" fill="none" stroke="#64748B" stroke-width="1.7" marker-end="url(#arrow-slate)"/>
+  <path d="M 882 348 V 438 H 903" fill="none" stroke="#16A34A" stroke-width="1.9" marker-end="url(#arrow-green)"/>
+
+  <!-- Branch 1: Pruned -->
+  <rect x="908" y="326" width="90" height="44" rx="9" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="953" y="353" text-anchor="middle" class="sans" font-size="14.5" font-weight="600" fill="#475569">P1, P4</text>
+
+  <line x1="1002" y1="348" x2="1030" y2="348" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <rect x="1036" y="322" width="180" height="52" rx="26" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="1126" y="344" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#334155">Outside Q</text>
+  <text x="1126" y="363" text-anchor="middle" class="sans" font-size="12.5" font-weight="500" fill="#475569">(Pruned)</text>
+
+  <!-- Branch 2: Hit -->
+  <rect x="908" y="416" width="90" height="44" rx="9" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <text x="953" y="443" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#14532D">P2, P3</text>
+
+  <line x1="1002" y1="438" x2="1030" y2="438" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <rect x="1036" y="414" width="180" height="48" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="1126" y="443" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#14532D">Inside Q → HIT</text>
+
+  <!-- Card 3 Footer Note -->
+  <rect x="896" y="514" width="312" height="40" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="1052" y="539" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Also supports KNN <tspan class="mono" font-size="12.5" font-weight="700" fill="#1D4ED8">&lt;-&gt;</tspan> &amp; <tspan class="mono" font-size="12.5" font-weight="700" fill="#1D4ED8">EXCLUDE</tspan></text>
+</svg>

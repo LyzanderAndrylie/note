@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 578" width="1280" height="578">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="card-clip"><rect x="40" y="114" width="1200" height="432" rx="12"/></clipPath>
+    <clipPath id="callout-clip"><rect x="68" y="452" width="1144" height="68" rx="10"/></clipPath>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#2563EB"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="578" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">PostgreSQL SQL Logical Query Execution Order</text>
+  <rect x="394" y="64" width="492" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Why Window Functions Are Illegal in WHERE and HAVING</text>
+
+  <!-- Main White Card -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="1200" height="432" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card-clip)">
+    <rect x="40" y="114" width="1200" height="5" fill="#2563EB"/>
+  </g>
+
+  <!-- ==================== ROW 1: STAGES 1 -> 2 -> 3 -> 4 -> 5 ==================== -->
+  <!-- Stage 1: FROM / JOIN (x=68..276, w=208, y=148, h=110) -->
+  <rect x="68" y="148" width="208" height="110" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <rect x="82" y="160" width="24" height="24" rx="6" fill="#E2E8F0"/>
+  <text x="94" y="177" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#334155">1</text>
+  <text x="116" y="177" class="mono" font-size="14" font-weight="700" fill="#0F172A">FROM / JOIN</text>
+  <text x="82" y="206" class="sans" font-size="12" fill="#475569">Resolve source tables</text>
+  <text x="82" y="224" class="sans" font-size="12" fill="#475569">&amp; build join trees</text>
+
+  <line x1="276" y1="203" x2="298" y2="203" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 2: WHERE (x=302..510) -->
+  <rect x="302" y="148" width="208" height="110" rx="10" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.4"/>
+  <rect x="316" y="160" width="24" height="24" rx="6" fill="#FEE2E2"/>
+  <text x="328" y="177" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#B91C1C">2</text>
+  <text x="350" y="177" class="mono" font-size="14" font-weight="700" fill="#0F172A">WHERE</text>
+  <text x="316" y="206" class="sans" font-size="12" fill="#475569">Filter raw input rows</text>
+  <rect x="316" y="222" width="112" height="24" rx="12" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="372" y="238" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#B91C1C">✕ No WINDOW</text>
+
+  <line x1="510" y1="203" x2="532" y2="203" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 3: GROUP BY (x=536..744) -->
+  <rect x="536" y="148" width="208" height="110" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <rect x="550" y="160" width="24" height="24" rx="6" fill="#E2E8F0"/>
+  <text x="562" y="177" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#334155">3</text>
+  <text x="584" y="177" class="mono" font-size="14" font-weight="700" fill="#0F172A">GROUP BY</text>
+  <text x="550" y="206" class="sans" font-size="12" fill="#475569">Collapse rows into</text>
+  <text x="550" y="224" class="sans" font-size="12" fill="#475569">aggregated groups</text>
+
+  <line x1="744" y1="203" x2="766" y2="203" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 4: HAVING (x=770..978) -->
+  <rect x="770" y="148" width="208" height="110" rx="10" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.4"/>
+  <rect x="784" y="160" width="24" height="24" rx="6" fill="#FEE2E2"/>
+  <text x="796" y="177" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#B91C1C">4</text>
+  <text x="818" y="177" class="mono" font-size="14" font-weight="700" fill="#0F172A">HAVING</text>
+  <text x="784" y="206" class="sans" font-size="12" fill="#475569">Filter aggregated groups</text>
+  <rect x="784" y="222" width="112" height="24" rx="12" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="840" y="238" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#B91C1C">✕ No WINDOW</text>
+
+  <line x1="978" y1="203" x2="999" y2="203" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Stage 5: WINDOW (HIGHLIGHTED BLUE, x=1004..1212) -->
+  <rect x="1004" y="144" width="208" height="118" rx="11" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.4"/>
+  <rect x="1018" y="157" width="24" height="24" rx="6" fill="#2563EB"/>
+  <text x="1030" y="174" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#FFFFFF">5</text>
+  <text x="1052" y="174" class="mono" font-size="15" font-weight="700" fill="#1E40AF">WINDOW</text>
+  <text x="1018" y="203" class="sans" font-size="12" font-weight="600" fill="#1E3A8A">Evaluate <tspan class="mono" font-size="11.5">OVER (...)</tspan></text>
+  <text x="1018" y="219" class="sans" font-size="12" fill="#1E40AF">window functions</text>
+  <rect x="1018" y="229" width="116" height="22" rx="11" fill="#2563EB"/>
+  <text x="1076" y="244" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#FFFFFF">★ WindowAgg</text>
+
+  <!-- ==================== CONNECTOR CHANNEL (STAGE 5 -> STAGE 6) ==================== -->
+  <path d="M 1108 262 V 290 H 232 V 315" fill="none" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <rect x="444" y="277" width="392" height="26" rx="13" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="640" y="294" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#1D4ED8">Window metrics computed — now visible to Stages 6–9</text>
+
+  <!-- ==================== ROW 2: STAGES 6 -> 7 -> 8 -> 9 ==================== -->
+  <!-- Stage 6: SELECT (x=114..350, w=236, y=322, h=106) -->
+  <rect x="114" y="322" width="236" height="106" rx="10" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.5"/>
+  <rect x="130" y="334" width="24" height="24" rx="6" fill="#DCFCE7"/>
+  <text x="142" y="351" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#15803D">6</text>
+  <text x="164" y="351" class="mono" font-size="14" font-weight="700" fill="#0F172A">SELECT</text>
+  <text x="130" y="378" class="sans" font-size="12" fill="#475569">Project columns &amp; expressions</text>
+  <rect x="130" y="392" width="150" height="24" rx="12" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1"/>
+  <text x="205" y="408" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#15803D">✓ Can use WINDOW</text>
+
+  <line x1="350" y1="375" x2="382" y2="375" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 7: DISTINCT (x=386..622) -->
+  <rect x="386" y="322" width="236" height="106" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <rect x="402" y="334" width="24" height="24" rx="6" fill="#E2E8F0"/>
+  <text x="414" y="351" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#334155">7</text>
+  <text x="436" y="351" class="mono" font-size="14" font-weight="700" fill="#0F172A">DISTINCT</text>
+  <text x="402" y="378" class="sans" font-size="12" fill="#475569">Deduplicate projected</text>
+  <text x="402" y="396" class="sans" font-size="12" fill="#475569">output tuples</text>
+
+  <line x1="622" y1="375" x2="654" y2="375" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 8: ORDER BY (x=658..894) -->
+  <rect x="658" y="322" width="236" height="106" rx="10" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.5"/>
+  <rect x="674" y="334" width="24" height="24" rx="6" fill="#DCFCE7"/>
+  <text x="686" y="351" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#15803D">8</text>
+  <text x="708" y="351" class="mono" font-size="14" font-weight="700" fill="#0F172A">ORDER BY</text>
+  <text x="674" y="378" class="sans" font-size="12" fill="#475569">Final presentation sort</text>
+  <rect x="674" y="392" width="150" height="24" rx="12" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1"/>
+  <text x="749" y="408" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#15803D">✓ Can use WINDOW</text>
+
+  <line x1="894" y1="375" x2="926" y2="375" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 9: LIMIT / OFFSET (x=930..1166) -->
+  <rect x="930" y="322" width="236" height="106" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <rect x="946" y="334" width="24" height="24" rx="6" fill="#E2E8F0"/>
+  <text x="958" y="351" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#334155">9</text>
+  <text x="980" y="351" class="mono" font-size="14" font-weight="700" fill="#0F172A">LIMIT / OFFSET</text>
+  <text x="946" y="378" class="sans" font-size="12" fill="#475569">Slice &amp; paginate the final</text>
+  <text x="946" y="396" class="sans" font-size="12" fill="#475569">ordered result set</text>
+
+  <!-- ==================== BOTTOM CALLOUT BANNER ==================== -->
+  <rect x="68" y="452" width="1144" height="68" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <g clip-path="url(#callout-clip)">
+    <rect x="68" y="452" width="5" height="68" fill="#F59E0B"/>
+  </g>
+  <text x="92" y="480" class="sans" font-size="12.5" fill="#78350F"><tspan font-weight="700" fill="#B45309">How to Filter on a Window Result:</tspan> To filter on a window result (e.g., <tspan class="mono" font-size="12" font-weight="600" fill="#92400E">rn = 1</tspan>), wrap the query in a CTE or subquery so Step 5 finishes before the outer <tspan class="mono" font-size="12" font-weight="600" fill="#92400E">WHERE</tspan> runs.</text>
+  <text x="92" y="504" class="mono" font-size="11.5" fill="#92400E">WITH ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn FROM emp)  SELECT * FROM ranked WHERE rn = 1;</text>
+</svg>

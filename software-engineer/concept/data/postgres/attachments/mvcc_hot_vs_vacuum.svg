@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 730" width="1280" height="730">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <linearGradient id="orange-red-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EF4444"/>
+    </linearGradient>
+    <clipPath id="left-card-clip">
+      <rect x="40" y="114" width="588" height="394" rx="12"/>
+    </clipPath>
+    <clipPath id="right-card-clip">
+      <rect x="652" y="114" width="588" height="394" rx="12"/>
+    </clipPath>
+    <clipPath id="bottom-card-clip">
+      <rect x="40" y="528" width="1200" height="176" rx="12"/>
+    </clipPath>
+    <clipPath id="stage1-clip">
+      <rect x="68" y="586" width="256" height="94" rx="9"/>
+    </clipPath>
+    <clipPath id="stage2-clip">
+      <rect x="364" y="586" width="256" height="94" rx="9"/>
+    </clipPath>
+    <clipPath id="stage3-clip">
+      <rect x="660" y="586" width="256" height="94" rx="9"/>
+    </clipPath>
+    <clipPath id="stage4-clip">
+      <rect x="956" y="586" width="256" height="94" rx="9"/>
+    </clipPath>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#16A34A"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="730" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">PostgreSQL MVCC Writes: Standard vs. HOT Updates &amp; VACUUM</text>
+  <rect x="355" y="64" width="570" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Avoiding Secondary Index Write Amplification  •  Reclaiming Dead Tuples</text>
+
+  <!-- ==================== LEFT CARD: STANDARD (NON-HOT) UPDATE ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="588" height="394" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-card-clip)">
+    <rect x="40" y="114" width="588" height="5" fill="url(#orange-red-accent)"/>
+  </g>
+
+  <text x="66" y="150" class="sans" font-size="18" font-weight="700" fill="#0F172A">Standard (Non-HOT) Update</text>
+  <rect x="66" y="164" width="356" height="28" rx="14" fill="#FEF3C7" stroke="#FDE68A" stroke-width="1"/>
+  <text x="244" y="183" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#92400E">Indexed column changed OR heap page full</text>
+
+  <!-- Secondary Index Box -->
+  <rect x="66" y="210" width="234" height="212" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="183" y="236" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#0F172A">Secondary Index (B-Tree)</text>
+
+  <!-- Old Index Entry -->
+  <rect x="82" y="254" width="202" height="62" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4"/>
+  <text x="183" y="280" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#1E293B">(page 42, slot 1)</text>
+  <text x="183" y="301" text-anchor="middle" class="sans" font-size="12" fill="#64748B">(old)</text>
+
+  <!-- New Index Entry -->
+  <rect x="82" y="338" width="202" height="64" rx="8" fill="#FFF7ED" stroke="#F97316" stroke-width="1.6"/>
+  <text x="183" y="364" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#9A3412">(page 43, slot 5)</text>
+  <text x="183" y="385" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#C2410C">(NEW index entry written!)</text>
+
+  <!-- Heap Page 42 -->
+  <rect x="356" y="210" width="246" height="90" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="372" y="234" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">Heap Page 42</text>
+  <rect x="372" y="248" width="214" height="38" rx="7" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="479" y="272" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#991B1B">[V1: Dead, xmax=105]</text>
+
+  <!-- Heap Page 43 -->
+  <rect x="356" y="332" width="246" height="90" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="372" y="356" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">Heap Page 43</text>
+  <rect x="372" y="370" width="214" height="38" rx="7" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="479" y="394" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#166534">[V2: Live, xmin=105]</text>
+
+  <!-- Arrows -->
+  <line x1="284" y1="282" x2="366" y2="268" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <line x1="284" y1="370" x2="366" y2="388" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Dashed t_ctid across page boundary -->
+  <line x1="494" y1="286" x2="494" y2="364" stroke="#475569" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-slate)"/>
+  <text x="484" y="320" text-anchor="end" class="mono" font-size="11.5" font-weight="600" fill="#475569">t_ctid</text>
+  <text x="504" y="320" class="sans" font-size="11.5" font-weight="600" fill="#475569">Page boundary</text>
+
+  <!-- Bottom Amber Takeaway Pill -->
+  <rect x="66" y="444" width="536" height="42" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="334" y="470" text-anchor="middle" class="sans" font-size="13" fill="#78350F">
+    <tspan font-weight="700">High Write Amplification: </tspan>
+    <tspan>Every index adds a new </tspan>
+    <tspan class="mono" font-size="12" font-weight="600">ctid</tspan>
+    <tspan> entry</tspan>
+  </text>
+
+  <!-- ==================== RIGHT CARD: HOT UPDATE ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="652" y="114" width="588" height="394" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-card-clip)">
+    <rect x="652" y="114" width="588" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="678" y="150" class="sans" font-size="18" font-weight="700" fill="#0F172A">HOT (Heap-Only Tuple) Update</text>
+  <rect x="678" y="164" width="432" height="28" rx="14" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1"/>
+  <text x="894" y="183" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#166534">Non-indexed column only AND fits in same 8 KB page</text>
+
+  <!-- Secondary Index Box -->
+  <rect x="678" y="210" width="234" height="142" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="795" y="236" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#0F172A">Secondary Index (B-Tree)</text>
+
+  <!-- Unchanged Index Entry -->
+  <rect x="694" y="256" width="202" height="72" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4"/>
+  <text x="795" y="286" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#1E293B">(page 42, slot 1)</text>
+  <text x="795" y="309" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#15803D">(unchanged!)</text>
+
+  <!-- Heap Page 42 (8 KB) -->
+  <rect x="962" y="210" width="252" height="212" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="978" y="236" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">Heap Page 42 (8 KB)</text>
+
+  <!-- V1: HEAP_HOT_UPDATED -->
+  <rect x="978" y="256" width="220" height="42" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="1088" y="282" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#92400E">[V1: HEAP_HOT_UPDATED]</text>
+
+  <!-- Green in-page t_ctid arrow -->
+  <line x1="1088" y1="298" x2="1088" y2="354" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="1098" y="332" class="mono" font-size="11.5" font-weight="700" fill="#15803D">in-page t_ctid</text>
+
+  <!-- V2: HEAP_ONLY_TUPLE -->
+  <rect x="978" y="360" width="220" height="42" rx="7" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="1088" y="386" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#166534">[V2: HEAP_ONLY_TUPLE]</text>
+
+  <!-- Arrow Index -> V1 -->
+  <line x1="896" y1="286" x2="972" y2="278" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Bottom Green Takeaway Pill -->
+  <rect x="678" y="444" width="536" height="42" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
+  <text x="946" y="470" text-anchor="middle" class="sans" font-size="13" fill="#065F46">
+    <tspan font-weight="700">Zero Index Writes: </tspan>
+    <tspan>Index stays unchanged; follow in-page chain</tspan>
+  </text>
+
+  <!-- ==================== BOTTOM CARD: DEAD TUPLE LIFECYCLE & VACUUM ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="528" width="1200" height="176" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#bottom-card-clip)">
+    <rect x="40" y="528" width="1200" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="68" y="564" class="sans" font-size="17.5" font-weight="700" fill="#0F172A">Dead Tuple Lifecycle &amp; VACUUM Maintenance</text>
+
+  <!-- Stage 1: Live Tuple -->
+  <rect x="68" y="586" width="256" height="94" rx="9" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.4"/>
+  <g clip-path="url(#stage1-clip)">
+    <rect x="68" y="586" width="256" height="5" fill="#2563EB"/>
+  </g>
+  <text x="196" y="618" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#1E3A8A">Live Tuple</text>
+  <text x="196" y="642" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#1E40AF">xmin committed, xmax = 0</text>
+  <text x="196" y="663" text-anchor="middle" class="sans" font-size="11.5" fill="#475569">Visible to active &amp; new snapshots</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="328" y1="633" x2="358" y2="633" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 2: Expired Tuple -->
+  <rect x="364" y="586" width="256" height="94" rx="9" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.4"/>
+  <g clip-path="url(#stage2-clip)">
+    <rect x="364" y="586" width="256" height="5" fill="#F59E0B"/>
+  </g>
+  <text x="492" y="618" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#92400E">Expired Tuple</text>
+  <text x="492" y="641" text-anchor="middle" class="sans" font-size="12" fill="#78350F"><tspan class="mono" font-size="11.5" font-weight="600">xmax</tspan> committed, still visible</text>
+  <text x="492" y="660" text-anchor="middle" class="sans" font-size="12" fill="#78350F">to older active snapshots</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="624" y1="633" x2="654" y2="633" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 3: Dead Tuple -->
+  <rect x="660" y="586" width="256" height="94" rx="9" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.4"/>
+  <g clip-path="url(#stage3-clip)">
+    <rect x="660" y="586" width="256" height="5" fill="#EF4444"/>
+  </g>
+  <text x="788" y="618" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#991B1B">Dead Tuple</text>
+  <text x="788" y="641" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#991B1B">xmax &lt; oldest active xmin</text>
+  <text x="788" y="661" text-anchor="middle" class="sans" font-size="11.5" fill="#7F1D1D">No snapshot can ever see it</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="920" y1="633" x2="950" y2="633" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 4: VACUUM Reclaims -->
+  <rect x="956" y="586" width="256" height="94" rx="9" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.4"/>
+  <g clip-path="url(#stage4-clip)">
+    <rect x="956" y="586" width="256" height="5" fill="#10B981"/>
+  </g>
+  <text x="1084" y="616" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#065F46">VACUUM Reclaims</text>
+  <text x="1084" y="639" text-anchor="middle" class="sans" font-size="11.5" fill="#065F46">Frees space to FSM • Marks VM</text>
+  <text x="1084" y="659" text-anchor="middle" class="sans" font-size="11.5" fill="#065F46">all-visible • Sets <tspan class="mono" font-size="10.5" font-weight="600">HEAP_XMIN_FROZEN</tspan></text>
+</svg>

@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 712" width="1280" height="712">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="card1-clip">
+      <rect x="40" y="118" width="348" height="476" rx="12"/>
+    </clipPath>
+    <clipPath id="card2-clip">
+      <rect x="436" y="118" width="408" height="476" rx="12"/>
+    </clipPath>
+    <clipPath id="card3-clip">
+      <rect x="892" y="118" width="348" height="476" rx="12"/>
+    </clipPath>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="712" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="50" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">PostgreSQL TIDBitmap: Internal Data Structure</text>
+  <rect x="260" y="66" width="760" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="86" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">simplehash Table of ~320-Bit Bitsets  •  Exact Tuple Bits vs. Lossy Page Chunks</text>
+
+  <!-- ==================== CARD 1: PAGETABLE (SIMPLEHASH) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="118" width="348" height="476" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card1-clip)">
+    <rect x="40" y="118" width="348" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="214" y="158" text-anchor="middle" class="sans" font-size="18.5" font-weight="700" fill="#0F172A">1. pagetable (simplehash)</text>
+  <text x="214" y="180" text-anchor="middle" class="sans" font-size="12.5" fill="#475569">Hash table keyed by 32-bit BlockNumber</text>
+
+  <!-- Hash entries box -->
+  <rect x="60" y="198" width="308" height="176" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+
+  <!-- Row 1: p12 -> PagetableEntry -->
+  <rect x="76" y="216" width="64" height="38" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="108" y="240" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#0F172A">p12</text>
+  <line x1="146" y1="235" x2="170" y2="235" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="176,235 168,230 168,240" fill="#64748B"/>
+  <rect x="182" y="216" width="170" height="38" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="267" y="240" text-anchor="middle" class="mono" font-size="13" font-weight="500" fill="#0F172A">PagetableEntry</text>
+
+  <!-- Row 2: p2 -> PagetableEntry -->
+  <rect x="76" y="267" width="64" height="38" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="108" y="291" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#0F172A">p2</text>
+  <line x1="146" y1="286" x2="170" y2="286" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="176,286 168,281 168,291" fill="#64748B"/>
+  <rect x="182" y="267" width="170" height="38" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="267" y="291" text-anchor="middle" class="mono" font-size="13" font-weight="500" fill="#0F172A">PagetableEntry</text>
+
+  <!-- Row 3: p5 -> PagetableEntry -->
+  <rect x="76" y="318" width="64" height="38" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="108" y="342" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#0F172A">p5</text>
+  <line x1="146" y1="337" x2="170" y2="337" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="176,337 168,332 168,342" fill="#64748B"/>
+  <rect x="182" y="318" width="170" height="38" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="267" y="342" text-anchor="middle" class="mono" font-size="13" font-weight="500" fill="#0F172A">PagetableEntry</text>
+
+  <!-- Middle blue box -->
+  <rect x="60" y="394" width="308" height="114" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="214" y="438" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#1E3A8A">BitmapAnd / BitmapOr = bitwise</text>
+  <text x="214" y="462" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#1E3A8A">AND / OR on matching page bitsets</text>
+
+  <!-- Card 1 bottom pill -->
+  <rect x="60" y="532" width="308" height="40" rx="8" fill="#DBEAFE"/>
+  <text x="214" y="557" text-anchor="middle" class="sans" font-size="13" font-weight="600" fill="#1E40AF">O(1) grouping of scattered ctids</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="396" y1="356" x2="422" y2="356" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="428,356 418,350 418,362" fill="#94A3B8"/>
+
+  <!-- ==================== CARD 2: PAGETABLEENTRY (~320-BIT BITSET) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="436" y="118" width="408" height="476" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card2-clip)">
+    <rect x="436" y="118" width="408" height="5" fill="#F59E0B"/>
+  </g>
+
+  <text x="640" y="156" text-anchor="middle" class="sans" font-size="18.5" font-weight="700" fill="#0F172A">2. PagetableEntry</text>
+  <text x="640" y="179" text-anchor="middle" class="sans" font-size="14" font-weight="600" fill="#475569">(~320-Bit Bitset)</text>
+
+  <!-- Exact Mode Box -->
+  <rect x="456" y="198" width="368" height="148" rx="10" fill="#ECFDF5" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="640" y="221" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#15803D">exact mode (1 entry = 1 page)</text>
+  <text x="640" y="240" text-anchor="middle" class="sans" font-size="12.5" fill="#334155">Each bit = 1 tuple slot on Page 12:</text>
+
+  <!-- 9 Exact Bit Cells (slots 1..9, width=28, gap=6; start x=474, total 9*28+8*6 = 300 -> 474..774, plus ellipsis at 790) -->
+  <!-- Slot 1: 0 -->
+  <rect x="474" y="250" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="488" y="269" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#64748B">0</text>
+  <text x="488" y="291" text-anchor="middle" class="mono" font-size="10" fill="#64748B">1</text>
+
+  <!-- Slot 2: 0 -->
+  <rect x="508" y="250" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="522" y="269" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#64748B">0</text>
+  <text x="522" y="291" text-anchor="middle" class="mono" font-size="10" fill="#64748B">2</text>
+
+  <!-- Slot 3: 1 (GREEN) -->
+  <rect x="542" y="250" width="28" height="28" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="556" y="269" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#15803D">1</text>
+  <text x="556" y="291" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#15803D">3</text>
+
+  <!-- Slot 4: 0 -->
+  <rect x="576" y="250" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="590" y="269" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#64748B">0</text>
+  <text x="590" y="291" text-anchor="middle" class="mono" font-size="10" fill="#64748B">4</text>
+
+  <!-- Slot 5: 0 -->
+  <rect x="610" y="250" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="624" y="269" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#64748B">0</text>
+  <text x="624" y="291" text-anchor="middle" class="mono" font-size="10" fill="#64748B">5</text>
+
+  <!-- Slot 6: 0 -->
+  <rect x="644" y="250" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="658" y="269" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#64748B">0</text>
+  <text x="658" y="291" text-anchor="middle" class="mono" font-size="10" fill="#64748B">6</text>
+
+  <!-- Slot 7: 1 (GREEN) -->
+  <rect x="678" y="250" width="28" height="28" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="692" y="269" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#15803D">1</text>
+  <text x="692" y="291" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#15803D">7</text>
+
+  <!-- Slot 8: 0 -->
+  <rect x="712" y="250" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="726" y="269" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#64748B">0</text>
+  <text x="726" y="291" text-anchor="middle" class="mono" font-size="10" fill="#64748B">8</text>
+
+  <!-- Slot 9: 1 (GREEN) -->
+  <rect x="746" y="250" width="28" height="28" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="760" y="269" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#15803D">1</text>
+  <text x="760" y="291" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#15803D">9</text>
+
+  <text x="794" y="269" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#64748B">…</text>
+
+  <text x="640" y="313" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#15803D">slots 3, 7, 9 set</text>
+  <text x="640" y="333" text-anchor="middle" class="sans" font-size="12" fill="#475569">~40 B covers max ~291 tuples / 8 KB page</text>
+
+  <!-- Lossy Mode Box -->
+  <rect x="456" y="362" width="368" height="148" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="640" y="385" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#B91C1C">lossy mode (1 entry = ~320 pages)</text>
+  <text x="640" y="404" text-anchor="middle" class="sans" font-size="12.5" fill="#334155">Each bit = 1 whole page in Chunk 0:</text>
+
+  <!-- Lossy Bit Cells: p0, p1, p2(1), p3, p4, p5(1), ..., p12(1), ... -->
+  <!-- p0: 0 -->
+  <rect x="486" y="414" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="500" y="433" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#64748B">0</text>
+  <text x="500" y="455" text-anchor="middle" class="mono" font-size="10" fill="#64748B">p0</text>
+
+  <!-- p1: 0 -->
+  <rect x="520" y="414" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="534" y="433" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#64748B">0</text>
+  <text x="534" y="455" text-anchor="middle" class="mono" font-size="10" fill="#64748B">p1</text>
+
+  <!-- p2: 1 (RED) -->
+  <rect x="554" y="414" width="28" height="28" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="568" y="433" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#B91C1C">1</text>
+  <text x="568" y="455" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#B91C1C">p2</text>
+
+  <!-- p3: 0 -->
+  <rect x="588" y="414" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="602" y="433" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#64748B">0</text>
+  <text x="602" y="455" text-anchor="middle" class="mono" font-size="10" fill="#64748B">p3</text>
+
+  <!-- p4: 0 -->
+  <rect x="622" y="414" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="636" y="433" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#64748B">0</text>
+  <text x="636" y="455" text-anchor="middle" class="mono" font-size="10" fill="#64748B">p4</text>
+
+  <!-- p5: 1 (RED) -->
+  <rect x="656" y="414" width="28" height="28" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="670" y="433" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#B91C1C">1</text>
+  <text x="670" y="455" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#B91C1C">p5</text>
+
+  <!-- Ellipsis between p5 and p12 -->
+  <text x="706" y="433" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#64748B">…</text>
+
+  <!-- p12: 1 (RED) -->
+  <rect x="728" y="414" width="28" height="28" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="742" y="433" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#B91C1C">1</text>
+  <text x="742" y="455" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#B91C1C">p12</text>
+
+  <text x="778" y="433" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#64748B">…</text>
+
+  <text x="640" y="477" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#B91C1C">pages p2, p5, p12 set</text>
+  <text x="640" y="497" text-anchor="middle" class="sans" font-size="12" fill="#475569">~300× less RAM → triggers Recheck Cond</text>
+
+  <!-- Card 2 bottom pill -->
+  <rect x="456" y="532" width="368" height="40" rx="8" fill="#FEF3C7"/>
+  <text x="640" y="557" text-anchor="middle" class="sans" font-size="13" font-weight="600" fill="#92400E">Same fixed bitset struct reused for both</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="852" y1="356" x2="878" y2="356" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="884,356 874,350 874,362" fill="#94A3B8"/>
+
+  <!-- ==================== CARD 3: SORTED ARRAYS (QSORT) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="892" y="118" width="348" height="476" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card3-clip)">
+    <rect x="892" y="118" width="348" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="1066" y="158" text-anchor="middle" class="sans" font-size="18.5" font-weight="700" fill="#0F172A">3. Sorted Arrays (qsort)</text>
+  <text x="1066" y="180" text-anchor="middle" class="sans" font-size="12.5" fill="#475569">Extracted before Bitmap Heap Scan</text>
+
+  <!-- Sorted sequence box -->
+  <rect x="912" y="198" width="308" height="176" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+
+  <rect x="930" y="232" width="72" height="50" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/>
+  <text x="966" y="262" text-anchor="middle" class="mono" font-size="14" font-weight="600" fill="#0F172A">p2</text>
+
+  <line x1="1006" y1="257" x2="1022" y2="257" stroke="#16A34A" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="1028,257 1019,252 1019,262" fill="#16A34A"/>
+
+  <rect x="1030" y="232" width="72" height="50" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/>
+  <text x="1066" y="262" text-anchor="middle" class="mono" font-size="14" font-weight="600" fill="#0F172A">p5</text>
+
+  <line x1="1106" y1="257" x2="1122" y2="257" stroke="#16A34A" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="1128,257 1119,252 1119,262" fill="#16A34A"/>
+
+  <rect x="1130" y="232" width="72" height="50" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/>
+  <text x="1166" y="262" text-anchor="middle" class="mono" font-size="14" font-weight="600" fill="#0F172A">p12</text>
+
+  <text x="1066" y="330" text-anchor="middle" class="mono" font-size="12" fill="#334155">
+    <tspan font-weight="700" fill="#15803D">spages[]</tspan> (exact) + <tspan font-weight="700" fill="#B91C1C">schunks[]</tspan> (lossy)
+  </text>
+
+  <!-- Iterator merge box -->
+  <rect x="912" y="394" width="308" height="114" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1066" y="438" text-anchor="middle" class="sans" font-size="13" fill="#334155">
+    Iterator merges <tspan class="mono" font-size="12" font-weight="600" fill="#0F172A">spages[]</tspan> and <tspan class="mono" font-size="12" font-weight="600" fill="#0F172A">schunks[]</tspan>
+  </text>
+  <text x="1066" y="462" text-anchor="middle" class="sans" font-size="13" fill="#334155">in ascending BlockNumber order</text>
+
+  <!-- Card 3 bottom pill -->
+  <rect x="912" y="532" width="308" height="40" rx="8" fill="#DCFCE7"/>
+  <text x="1066" y="557" text-anchor="middle" class="sans" font-size="13" font-weight="600" fill="#166534">Sequential disk I/O • 1 read per page</text>
+
+  <!-- ==================== BOTTOM SUMMARY BANNER ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="618" width="1200" height="62" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  </g>
+  <text x="640" y="654" text-anchor="middle" class="sans" font-size="13.5" fill="#334155">
+    <tspan font-weight="700" fill="#0F172A">work_mem Spilling:</tspan> Starts in exact mode → when hash table nears <tspan class="mono" font-size="12.5" font-weight="600" fill="#1E40AF">work_mem</tspan>, collapses exact page entries into lossy page-chunk bitsets (~300× compression)
+  </text>
+</svg>

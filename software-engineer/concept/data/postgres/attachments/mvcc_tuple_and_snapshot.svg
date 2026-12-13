@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 710" width="1280" height="710">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="card1-clip">
+      <rect x="40" y="114" width="1200" height="328" rx="12"/>
+    </clipPath>
+    <clipPath id="card2-clip">
+      <rect x="40" y="462" width="1200" height="224" rx="12"/>
+    </clipPath>
+    <clipPath id="v1-clip">
+      <rect x="68" y="282" width="300" height="126" rx="10"/>
+    </clipPath>
+    <clipPath id="v2-clip">
+      <rect x="490" y="282" width="300" height="126" rx="10"/>
+    </clipPath>
+    <clipPath id="v3-clip">
+      <rect x="912" y="282" width="300" height="126" rx="10"/>
+    </clipPath>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="710" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">PostgreSQL MVCC: Tuple Versioning &amp; Snapshot Horizon</text>
+  <rect x="335" y="64" width="610" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Non-In-Place Row Versions (<tspan class="mono" font-size="12.5">t_ctid</tspan> Chain)  •  Point-in-Time Snapshot Visibility</text>
+
+  <!-- ==================== CARD 1: TUPLE HEADER & VERSION CHAIN ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="1200" height="328" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card1-clip)">
+    <rect x="40" y="114" width="1200" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="68" y="150" class="sans" font-size="17.5" font-weight="700" fill="#0F172A">1. Heap Tuple Header (23 B + Alignment) &amp; Row Version Chain</text>
+  <text x="68" y="182" class="sans" font-size="13" font-weight="600" fill="#475569">HeapTupleHeaderData (23 bytes)</text>
+
+  <!-- Segmented 23-Byte Header Strip (x=68..1212, w=1144) -->
+  <!-- Segment 1: t_xmin (4B) -->
+  <path d="M 76 194 H 210 V 240 H 76 A 8 8 0 0 1 68 232 V 202 A 8 8 0 0 1 76 194 Z" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text x="139" y="222" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#1E3A8A">t_xmin (4B)</text>
+
+  <!-- Segment 2: t_xmax (4B) -->
+  <rect x="210" y="194" width="142" height="46" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text x="281" y="222" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#1E3A8A">t_xmax (4B)</text>
+
+  <!-- Segment 3: t_cid (4B) -->
+  <rect x="352" y="194" width="134" height="46" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="419" y="222" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#334155">t_cid (4B)</text>
+
+  <!-- Segment 4: t_ctid (6B) -->
+  <rect x="486" y="194" width="156" height="46" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.3"/>
+  <text x="564" y="222" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#1E40AF">t_ctid (6B)</text>
+
+  <!-- Segment 5: t_infomask2 (2B) -->
+  <rect x="642" y="194" width="158" height="46" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="721" y="222" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#334155">t_infomask2 (2B)</text>
+
+  <!-- Segment 6: t_infomask (2B) -->
+  <rect x="800" y="194" width="150" height="46" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="875" y="222" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#334155">t_infomask (2B)</text>
+
+  <!-- Segment 7: t_hoff (1B) -->
+  <rect x="950" y="194" width="112" height="46" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="1006" y="222" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#334155">t_hoff (1B)</text>
+
+  <!-- Segment 8: Row Data... (dashed) -->
+  <path d="M 1062 194 H 1204 A 8 8 0 0 1 1212 202 V 232 A 8 8 0 0 1 1204 240 H 1062 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <text x="1137" y="222" text-anchor="middle" class="sans" font-size="13" font-weight="600" fill="#475569">Row Data...</text>
+
+  <!-- Row Version Chain: Tuple V1 -> Tuple V2 -> Tuple V3 -->
+  <!-- Tuple V1 -->
+  <g clip-path="url(#v1-clip)">
+    <rect x="68" y="282" width="300" height="38" fill="#E2E8F0"/>
+    <rect x="68" y="320" width="300" height="88" fill="#F8FAFC"/>
+    <line x1="68" y1="320" x2="368" y2="320" stroke="#94A3B8" stroke-width="1.2"/>
+  </g>
+  <rect x="68" y="282" width="300" height="126" rx="10" fill="none" stroke="#64748B" stroke-width="1.6"/>
+  <text x="218" y="306" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">Tuple V1</text>
+  <text x="218" y="352" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#334155">xmin: 100  |  xmax: 105</text>
+  <text x="218" y="382" text-anchor="middle" class="mono" font-size="14.5" font-weight="700" fill="#0F172A">balance = $100</text>
+
+  <!-- Arrow V1 -> V2 -->
+  <line x1="368" y1="345" x2="484" y2="345" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <text x="427" y="334" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#475569">t_ctid</text>
+
+  <!-- Tuple V2 -->
+  <g clip-path="url(#v2-clip)">
+    <rect x="490" y="282" width="300" height="38" fill="#FEF3C7"/>
+    <rect x="490" y="320" width="300" height="88" fill="#FFFBEB"/>
+    <line x1="490" y1="320" x2="790" y2="320" stroke="#F59E0B" stroke-width="1.2"/>
+  </g>
+  <rect x="490" y="282" width="300" height="126" rx="10" fill="none" stroke="#D97706" stroke-width="1.6"/>
+  <text x="640" y="306" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#92400E">Tuple V2</text>
+  <text x="640" y="352" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#78350F">xmin: 105  |  xmax: 110</text>
+  <text x="640" y="382" text-anchor="middle" class="mono" font-size="14.5" font-weight="700" fill="#92400E">balance = $150</text>
+
+  <!-- Arrow V2 -> V3 -->
+  <line x1="790" y1="345" x2="906" y2="345" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <text x="849" y="334" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#475569">t_ctid</text>
+
+  <!-- Tuple V3 (Latest) -->
+  <g clip-path="url(#v3-clip)">
+    <rect x="912" y="282" width="300" height="38" fill="#DBEAFE"/>
+    <rect x="912" y="320" width="300" height="88" fill="#EFF6FF"/>
+    <line x1="912" y1="320" x2="1212" y2="320" stroke="#3B82F6" stroke-width="1.2"/>
+  </g>
+  <rect x="912" y="282" width="300" height="126" rx="10" fill="none" stroke="#2563EB" stroke-width="1.6"/>
+  <text x="1062" y="306" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#1E40AF">Tuple V3 (Latest)</text>
+  <text x="1062" y="352" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#1E3A8A">xmin: 110  |  xmax: 0</text>
+  <text x="1062" y="382" text-anchor="middle" class="mono" font-size="14.5" font-weight="700" fill="#1E40AF">balance = $200</text>
+
+  <!-- ==================== CARD 2: SNAPSHOT HORIZON ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="462" width="1200" height="224" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card2-clip)">
+    <rect x="40" y="462" width="1200" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="68" y="498" class="sans" font-size="17.5" font-weight="700" fill="#0F172A">2. Snapshot Horizon: (xmin = 102, xmax = 108, xip_list = [102, 105])</text>
+
+  <!-- 3-Segment Horizontal Timeline Bar (x=68..1212, y=544..580) -->
+  <!-- Past Segment -->
+  <rect x="68" y="544" width="342" height="36" fill="#DCFCE7"/>
+  <line x1="68" y1="544" x2="410" y2="544" stroke="#16A34A" stroke-width="2"/>
+  <line x1="68" y1="580" x2="410" y2="580" stroke="#16A34A" stroke-width="2"/>
+  <text x="239" y="567" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#166534">Past (XID &lt; 102)</text>
+  <text x="239" y="602" text-anchor="middle" class="sans" font-size="12" fill="#475569">Finished before snapshot • Visible (if committed)</text>
+
+  <!-- Active Window Segment -->
+  <rect x="410" y="544" width="460" height="36" fill="#FEF3C7"/>
+  <line x1="410" y1="544" x2="870" y2="544" stroke="#D97706" stroke-width="2"/>
+  <line x1="410" y1="580" x2="870" y2="580" stroke="#D97706" stroke-width="2"/>
+  <text x="640" y="567" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#92400E">Active Window (102 ≤ XID &lt; 108)</text>
+  <text x="640" y="602" text-anchor="middle" class="sans" font-size="12" fill="#475569">In <tspan class="mono" font-size="11.5" font-weight="600" fill="#92400E">xip_list [102, 105]</tspan>: Invisible • Others: Visible (if committed)</text>
+
+  <!-- Future Segment -->
+  <rect x="870" y="544" width="342" height="36" fill="#F1F5F9"/>
+  <line x1="870" y1="544" x2="1212" y2="544" stroke="#64748B" stroke-width="2"/>
+  <line x1="870" y1="580" x2="1212" y2="580" stroke="#64748B" stroke-width="2"/>
+  <text x="1041" y="567" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#334155">Future (XID ≥ 108)</text>
+  <text x="1041" y="602" text-anchor="middle" class="sans" font-size="12" fill="#475569">Started after snapshot • Always Invisible</text>
+
+  <!-- Tick Mark 102 -->
+  <line x1="410" y1="534" x2="410" y2="590" stroke="#334155" stroke-width="2.2"/>
+  <text x="410" y="526" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#0F172A">102</text>
+
+  <!-- Tick Mark 108 -->
+  <line x1="870" y1="534" x2="870" y2="590" stroke="#334155" stroke-width="2.2"/>
+  <text x="870" y="526" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#0F172A">108</text>
+
+  <!-- Bottom Green Takeaway Pill -->
+  <rect x="172" y="628" width="936" height="38" rx="19" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
+  <text x="640" y="652" text-anchor="middle" class="sans" font-size="13.5" fill="#065F46">
+    <tspan font-weight="700">Result for this Snapshot: </tspan>
+    <tspan>Reads </tspan>
+    <tspan font-weight="700">Tuple V1 ($100)</tspan>
+    <tspan> — </tspan>
+    <tspan class="mono" font-size="12.5" font-weight="600">xmin 100 &lt; snap.xmin</tspan>
+    <tspan> (committed); </tspan>
+    <tspan class="mono" font-size="12.5" font-weight="600">xmax 105</tspan>
+    <tspan> is in </tspan>
+    <tspan class="mono" font-size="12.5" font-weight="600">xip_list</tspan>
+    <tspan> (in-flight).</tspan>
+  </text>
+</svg>

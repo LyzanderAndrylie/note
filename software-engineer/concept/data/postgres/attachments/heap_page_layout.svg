@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="badge-shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+    <clipPath id="page-card-clip">
+      <rect x="330" y="118" width="640" height="568" rx="12"/>
+    </clipPath>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrow-blue-lg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green-lg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrow-dark-sm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5 z" fill="#334155"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="720" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">PostgreSQL 8 KB Heap Page Layout</text>
+  <rect x="330" y="64" width="620" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="mono" font-size="13" font-weight="500" fill="#334155">8,192 bytes per disk block  |  ctid = (page_number, item_offset)</text>
+
+  <!-- ==================== CENTRAL 8 KB PAGE FRAME ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="330" y="118" width="640" height="568" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  </g>
+  <g clip-path="url(#page-card-clip)">
+    <rect x="330" y="118" width="640" height="5" fill="#2563EB"/>
+  </g>
+
+  <!-- 1. Page Header (24 bytes) -->
+  <text x="650" y="154" text-anchor="middle" class="sans" font-size="17" font-weight="700" fill="#0F172A">Page Header (24 bytes)</text>
+
+  <rect x="394" y="170" width="94" height="34" rx="7" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="441" y="192" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#1E3A8A">LSN</text>
+
+  <rect x="502" y="170" width="122" height="34" rx="7" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="563" y="192" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#1E3A8A">Checksum</text>
+
+  <rect x="638" y="170" width="126" height="34" rx="7" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="701" y="192" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#1E3A8A">pd_lower</text>
+
+  <rect x="778" y="170" width="128" height="34" rx="7" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="842" y="192" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#1E3A8A">pd_upper</text>
+
+  <line x1="330" y1="220" x2="970" y2="220" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- 2. Line Pointers / ItemIds (4 bytes each) -->
+  <rect x="354" y="236" width="592" height="146" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.4"/>
+  <text x="650" y="264" text-anchor="middle" class="sans" font-size="15.5" font-weight="700" fill="#1E3A8A">Line Pointers / ItemIds (4 bytes each)</text>
+
+  <!-- Item 1 -->
+  <rect x="392" y="280" width="144" height="42" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="464" y="306" text-anchor="middle" class="mono" font-size="14.5" font-weight="600" fill="#1E293B">[Item 1]</text>
+
+  <!-- Item 2 -->
+  <rect x="578" y="280" width="144" height="42" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="650" y="306" text-anchor="middle" class="mono" font-size="14.5" font-weight="600" fill="#1E293B">[Item 2]</text>
+
+  <!-- Item 3 (Highlighted Green) -->
+  <rect x="764" y="280" width="144" height="42" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.2"/>
+  <text x="836" y="306" text-anchor="middle" class="mono" font-size="14.5" font-weight="700" fill="#14532D">[Item 3]</text>
+
+  <!-- 3. FREE SPACE Region -->
+  <rect x="354" y="398" width="592" height="90" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <text x="610" y="449" text-anchor="middle" class="sans" font-size="17" font-weight="600" fill="#475569" letter-spacing="1.2">FREE SPACE</text>
+
+  <!-- pd_lower <-> pd_upper vertical double arrow -->
+  <text x="850" y="418" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#1E293B">pd_lower</text>
+  <line x1="850" y1="427" x2="850" y2="459" stroke="#334155" stroke-width="1.8" marker-start="url(#arrow-dark-sm)" marker-end="url(#arrow-dark-sm)"/>
+  <text x="850" y="478" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#1E293B">pd_upper</text>
+
+  <!-- 4. Tuples / Row Data Region -->
+  <rect x="354" y="504" width="592" height="164" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.4"/>
+  <text x="650" y="528" text-anchor="middle" class="sans" font-size="15.5" font-weight="700" fill="#065F46">Tuples / Row Data</text>
+
+  <!-- Tuple 3 (Highlighted Green) -->
+  <rect x="372" y="538" width="556" height="36" rx="7" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.2"/>
+  <text x="386" y="561" class="mono" font-size="12.5" font-weight="700" fill="#14532D">Tuple 3: id=42, name='Ada', email='ada@db.io', age=30</text>
+
+  <!-- Tuple 2 -->
+  <rect x="372" y="582" width="556" height="36" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4"/>
+  <text x="386" y="605" class="mono" font-size="12.5" font-weight="500" fill="#334155">Tuple 2: id=41, name='Lin', email='lin@db.io', age=28</text>
+
+  <!-- Tuple 1 -->
+  <rect x="372" y="626" width="556" height="36" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4"/>
+  <text x="386" y="649" class="mono" font-size="12.5" font-weight="500" fill="#334155">Tuple 1: id=40, name='Sam', email='sam@db.io', age=35</text>
+
+  <!-- ==================== ROUTED ITEM -> TUPLE ARROWS (ZERO CROSSINGS) ==================== -->
+  <!-- Item 1 -> Tuple 1 (outermost track x=166) -->
+  <circle cx="464" cy="322" r="3.5" fill="#94A3B8"/>
+  <path d="M 464 322 L 464 338 Q 464 342 460 342 L 174 342 Q 166 342 166 350 L 166 636 Q 166 644 174 644 L 368 644"
+        fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Item 2 -> Tuple 2 (middle track x=192) -->
+  <circle cx="650" cy="322" r="3.5" fill="#94A3B8"/>
+  <path d="M 650 322 L 650 351 Q 650 355 646 355 L 200 355 Q 192 355 192 363 L 192 592 Q 192 600 200 600 L 368 600"
+        fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Item 3 -> Tuple 3 (bold green inner track x=262) -->
+  <circle cx="836" cy="322" r="4" fill="#16A34A"/>
+  <path d="M 836 322 L 836 364 Q 836 368 832 368 L 270 368 Q 262 368 262 376 L 262 548 Q 262 556 270 556 L 366 556"
+        fill="none" stroke="#16A34A" stroke-width="3" marker-end="url(#arrow-green)"/>
+
+  <!-- ctid (42, 3) Badge Centered Directly on Bold Green Track (x=262, clear of x=192 & x=330) -->
+  <g filter="url(#badge-shadow)">
+    <rect x="210" y="424" width="104" height="52" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  </g>
+  <text x="262" y="446" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#14532D">ctid</text>
+  <text x="262" y="466" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#166534">(42, 3)</text>
+
+  <!-- ==================== RIGHT SIDE GROWTH INDICATORS ==================== -->
+  <!-- Grows Downward (Blue) -->
+  <line x1="1024" y1="254" x2="1024" y2="362" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrow-blue-lg)"/>
+  <text x="1048" y="302" class="sans" font-size="16" font-weight="700" fill="#1E3A8A">Grows</text>
+  <text x="1048" y="324" class="sans" font-size="16" font-weight="700" fill="#1E3A8A">Downward</text>
+  <text x="1048" y="344" class="sans" font-size="12" fill="#64748B">4B slots from top</text>
+
+  <!-- Grows Upward (Green) -->
+  <line x1="1024" y1="642" x2="1024" y2="534" stroke="#10B981" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrow-green-lg)"/>
+  <text x="1048" y="582" class="sans" font-size="16" font-weight="700" fill="#065F46">Grows</text>
+  <text x="1048" y="604" class="sans" font-size="16" font-weight="700" fill="#065F46">Upward</text>
+  <text x="1048" y="624" class="sans" font-size="12" fill="#64748B">Tuples from bottom</text>
+</svg>

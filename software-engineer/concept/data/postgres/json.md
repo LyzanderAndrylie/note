@@ -8,26 +8,7 @@ PostgreSQL provides first-class support for storing and querying semi-structured
 
 PostgreSQL implements two distinct internal engines to handle JSON:
 
-```mermaid
-flowchart TD
-    subgraph Client ["Client Input"]
-        Input["JSON Text Input<br/>'{ &quot;b&quot;: 1, &quot;a&quot;: 2, &quot;b&quot;: 3 }'"]
-    end
-
-    subgraph JSON_Type ["json (Textual Storage)"]
-        J_Store["Store exact raw string<br/>Preserves whitespace, formatting & duplicates"]
-        J_Read["Query execution: Full text re-parse O(N)<br/>on EVERY query access"]
-    end
-
-    subgraph JSONB_Type ["jsonb (Decomposed Binary Storage)"]
-        B_Parse["Parse on write:<br/>- Strip whitespace<br/>- Deduplicate keys (last key wins)<br/>- Lexicographically sort keys"]
-        B_Store["Store parsed binary structure<br/>Header + Offsets + Sorted Keys + Values"]
-        B_Read["Query execution: Direct offset lookup / binary search<br/>O(1) to O(log N) traversal + GIN Indexable"]
-    end
-
-    Input -->|"type: json"| J_Store --> J_Read
-    Input -->|"type: jsonb"| B_Parse --> B_Store --> B_Read
-```
+![json_vs_jsonb_storage.svg](./attachments/json_vs_jsonb_storage.svg)
 
 ### Architectural Breakdown
 
@@ -243,22 +224,7 @@ WHERE
 
 PostgreSQL provides containment and existence operators that allow declarative matching against JSON sub-structures without writing verbose path expressions.
 
-```mermaid
-flowchart TD
-    subgraph Operations ["Containment & Existence Operators"]
-        C1["@> (Contains)"]
-        C2["<@ (Contained By)"]
-        C3["? (Key Exists)"]
-        C4["?| (Any Key Exists)"]
-        C5["?& (All Keys Exist)"]
-    end
-
-    C1 -->|"Indexed by"| GIN["GIN Index (jsonb_ops / jsonb_path_ops)"]
-    C2 -->|"Indexed by"| GIN
-    C3 -->|"Indexed by"| GIN_OPS["GIN Index (jsonb_ops only)"]
-    C4 -->|"Indexed by"| GIN_OPS
-    C5 -->|"Indexed by"| GIN_OPS
-```
+![jsonb_operators_gin_mapping.svg](./attachments/jsonb_operators_gin_mapping.svg)
 
 ### Operator Summary
 
@@ -319,16 +285,7 @@ SELECT reference FROM customer_orders WHERE payload ?& array['customer', 'items'
 
 JSON documents often encapsulate one-to-many relationships (e.g., items within an order). PostgreSQL provides set-returning functions to normalize JSON structures into relational rows and columns.
 
-```mermaid
-sequenceDiagram
-    participant DB as "customer_orders (Table)"
-    participant Func as "jsonb_array_elements()"
-    participant Rel as "Relational Result (Rows)"
-
-    DB->>Func: 1 Order with JSON array of 2 items
-    Func->>Rel: Yields Row 1 (Item 1)
-    Func->>Rel: Yields Row 2 (Item 2)
-```
+![jsonb_unnesting_rows.svg](./attachments/jsonb_unnesting_rows.svg)
 
 ### A. Unnesting Arrays: `jsonb_array_elements()` and `CROSS JOIN LATERAL`
 
@@ -789,12 +746,7 @@ PostgreSQL 12 introduced support for the SQL/JSON standard path specification. J
 - `[*]` represents array elements wildcard.
 - `? (...)` denotes a filter predicate evaluated against the current item (`@`).
 
-```mermaid
-flowchart LR
-    Root["$ (Root)"] --> Items[".items[*] (Array elements)"]
-    Items --> Filter["? (@.price > 50) (Filter predicate)"]
-    Filter --> Field[".name (Target field)"]
-```
+![jsonpath_syntax_anatomy.svg](./attachments/jsonpath_syntax_anatomy.svg)
 
 ### JSONPath Query Functions & Operators
 

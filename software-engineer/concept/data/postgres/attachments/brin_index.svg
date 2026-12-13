@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" width="1280" height="620">
+  <defs>
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="card1-clip">
+      <rect x="40" y="114" width="376" height="466" rx="12"/>
+    </clipPath>
+    <clipPath id="card2-clip">
+      <rect x="452" y="114" width="376" height="466" rx="12"/>
+    </clipPath>
+    <clipPath id="card3-clip">
+      <rect x="864" y="114" width="376" height="466" rx="12"/>
+    </clipPath>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="620" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">PostgreSQL BRIN Index (Block Range Index)</text>
+  <rect x="240" y="64" width="800" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Min/Max Summary per Block Range  •  Skips Non-Matching Heap Pages  •  Physically Ordered Tables</text>
+
+  <!-- ==================== CARD 1: TINY BRIN SUMMARY TABLE ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="376" height="466" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card1-clip)">
+    <rect x="40" y="114" width="376" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="228" y="152" text-anchor="middle" class="sans" font-size="18" font-weight="700" fill="#0F172A">1. Tiny BRIN Summary</text>
+  <text x="228" y="176" text-anchor="middle" class="sans" font-size="18" font-weight="700" fill="#0F172A">Table (KB)</text>
+
+  <!-- Query Pill -->
+  <rect x="66" y="196" width="324" height="38" rx="19" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.4"/>
+  <text x="228" y="220" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#1E3A8A">WHERE created_at = 'Jan 15'</text>
+
+  <text x="228" y="256" text-anchor="middle" class="sans" font-size="12.5" font-weight="500" fill="#475569"><tspan class="mono" font-size="12" fill="#334155">pages_per_range = 128</tspan> (1 MB per block)</text>
+
+  <!-- Range Row 1 (SKIP) -->
+  <rect x="62" y="274" width="332" height="78" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="78" y="302" class="sans" font-size="14" font-weight="700" fill="#1E293B">Pages 0–127</text>
+  <text x="78" y="332" class="mono" font-size="12.5" fill="#475569">min: Jan 01, max: Jan 10</text>
+  <rect x="306" y="286" width="76" height="24" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="344" y="302" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#DC2626">✕ SKIP</text>
+
+  <!-- Range Row 2 (MATCH) -->
+  <rect x="62" y="368" width="332" height="78" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="78" y="396" class="sans" font-size="14" font-weight="700" fill="#14532D">Pages 128–255</text>
+  <text x="78" y="426" class="mono" font-size="12.5" font-weight="600" fill="#166534">min: Jan 11, max: Jan 20</text>
+  <rect x="292" y="380" width="90" height="24" rx="12" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.4"/>
+  <text x="337" y="396" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#15803D">✓ MATCH</text>
+
+  <!-- Range Row 3 (SKIP) -->
+  <rect x="62" y="462" width="332" height="78" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="78" y="490" class="sans" font-size="14" font-weight="700" fill="#1E293B">Pages 256–383</text>
+  <text x="78" y="520" class="mono" font-size="12.5" fill="#475569">min: Jan 21, max: Jan 31</text>
+  <rect x="306" y="474" width="76" height="24" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="344" y="490" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#DC2626">✕ SKIP</text>
+
+  <!-- ==================== CARD 2: PHYSICALLY ORDERED HEAP ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="452" y="114" width="376" height="466" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card2-clip)">
+    <rect x="452" y="114" width="376" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="640" y="152" text-anchor="middle" class="sans" font-size="18" font-weight="700" fill="#0F172A">2. Physically Ordered</text>
+  <text x="640" y="176" text-anchor="middle" class="sans" font-size="18" font-weight="700" fill="#0F172A">Heap (GB/TB)</text>
+
+  <!-- Cylinder 1: Heap Pages 0-127 (Pruned) -->
+  <path d="M 496 232 V 296 A 144 15 0 0 0 784 296 V 232 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>
+  <ellipse cx="640" cy="232" rx="144" ry="15" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="640" y="266" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#334155">Heap Pages 0–127</text>
+  <rect x="562" y="276" width="156" height="24" rx="12" fill="#DC2626"/>
+  <text x="640" y="292" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#FFFFFF">Pruned — Zero I/O</text>
+
+  <!-- Cylinder 2: Heap Pages 128-255 (Matched) -->
+  <path d="M 496 354 V 418 A 144 15 0 0 0 784 418 V 354 Z" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <ellipse cx="640" cy="354" rx="144" ry="15" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <text x="640" y="388" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#14532D">Heap Pages 128–255</text>
+  <rect x="562" y="398" width="156" height="24" rx="12" fill="#15803D"/>
+  <text x="640" y="414" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#FFFFFF">Bitmap Heap Scan</text>
+
+  <!-- Cylinder 3: Heap Pages 256-383 (Pruned) -->
+  <path d="M 496 476 V 540 A 144 15 0 0 0 784 540 V 476 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>
+  <ellipse cx="640" cy="476" rx="144" ry="15" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="640" y="510" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#334155">Heap Pages 256–383</text>
+  <rect x="562" y="520" width="156" height="24" rx="12" fill="#DC2626"/>
+  <text x="640" y="536" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#FFFFFF">Pruned — Zero I/O</text>
+
+  <!-- ==================== CARD 3: RECHECK & RESULT ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="864" y="114" width="376" height="466" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card3-clip)">
+    <rect x="864" y="114" width="376" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="1052" y="164" text-anchor="middle" class="sans" font-size="18" font-weight="700" fill="#0F172A">3. Recheck &amp; Result</text>
+
+  <!-- Step 1: Scan Only Candidate Block -->
+  <rect x="896" y="218" width="312" height="88" rx="11" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.6"/>
+  <text x="1052" y="246" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#1E3A8A">Scan Only</text>
+  <text x="1052" y="268" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#1E3A8A">Candidate Block</text>
+  <text x="1052" y="291" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#2563EB">(128 Pages)</text>
+
+  <line x1="1052" y1="306" x2="1052" y2="342" stroke="#475569" stroke-width="2" marker-end="url(#arrow-dark)"/>
+
+  <!-- Step 2: Recheck Cond -->
+  <rect x="896" y="346" width="312" height="78" rx="11" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="1052" y="376" text-anchor="middle" class="sans" font-size="14" font-weight="600" fill="#334155">Recheck Cond:</text>
+  <text x="1052" y="404" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#0F172A">created_at = 'Jan 15'</text>
+
+  <line x1="1052" y1="424" x2="1052" y2="458" stroke="#475569" stroke-width="2" marker-end="url(#arrow-dark)"/>
+
+  <!-- Step 3: Result -->
+  <rect x="896" y="462" width="312" height="92" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="1052" y="492" text-anchor="middle" class="sans" font-size="15.5" font-weight="700" fill="#14532D"><tspan fill="#15803D">HIT →</tspan> Matching Rows</text>
+  <text x="1052" y="514" text-anchor="middle" class="sans" font-size="15.5" font-weight="700" fill="#14532D">Returned</text>
+  <text x="1052" y="538" text-anchor="middle" class="sans" font-size="13" font-weight="500" fill="#166534">(99%+ smaller than B-Tree)</text>
+
+  <!-- Targeted Blue Flow Arrows (drawn on top of card borders for crisp routing) -->
+  <path d="M 394 407 H 426 Q 434 407 434 399 V 394 Q 434 386 442 386 H 490" fill="none" stroke="#2563EB" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+  <path d="M 784 386 H 838 Q 846 386 846 378 V 270 Q 846 262 854 262 H 890" fill="none" stroke="#2563EB" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+</svg>

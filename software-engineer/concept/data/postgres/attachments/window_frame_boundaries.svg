@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 644" width="1280" height="644">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="card-clip"><rect x="40" y="114" width="1200" height="496" rx="12"/></clipPath>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="644" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Window Frame Boundaries (ROWS / RANGE / GROUPS)</text>
+  <rect x="336" y="64" width="608" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Relative Subset of an Ordered Partition Anchored to the Current Row</text>
+
+  <!-- Main White Card -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="1200" height="496" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card-clip)">
+    <rect x="40" y="114" width="1200" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="69" y="150" class="sans" font-size="16" font-weight="700" fill="#0F172A">Ordered Partition Rows (<tspan class="mono" font-size="14.5" fill="#1D4ED8">ORDER BY date</tspan>)</text>
+
+  <!-- Subtle vertical anchor column highlight under Row 4 (x=564..716) -->
+  <rect x="564" y="256" width="152" height="258" rx="6" fill="#EFF6FF" fill-opacity="0.65"/>
+
+  <!-- Alignment Guide Lines -->
+  <line x1="69" y1="258" x2="69" y2="512" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <line x1="234" y1="258" x2="234" y2="432" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <line x1="716" y1="258" x2="716" y2="432" stroke="#93C5FD" stroke-width="1.4" stroke-dasharray="4,4"/>
+  <line x1="1211" y1="258" x2="1211" y2="512" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,4"/>
+
+  <!-- Horizontal Connectors Between Cells (y=218) -->
+  <line x1="221" y1="218" x2="234" y2="218" stroke="#94A3B8" stroke-width="2"/>
+  <line x1="386" y1="218" x2="399" y2="218" stroke="#94A3B8" stroke-width="2"/>
+  <line x1="551" y1="218" x2="564" y2="218" stroke="#2563EB" stroke-width="2"/>
+  <line x1="716" y1="218" x2="729" y2="218" stroke="#2563EB" stroke-width="2"/>
+  <line x1="881" y1="218" x2="894" y2="218" stroke="#94A3B8" stroke-width="2"/>
+  <line x1="1046" y1="218" x2="1059" y2="218" stroke="#94A3B8" stroke-width="2"/>
+
+  <!-- 7 Partition Cells (width=152, gap=13, x starts at 69, step=165) -->
+  <!-- Cell 1: Row 1 -->
+  <rect x="69" y="180" width="152" height="76" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="145" y="207" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#0F172A">Row 1</text>
+  <text x="145" y="228" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#475569">UNBOUNDED</text>
+  <text x="145" y="242" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#475569">PRECEDING</text>
+
+  <!-- Cell 2: Row 2 -->
+  <rect x="234" y="180" width="152" height="76" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="310" y="210" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#0F172A">Row 2</text>
+  <text x="310" y="234" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#475569">2 PRECEDING</text>
+
+  <!-- Cell 3: Row 3 -->
+  <rect x="399" y="180" width="152" height="76" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="475" y="210" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#0F172A">Row 3</text>
+  <text x="475" y="234" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#475569">1 PRECEDING</text>
+
+  <!-- Cell 4: Row 4 (CURRENT ROW - BOLD BLUE HIGHLIGHT) -->
+  <rect x="564" y="176" width="152" height="82" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.4"/>
+  <rect x="602" y="164" width="76" height="20" rx="10" fill="#2563EB"/>
+  <text x="640" y="178" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#FFFFFF">ANCHOR</text>
+  <text x="640" y="211" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#1E40AF">Row 4</text>
+  <text x="640" y="236" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#2563EB">CURRENT ROW</text>
+
+  <!-- Cell 5: Row 5 -->
+  <rect x="729" y="180" width="152" height="76" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="805" y="210" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#0F172A">Row 5</text>
+  <text x="805" y="234" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#475569">1 FOLLOWING</text>
+
+  <!-- Cell 6: Row 6 -->
+  <rect x="894" y="180" width="152" height="76" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="970" y="210" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#0F172A">Row 6</text>
+  <text x="970" y="234" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#475569">2 FOLLOWING</text>
+
+  <!-- Cell 7: Row N -->
+  <rect x="1059" y="180" width="152" height="76" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="1135" y="207" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#0F172A">Row N</text>
+  <text x="1135" y="228" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#475569">UNBOUNDED</text>
+  <text x="1135" y="242" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#475569">FOLLOWING</text>
+
+  <!-- ==================== 3 ALIGNED HORIZONTAL FRAME BARS ==================== -->
+  <!-- Bar 1: Cumulative Frame (Cell 1 .. Cell 4: x=69..716, w=647) -->
+  <rect x="69" y="284" width="647" height="64" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+  <circle cx="69" cy="316" r="4.5" fill="#2563EB"/>
+  <circle cx="716" cy="316" r="4.5" fill="#2563EB"/>
+  <text x="392" y="309" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">Cumulative Frame (Running Total)</text>
+  <text x="392" y="332" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#2563EB">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</text>
+  <text x="736" y="320" class="sans" font-size="12.5" font-weight="500" fill="#64748B">← Spans Row 1 through Row 4</text>
+
+  <!-- Bar 2: Sliding 3-Row Window (Cell 2 .. Cell 4: x=234..716, w=482) -->
+  <rect x="234" y="366" width="482" height="64" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/>
+  <circle cx="234" cy="398" r="4.5" fill="#10B981"/>
+  <circle cx="716" cy="398" r="4.5" fill="#10B981"/>
+  <text x="475" y="391" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#065F46">Sliding 3-Row Moving Window</text>
+  <text x="475" y="414" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#047857">ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</text>
+  <text x="736" y="402" class="sans" font-size="12.5" font-weight="500" fill="#64748B">← Spans Row 2 through Row 4 (3-row rolling avg)</text>
+
+  <!-- Bar 3: Entire Partition (Cell 1 .. Cell 7: x=69..1211, w=1142) -->
+  <rect x="69" y="448" width="1142" height="64" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.8"/>
+  <circle cx="69" cy="480" r="4.5" fill="#7C3AED"/>
+  <circle cx="1211" cy="480" r="4.5" fill="#7C3AED"/>
+  <text x="640" y="473" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#5B21B6">Entire Partition (e.g., Required for LAST_VALUE)</text>
+  <text x="640" y="496" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#6D28D9">ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</text>
+
+  <!-- ==================== BOTTOM AMBER WARNING PILL ==================== -->
+  <rect x="69" y="536" width="1142" height="48" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="640" y="565" text-anchor="middle" class="sans" font-size="12.5" fill="#78350F"><tspan font-weight="700" fill="#B45309">⚠ Default Trap:</tspan> With <tspan class="mono" font-size="12" font-weight="700" fill="#92400E">ORDER BY</tspan>, PostgreSQL defaults to <tspan class="mono" font-size="12" font-weight="700" fill="#92400E">RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</tspan> (stops at current row/peers).</text>
+</svg>

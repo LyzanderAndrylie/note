@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540" width="1280" height="540">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="main-card-clip">
+      <rect x="40" y="114" width="1200" height="392" rx="12"/>
+    </clipPath>
+    <clipPath id="left-node-clip">
+      <rect x="68" y="192" width="224" height="142" rx="10"/>
+    </clipPath>
+    <clipPath id="right-node-clip">
+      <rect x="988" y="192" width="224" height="142" rx="10"/>
+    </clipPath>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#16A34A"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="540" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Active Low-Traffic Slot: Why One Quiet Slot Pins 20 GB of Shared WAL</text>
+  <rect x="275" y="64" width="730" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">All Slots Share One Cluster-Wide <tspan class="mono" font-size="12.5">pg_wal</tspan> Stream  •  Active Slot (<tspan class="mono" font-size="12.5">active = true</tspan>) Still Stalls</text>
+
+  <!-- ==================== MAIN CARD ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="1200" height="392" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#main-card-clip)">
+    <rect x="40" y="114" width="1200" height="5" fill="#EF4444"/>
+  </g>
+
+  <text x="68" y="150" class="sans" font-size="17" font-weight="700" fill="#0F172A">Cluster-Wide Shared WAL Stream (<tspan class="mono" font-size="16">pg_wal</tspan>) — Slowest Slot Pins All Downstream Segments</text>
+
+  <!-- Middle Shaded Danger Zone -->
+  <rect x="312" y="176" width="656" height="166" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <text x="640" y="200" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#B91C1C" letter-spacing="0.4">PINNED ON DISK — CANNOT BE RECYCLED WHILE SLOWEST SLOT STALLS</text>
+
+  <!-- Left Node: Stuck Slot (Red) -->
+  <g clip-path="url(#left-node-clip)">
+    <rect x="68" y="192" width="224" height="36" fill="#FEE2E2"/>
+    <rect x="68" y="228" width="224" height="106" fill="#FFFFFF"/>
+    <line x1="68" y1="228" x2="292" y2="228" stroke="#FCA5A5" stroke-width="1.2"/>
+  </g>
+  <rect x="68" y="192" width="224" height="142" rx="10" fill="none" stroke="#EF4444" stroke-width="2"/>
+  <text x="180" y="216" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#991B1B">slot_2 event</text>
+  <text x="180" y="254" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#0F172A">debezium_slot_2</text>
+  <text x="180" y="276" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#DC2626">confirmed_flush_lsn</text>
+  <rect x="78" y="290" width="204" height="28" rx="14" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+  <text x="180" y="309" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#991B1B">STUCK HERE (active = true)</text>
+
+  <!-- Middle WAL Blocks Inside Danger Zone -->
+  <!-- Arrow Left Node -> Block 1 -->
+  <line x1="292" y1="252" x2="324" y2="252" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+
+  <!-- Block 1: other traffic -->
+  <rect x="330" y="220" width="118" height="64" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="389" y="248" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#334155">other traffic</text>
+  <text x="389" y="268" text-anchor="middle" class="sans" font-size="11" fill="#64748B">(filtered out)</text>
+
+  <!-- Arrow Block 1 -> Block 2 -->
+  <line x1="448" y1="252" x2="474" y2="252" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Block 2: other traffic -->
+  <rect x="480" y="220" width="118" height="64" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="539" y="248" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#334155">other traffic</text>
+  <text x="539" y="268" text-anchor="middle" class="sans" font-size="11" fill="#64748B">(filtered out)</text>
+
+  <!-- Arrow Block 2 -> Block 3 -->
+  <line x1="598" y1="252" x2="624" y2="252" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Block 3: 20 GB unrelated table writes -->
+  <rect x="630" y="220" width="320" height="64" rx="8" fill="#FFF7ED" stroke="#F97316" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <text x="790" y="247" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#9A3412">... 20 GB of unrelated table writes ...</text>
+  <text x="790" y="268" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#C2410C">(pinned on disk — cannot be recycled)</text>
+
+  <!-- Arrow Block 3 -> Right Node -->
+  <line x1="950" y1="252" x2="982" y2="252" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+
+  <!-- Explanation Strip Inside Danger Zone -->
+  <rect x="330" y="300" width="620" height="28" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>
+  <text x="640" y="319" text-anchor="middle" class="sans" font-size="11.5" fill="#7F1D1D">
+    <tspan class="mono" font-size="11" font-weight="700" fill="#991B1B">walsender</tspan>
+    <tspan> decodes &amp; filters out every record → Debezium emits nothing → offset never advances</tspan>
+  </text>
+
+  <!-- Right Node: Healthy Slot (Green) -->
+  <g clip-path="url(#right-node-clip)">
+    <rect x="988" y="192" width="224" height="36" fill="#DCFCE7"/>
+    <rect x="988" y="228" width="224" height="106" fill="#FFFFFF"/>
+    <line x1="988" y1="228" x2="1212" y2="228" stroke="#86EFAC" stroke-width="1.2"/>
+  </g>
+  <rect x="988" y="192" width="224" height="142" rx="10" fill="none" stroke="#16A34A" stroke-width="2"/>
+  <text x="1100" y="216" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#166534">now (WAL head)</text>
+  <text x="1100" y="254" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#0F172A">debezium_slot</text>
+  <text x="1100" y="276" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#15803D">Keeps up with WAL writes</text>
+  <rect x="1028" y="290" width="144" height="28" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="1100" y="309" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#166534">active = true</text>
+
+  <!-- ==================== METRIC BADGES & RETENTION SPAN ==================== -->
+  <!-- Left Red Metric Badge -->
+  <rect x="68" y="358" width="332" height="32" rx="8" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.3"/>
+  <text x="234" y="379" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#991B1B">retained_wal: 20 GB | flush_lag: 18 GB</text>
+
+  <!-- Middle Span Arrow Between Slots -->
+  <line x1="414" y1="374" x2="866" y2="374" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="5,3" marker-start="url(#arrow-red)" marker-end="url(#arrow-red)"/>
+  <rect x="498" y="362" width="284" height="24" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="640" y="378" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#B91C1C">20 GB retained across shared pg_wal</text>
+
+  <!-- Right Green Metric Badge -->
+  <rect x="880" y="358" width="332" height="32" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
+  <text x="1046" y="379" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#166534">retained_wal: 1.2 MB | flush_lag: 705 kB</text>
+
+  <!-- ==================== BOTTOM CALLOUT PILL ==================== -->
+  <rect x="68" y="416" width="1144" height="64" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="640" y="442" text-anchor="middle" class="sans" font-size="13.5" fill="#78350F">
+    <tspan font-weight="700">Why pg_wal Cannot Shrink: </tspan>
+    <tspan>PostgreSQL deletes no WAL segment until the </tspan>
+    <tspan font-weight="700">slowest slot</tspan>
+    <tspan> advances its </tspan>
+    <tspan class="mono" font-size="12.5" font-weight="700">restart_lsn</tspan>
+    <tspan> — even when other slots keep up.</tspan>
+  </text>
+  <text x="640" y="465" text-anchor="middle" class="sans" font-size="13" fill="#92400E">
+    <tspan font-weight="700">Fix: </tspan>
+    <tspan>Enable </tspan>
+    <tspan class="mono" font-size="12" font-weight="700" fill="#1E40AF">heartbeat.interval.ms</tspan>
+    <tspan> + </tspan>
+    <tspan class="mono" font-size="12" font-weight="700" fill="#1E40AF">heartbeat.action.query</tspan>
+    <tspan> so quiet slots periodically write, emit, and commit a heartbeat LSN.</tspan>
+  </text>
+</svg>

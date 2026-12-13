@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Sep 12, 2026               |
-| Last Updated  | Dec 12, 2026               |
+| Last Updated  | Dec 13, 2026               |
 
 ## References
 
@@ -42,7 +42,7 @@ Under traditional lock-based protocols (strict 2PL), shared read locks block wri
 
 PostgreSQL embeds MVCC metadata directly inside every tuple's **23-byte fixed header** (padded to **24 bytes** on 64-bit `MAXALIGN`, plus an optional null bitmap) inside each 8 KB heap page (see [row_oriented_heap.md](./row_oriented_heap.md)), and evaluates visibility against an in-memory **Snapshot**.
 
-![mvcc_tuple_and_snapshot.jpg](./attachments/mvcc_tuple_and_snapshot.jpg)
+![mvcc_tuple_and_snapshot.svg](./attachments/mvcc_tuple_and_snapshot.svg)
 
 #### a. Heap Tuple Header Fields (`HeapTupleHeaderData`)
 
@@ -80,47 +80,28 @@ SELECT pg_current_snapshot(), pg_current_xact_id_if_assigned();
 -- Example output: 102:108:102,105 | NULL (read-only tx holds only a virtual XID)
 ```
 
+For example, given the snapshot `102:108:102,105` (`xmin = 102`, `xmax = 108`, `xip_list = [102, 105]`), the range $[\text{xmin}, \text{xmax})$ is `{102, 103, 104, 105, 106, 107}`, and PostgreSQL partitions all transaction IDs into four buckets:
+
+| Transaction IDs                                                                  | Status at Snapshot Time                                   | Visible to This Snapshot?                             |
+| :------------------------------------------------------------------------------- | :-------------------------------------------------------- | :---------------------------------------------------- |
+| `< 102` (below `xmin`)                                                           | Finished before snapshot                                  | Yes, if committed (No if aborted)                     |
+| `{102, 105}` (in `xip_list`)                                                     | **Still running (in-flight)**                             | **No** — invisible even if they commit a moment later |
+| `{103, 104, 106, 107}` ($[\text{xmin}, \text{xmax}) \setminus \text{xip\_list}$) | Started after `102`, **already finished** before snapshot | **Yes, if committed** (No if rolled back/aborted)     |
+| `>= 108` (`>= xmax`)                                                             | Had not started yet                                       | **No** — unconditionally invisible                    |
+
 ---
 
 ### 3. Tuple Visibility Rules (`HeapTupleSatisfiesMVCC`)
 
-During a heap scan, PostgreSQL dispatches each tuple through `HeapTupleSatisfiesVisibility` (calling `HeapTupleSatisfiesMVCC` for standard MVCC snapshots), checking **creator (`t_xmin`)**, **command order (`cmin`/`cmax`)**, **row-lock vs. delete (`HEAP_XMAX_LOCK_ONLY`)**, and **deleter (`t_xmax`)**:
+During a heap scan, PostgreSQL decides whether a tuple version is **visible** to your snapshot using a simple two-part rule: **it must have been born before the snapshot**, and **it must not have been deleted/replaced before the snapshot** (its lifespan crosses the snapshot line).
 
-- **Self-visibility & Halloween Protection**: Changes by the current transaction (`My_TrxID`) are visible only if created by an **earlier** command (`cmin < curcid`), preventing a single `UPDATE` from re-scanning tuples it just wrote; rows deleted by an earlier command of `My_TrxID` (`xmax == My_TrxID` and `cmax < curcid`) are invisible.
-- **Row Locks Are Not Deletes**: Because `SELECT ... FOR UPDATE` / `FOR SHARE` also writes to `t_xmax`, visibility checks treat `HEAP_XMAX_INVALID` and `HEAP_XMAX_LOCK_ONLY` identically to `xmax = 0` (the tuple remains visible).
-- **Frozen Fast-Path**: If `HEAP_XMIN_FROZEN` is set in `t_infomask`, `t_xmin` is unconditionally treated as committed before all snapshots without consulting `pg_xact`.
+![mvcc_tuple_visibility.svg](./attachments/mvcc_tuple_visibility.svg)
 
-#### Interaction
+Three edge cases refine those two checks:
 
-```mermaid
-flowchart TD
-    Start["Inspect Tuple Version"] --> Q_Self{"xmin == My_TrxID?"}
-
-    Q_Self -->|"Yes"| Q_Cmin{"Created by earlier command?<br/>(cmin < curcid)"}
-    Q_Cmin -->|"No"| InvCurCmd["INVISIBLE (Current/future command)"]
-    Q_Cmin -->|"Yes"| Q_SelfDel{"Real delete by self earlier?<br/>(xmax == My_TrxID, not LOCK_ONLY, cmax < curcid)"}
-    Q_SelfDel -->|"Yes"| InvSelf["INVISIBLE (Deleted by self)"]
-    Q_SelfDel -->|"No"| VisSelf["VISIBLE (Created by self)"]
-
-    Q_Self -->|"No"| Q_XminFrozen{"HEAP_XMIN_FROZEN set?"}
-    Q_XminFrozen -->|"Yes"| Q_XmaxActive
-    Q_XminFrozen -->|"No"| Q_XminCommit{"Has xmin committed?"}
-    Q_XminCommit -->|"No / Aborted"| InvAbort["INVISIBLE (Uncommitted / Aborted creator)"]
-    Q_XminCommit -->|"Yes"| Q_XminSnap{"Is xmin before snapshot?<br/>(xmin < snap.xmin OR (xmin < snap.xmax AND not in xip_list))"}
-    Q_XminSnap -->|"No"| InvFuture["INVISIBLE (In-flight or started after snapshot)"]
-
-    Q_XminSnap -->|"Yes"| Q_XmaxActive{"Is xmax a real delete/update?<br/>(xmax != 0 AND not INVALID AND not LOCK_ONLY)"}
-    Q_XmaxActive -->|"No"| VisLive["VISIBLE (Alive or lock-only)"]
-
-    Q_XmaxActive -->|"Yes"| Q_XmaxSelf{"xmax == My_TrxID?"}
-    Q_XmaxSelf -->|"Yes (cmax < curcid)"| InvSelfDel2["INVISIBLE (Deleted by self)"]
-    Q_XmaxSelf -->|"Yes (cmax >= curcid)"| VisLive
-    Q_XmaxSelf -->|"No"| Q_XmaxAbort{"Did xmax abort?"}
-    Q_XmaxAbort -->|"Yes"| VisAbortDel["VISIBLE (Deletion rolled back)"]
-    Q_XmaxAbort -->|"No"| Q_XmaxSnap{"Did xmax commit BEFORE snapshot?<br/>(committed AND visible in snap)"}
-    Q_XmaxSnap -->|"Yes"| InvDel["INVISIBLE (Deleted before snapshot)"]
-    Q_XmaxSnap -->|"No"| VisConcDel["VISIBLE (Deletion in-flight or after snapshot)"]
-```
+- **Your own uncommitted changes (`cmin`/`cmax`)**: A transaction sees rows inserted by its own **earlier** statements (`cmin < curcid`) and hides rows deleted by its own earlier statements (`cmax < curcid`), while ignoring rows created by the _currently running_ statement (preventing an `UPDATE` from re-scanning tuples it just wrote — **Halloween protection**).
+- **Row locks reuse `t_xmax`**: `SELECT ... FOR UPDATE` / `FOR SHARE` also writes the locker's XID into `t_xmax` with `HEAP_XMAX_LOCK_ONLY` (or `HEAP_XMAX_INVALID`), so visibility ignores lock-only and aborted `t_xmax` values just like `xmax = 0`.
+- **Frozen fast-path (`HEAP_XMIN_FROZEN`)**: Old tuples frozen by `VACUUM` skip `pg_xact` commit-log lookups and automatically pass the "born before snapshot" check for every snapshot.
 
 ---
 
@@ -277,7 +258,7 @@ sequenceDiagram
 
 Because updates append full row copies instead of mutating in place, MVCC trades reader-writer concurrency for storage bloat, secondary index write amplification, and background garbage collection.
 
-![mvcc_hot_vs_vacuum.jpg](./attachments/mvcc_hot_vs_vacuum.jpg)
+![mvcc_hot_vs_vacuum.svg](./attachments/mvcc_hot_vs_vacuum.svg)
 
 #### a. Tuple Bloat, Write Amplification & HOT Optimization
 

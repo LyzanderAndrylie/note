@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Aug 17, 2026               |
-| Last Updated  | Dec 12, 2026               |
+| Last Updated  | Dec 13, 2026               |
 
 ## References
 
@@ -85,7 +85,7 @@ sequenceDiagram
 
 Because all replication slots share the same cluster-wide `pg_wal` directory, PostgreSQL **never removes a WAL segment** until the slowest slot (active **or** inactive) no longer needs it.
 
-![replication_slot_lsn_lag.jpg](./attachments/replication_slot_lsn_lag.jpg)
+![replication_slot_lsn_lag.svg](./attachments/replication_slot_lsn_lag.svg)
 
 - **LSN Ordering & Lag Formulas**: Always `restart_lsn` ≤ `confirmed_flush_lsn` ≤ `pg_current_wal_lsn()`. `retained_wal` (`pg_current_wal_lsn() - restart_lsn`) is the total WAL pinned on disk (including any in-flight transaction restart buffer); `flush_lag` (`pg_current_wal_lsn() - confirmed_flush_lsn`) is unconfirmed consumer lag.
 - **Disk Exhaustion Risk**: A permanently offline subscriber freezes its slot, causing `pg_wal` to grow until the primary runs out of disk and crashes.
@@ -106,22 +106,7 @@ Even when `active = true` and a Debezium connector is healthy, a slot whose publ
 > [!NOTE]
 > `restart_lsn` trailing `confirmed_flush_lsn` is normal. The warning sign is `confirmed_flush_lsn` falling far behind `pg_current_wal_lsn()`.
 
-##### Interaction
-
-```mermaid
-flowchart LR
-    E["slot_2 event<br/>debezium_slot_2<br/>confirmed_flush_lsn (stuck)"]
-    O1["other"]
-    O2["other"]
-    O3["... 20 GB of other traffic ...<br/>(retained on disk)"]
-    N["now<br/>debezium_slot<br/>(keeps up)"]
-    E --> O1 --> O2 --> O3 --> N
-
-    classDef stuck stroke:#e5534b,stroke-width:2px
-    classDef ok stroke:#57ab5a,stroke-width:2px
-    class E stuck
-    class N ok
-```
+![low_traffic_slot_wal_pinning.svg](./attachments/low_traffic_slot_wal_pinning.svg)
 
 #### b. Fix: Heartbeat Interval + Action Query
 

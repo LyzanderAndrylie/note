@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 724" width="1280" height="724">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="main-card-clip">
+      <rect x="40" y="116" width="1200" height="404" rx="12"/>
+    </clipPath>
+    <clipPath id="sub1-clip">
+      <rect x="68" y="300" width="268" height="192" rx="10"/>
+    </clipPath>
+    <clipPath id="sub2-clip">
+      <rect x="360" y="300" width="268" height="192" rx="10"/>
+    </clipPath>
+    <clipPath id="sub3-clip">
+      <rect x="652" y="300" width="268" height="192" rx="10"/>
+    </clipPath>
+    <clipPath id="sub4-clip">
+      <rect x="944" y="300" width="268" height="192" rx="10"/>
+    </clipPath>
+    <clipPath id="example-clip">
+      <rect x="40" y="542" width="1200" height="150" rx="12"/>
+    </clipPath>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10B981"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="724" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">PostgreSQL SQL/JSON Path (jsonpath) Syntax Anatomy</text>
+  <rect x="292" y="64" width="696" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Declarative Path Navigation &amp; Predicate Filtering Inside JSONB Documents (PG 12+)</text>
+
+  <!-- ==================== MAIN ANATOMY CARD ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="116" width="1200" height="404" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#main-card-clip)">
+    <rect x="40" y="116" width="1200" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="640" y="148" text-anchor="middle" class="sans" font-size="12" font-weight="700" letter-spacing="1.2" fill="#64748B">JSONPATH EXPRESSION TOKENS</text>
+
+  <!-- Token Chips Container Bar -->
+  <rect x="206" y="162" width="868" height="82" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- Token 1: $ (Blue) -->
+  <rect x="226" y="172" width="76" height="62" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="264" y="213" text-anchor="middle" class="mono" font-size="28" font-weight="700" fill="#1D4ED8">$</text>
+
+  <!-- Token 2: .items[*] (Purple) -->
+  <rect x="322" y="172" width="212" height="62" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2"/>
+  <text x="428" y="212" text-anchor="middle" class="mono" font-size="26" font-weight="700" fill="#6D28D9">.items[*]</text>
+
+  <!-- Token 3: ? (@.price > 50) (Amber) -->
+  <rect x="554" y="172" width="336" height="62" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="722" y="212" text-anchor="middle" class="mono" font-size="24" font-weight="700" fill="#B45309">? (@.price &gt; 50)</text>
+
+  <!-- Token 4: .name (Green) -->
+  <rect x="910" y="172" width="144" height="62" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+  <text x="982" y="212" text-anchor="middle" class="mono" font-size="26" font-weight="700" fill="#047857">.name</text>
+
+  <!-- Leader Lines from Token Chips to Explanation Cards -->
+  <!-- Line 1 (Blue): cx=264 -> cx=202 -->
+  <path d="M 264 234 V 262 Q 264 270 256 270 H 210 Q 202 270 202 278 V 300" fill="none" stroke="#2563EB" stroke-width="2.2"/>
+  <circle cx="264" cy="234" r="4" fill="#2563EB"/>
+  <circle cx="202" cy="300" r="4" fill="#2563EB"/>
+
+  <!-- Line 2 (Purple): cx=428 -> cx=494 -->
+  <path d="M 428 234 V 262 Q 428 270 436 270 H 486 Q 494 270 494 278 V 300" fill="none" stroke="#7C3AED" stroke-width="2.2"/>
+  <circle cx="428" cy="234" r="4" fill="#7C3AED"/>
+  <circle cx="494" cy="300" r="4" fill="#7C3AED"/>
+
+  <!-- Line 3 (Amber): cx=722 -> cx=786 -->
+  <path d="M 722 234 V 262 Q 722 270 730 270 H 778 Q 786 270 786 278 V 300" fill="none" stroke="#D97706" stroke-width="2.2"/>
+  <circle cx="722" cy="234" r="4" fill="#D97706"/>
+  <circle cx="786" cy="300" r="4" fill="#D97706"/>
+
+  <!-- Line 4 (Green): cx=982 -> cx=1078 -->
+  <path d="M 982 234 V 262 Q 982 270 990 270 H 1070 Q 1078 270 1078 278 V 300" fill="none" stroke="#10B981" stroke-width="2.2"/>
+  <circle cx="982" cy="234" r="4" fill="#10B981"/>
+  <circle cx="1078" cy="300" r="4" fill="#10B981"/>
+
+  <!-- ==================== 4 ALIGNED EXPLANATION CARDS ==================== -->
+  <!-- Card 1: Root Context ($) -->
+  <rect x="68" y="300" width="268" height="192" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.4"/>
+  <g clip-path="url(#sub1-clip)">
+    <rect x="68" y="300" width="268" height="38" fill="#EFF6FF"/>
+    <line x1="68" y1="338" x2="336" y2="338" stroke="#BFDBFE" stroke-width="1"/>
+  </g>
+  <text x="202" y="324" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#1E40AF">1. Root Context ($)</text>
+  <text x="86" y="366" class="sans" font-size="12.5" fill="#334155">Entry point referencing the</text>
+  <text x="86" y="385" class="sans" font-size="12.5" fill="#334155">entire JSONB document.</text>
+  <text x="86" y="414" class="sans" font-size="11.5" fill="#64748B">Always starts every path:</text>
+  <rect x="86" y="428" width="232" height="44" rx="7" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="202" y="455" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#1D4ED8">$  →  payload (root)</text>
+
+  <!-- Card 2: Array Wildcard (.items[*]) -->
+  <rect x="360" y="300" width="268" height="192" rx="10" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.4"/>
+  <g clip-path="url(#sub2-clip)">
+    <rect x="360" y="300" width="268" height="38" fill="#F5F3FF"/>
+    <line x1="360" y1="338" x2="628" y2="338" stroke="#DDD6FE" stroke-width="1"/>
+  </g>
+  <text x="494" y="324" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#5B21B6">2. Array Wildcard</text>
+  <text x="378" y="366" class="sans" font-size="12.5" fill="#334155">Navigates to <tspan class="mono" font-size="12" font-weight="700" fill="#6D28D9">"items"</tspan> and</text>
+  <text x="378" y="385" class="sans" font-size="12.5" fill="#334155">iterates over every array element.</text>
+  <text x="378" y="414" class="sans" font-size="11.5" fill="#64748B">Expands array sequence:</text>
+  <rect x="378" y="428" width="232" height="44" rx="7" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="494" y="455" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#6D28D9">items[0], items[1], ...</text>
+
+  <!-- Card 3: Filter Predicate (? (...)) -->
+  <rect x="652" y="300" width="268" height="192" rx="10" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.4"/>
+  <g clip-path="url(#sub3-clip)">
+    <rect x="652" y="300" width="268" height="38" fill="#FFFBEB"/>
+    <line x1="652" y1="338" x2="920" y2="338" stroke="#FDE68A" stroke-width="1"/>
+  </g>
+  <text x="786" y="324" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#92400E">3. Filter Predicate</text>
+  <text x="670" y="366" class="sans" font-size="12.5" fill="#334155">Evaluates <tspan class="mono" font-size="12" font-weight="700" fill="#B45309">@</tspan> (current item);</text>
+  <text x="670" y="385" class="sans" font-size="12.5" fill="#334155">keeps items where <tspan class="mono" font-size="12" font-weight="600" fill="#92400E">price &gt; 50</tspan>.</text>
+  <text x="670" y="414" class="sans" font-size="11.5" fill="#64748B">Boolean filter expression:</text>
+  <rect x="670" y="428" width="232" height="44" rx="7" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="786" y="455" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#B45309">? (@.price &gt; 50)</text>
+
+  <!-- Card 4: Target Projection (.name) -->
+  <rect x="944" y="300" width="268" height="192" rx="10" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.4"/>
+  <g clip-path="url(#sub4-clip)">
+    <rect x="944" y="300" width="268" height="38" fill="#ECFDF5"/>
+    <line x1="944" y1="338" x2="1212" y2="338" stroke="#A7F3D0" stroke-width="1"/>
+  </g>
+  <text x="1078" y="324" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#047857">4. Target Projection</text>
+  <text x="962" y="366" class="sans" font-size="12.5" fill="#334155">Extracts the <tspan class="mono" font-size="12" font-weight="700" fill="#047857">"name"</tspan> field</text>
+  <text x="962" y="385" class="sans" font-size="12.5" fill="#334155">from each surviving element.</text>
+  <text x="962" y="414" class="sans" font-size="11.5" fill="#64748B">Returned JSONB value:</text>
+  <rect x="962" y="428" width="232" height="44" rx="7" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="1078" y="455" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#047857">"Mechanical Keyboard"</text>
+
+  <!-- ==================== BOTTOM EXAMPLE STRIP ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="542" width="1200" height="150" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#example-clip)">
+    <rect x="40" y="542" width="1200" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="68" y="574" class="sans" font-size="14" font-weight="700" fill="#0F172A">Worked Example (Input <tspan class="mono" font-size="12.5" fill="#64748B">items[]</tspan> → Filtered Output)</text>
+
+  <!-- Item 1: Filtered Out -->
+  <rect x="68" y="588" width="700" height="38" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2"/>
+  <text x="88" y="612" class="mono" font-size="12.5" fill="#991B1B">{"name": "USB Cable", "price": 20}</text>
+  <rect x="616" y="595" width="140" height="24" rx="12" fill="#FEE2E2"/>
+  <text x="686" y="611" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#B91C1C">✕ Filtered out (≤ 50)</text>
+
+  <!-- Item 2: Matched -->
+  <rect x="68" y="636" width="700" height="38" rx="8" fill="#ECFDF5" stroke="#86EFAC" stroke-width="1.3"/>
+  <text x="88" y="660" class="mono" font-size="12.5" font-weight="600" fill="#065F46">{"name": "Mechanical Keyboard", "price": 80}</text>
+  <rect x="616" y="643" width="140" height="24" rx="12" fill="#DCFCE7"/>
+  <text x="686" y="659" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#15803D">✓ Matches (&gt; 50)</text>
+
+  <!-- Arrow from Matched Item to Output -->
+  <path d="M 768 655 H 816 Q 828 655 828 643 V 642 Q 828 631 840 631 H 880" fill="none" stroke="#10B981" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+
+  <!-- Output Result Chip -->
+  <rect x="888" y="588" width="324" height="86" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="1050" y="616" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#15803D">jsonb_path_query() Output</text>
+  <text x="1050" y="648" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#065F46">"Mechanical Keyboard"</text>
+</svg>

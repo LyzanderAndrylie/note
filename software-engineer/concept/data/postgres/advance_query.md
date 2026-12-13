@@ -19,34 +19,7 @@ A production-grade technical reference and deep dive into advanced PostgreSQL qu
 
 Modern PostgreSQL extends standard ANSI SQL with powerful relational primitives that eliminate the need for procedural looping, multiple round-trips, or heavy application-side data manipulation.
 
-```mermaid
-mindmap
-  root((PostgreSQL Advanced Querying))
-    Deduplication & First-Per-Group
-      DISTINCT ON
-      Index-Driven Unique Evaluation
-    Correlated Iterations
-      CROSS JOIN LATERAL
-      LEFT JOIN LATERAL
-      WITH ORDINALITY Unnesting
-      Dynamic Expression Aliasing
-    Common Table Expressions
-      Postgres 12+ Inlining vs MATERIALIZED
-      WITH RECURSIVE (Trees & Graphs)
-      Gapless Time Series Generation
-    Writable CTEs
-      Atomic Multi-Table Pipelines
-      DELETE ... RETURNING into INSERT
-      Safe Queue Popping with SKIP LOCKED
-    Modern Aggregations
-      FILTER (WHERE condition)
-      GROUPING SETS
-      ROLLUP & CUBE
-    Atomic Ingestion
-      INSERT ... ON CONFLICT (UPSERT)
-      EXCLUDED Pseudo-Record
-      Partial Index Target Arbitration
-```
+![advance_query_taxonomy.svg](./attachments/advance_query_taxonomy.svg)
 
 ---
 
@@ -803,16 +776,7 @@ When building financial or management reports, users often need breakdowns acros
 
 Instead of running separate queries combined with `UNION ALL`, PostgreSQL computes multiple dimensional groupings in a single scan.
 
-```mermaid
-flowchart TD
-    subgraph RollupHierarchy ["ROLLUP (Year, Region, Department)"]
-        Level1["Grand Total: ()"]
-        Level2["Year Total: (Year)"]
-        Level3["Regional Subtotal: (Year, Region)"]
-        Level4["Detailed Grain: (Year, Region, Department)"]
-        Level1 --> Level2 --> Level3 --> Level4
-    end
-```
+![multidimensional_aggregation_rollup.svg](./attachments/multidimensional_aggregation_rollup.svg)
 
 ---
 

@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 738" width="1280" height="738">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="top-clip"><rect x="240" y="114" width="800" height="210" rx="12"/></clipPath>
+    <clipPath id="left-clip"><rect x="40" y="400" width="556" height="304" rx="12"/></clipPath>
+    <clipPath id="right-clip"><rect x="624" y="400" width="616" height="304" rx="12"/></clipPath>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#059669"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="738" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">GROUP BY vs. Window Functions (OVER)</text>
+  <rect x="284" y="64" width="712" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Collapsing N Rows into K Groups   vs.   Preserving All N Rows with Appended Metrics</text>
+
+  <!-- ==================== TOP CARD: INPUT TABLE ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="240" y="114" width="800" height="210" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#top-clip)">
+    <rect x="240" y="114" width="800" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="268" y="148" class="sans" font-size="16" font-weight="700" fill="#0F172A">Input Table: <tspan class="mono" font-size="15" fill="#1D4ED8">employees</tspan> (4 Rows)</text>
+  <rect x="822" y="131" width="190" height="24" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="917" y="147" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#475569">2 Departments • 4 Tuples</text>
+
+  <!-- Input Table Grid (x=268..1012, w=744) -->
+  <rect x="268" y="164" width="744" height="142" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <!-- Header row -->
+  <path d="M 276 164 H 1004 A 8 8 0 0 1 1012 172 V 194 H 268 V 172 A 8 8 0 0 1 276 164 Z" fill="#F1F5F9"/>
+  <line x1="268" y1="194" x2="1012" y2="194" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="330" y="183" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">Row</text>
+  <text x="506" y="183" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">Department</text>
+  <text x="720" y="183" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">Name</text>
+  <text x="920" y="183" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">Salary</text>
+
+  <!-- Row 1 (Blue tint) -->
+  <rect x="269" y="195" width="742" height="27" fill="#EFF6FF"/>
+  <text x="330" y="213" text-anchor="middle" class="mono" font-size="12" fill="#64748B">Row 1</text>
+  <text x="506" y="213" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#1E40AF">Engineering</text>
+  <text x="720" y="213" text-anchor="middle" class="sans" font-size="12.5" fill="#1E293B">Alice</text>
+  <text x="920" y="213" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#0F172A">$120k</text>
+  <line x1="268" y1="222" x2="1012" y2="222" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Row 2 (Blue tint) -->
+  <rect x="269" y="223" width="742" height="27" fill="#EFF6FF"/>
+  <text x="330" y="241" text-anchor="middle" class="mono" font-size="12" fill="#64748B">Row 2</text>
+  <text x="506" y="241" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#1E40AF">Engineering</text>
+  <text x="720" y="241" text-anchor="middle" class="sans" font-size="12.5" fill="#1E293B">Bob</text>
+  <text x="920" y="241" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#0F172A">$100k</text>
+  <line x1="268" y1="250" x2="1012" y2="250" stroke="#CBD5E1" stroke-width="1"/>
+
+  <!-- Row 3 (Amber tint) -->
+  <rect x="269" y="251" width="742" height="27" fill="#FFFBEB"/>
+  <text x="330" y="269" text-anchor="middle" class="mono" font-size="12" fill="#64748B">Row 3</text>
+  <text x="506" y="269" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#B45309">Sales</text>
+  <text x="720" y="269" text-anchor="middle" class="sans" font-size="12.5" fill="#1E293B">Carol</text>
+  <text x="920" y="269" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#0F172A">$90k</text>
+  <line x1="268" y1="278" x2="1012" y2="278" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Row 4 (Amber tint) -->
+  <path d="M 269 279 H 1011 V 298 A 7 7 0 0 1 1004 305 H 276 A 7 7 0 0 1 269 298 Z" fill="#FFFBEB"/>
+  <text x="330" y="297" text-anchor="middle" class="mono" font-size="12" fill="#64748B">Row 4</text>
+  <text x="506" y="297" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#B45309">Sales</text>
+  <text x="720" y="297" text-anchor="middle" class="sans" font-size="12.5" fill="#1E293B">Dave</text>
+  <text x="920" y="297" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#0F172A">$110k</text>
+
+  <!-- Vertical column dividers -->
+  <line x1="392" y1="164" x2="392" y2="306" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="620" y1="164" x2="620" y2="306" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="820" y1="164" x2="820" y2="306" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- ==================== BRANCHING ARROWS ==================== -->
+  <!-- Left Branch (Amber) -->
+  <line x1="318" y1="324" x2="318" y2="394" stroke="#D97706" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+  <rect x="176" y="346" width="284" height="26" rx="13" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="318" y="363" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#B45309">Collapses 4 rows → 2 summary rows</text>
+
+  <!-- Right Branch (Green) -->
+  <line x1="932" y1="324" x2="932" y2="394" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <rect x="774" y="346" width="316" height="26" rx="13" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
+  <text x="932" y="363" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#047857">Preserves all 4 rows + appends DeptAvg</text>
+
+  <!-- ==================== BOTTOM LEFT CARD: GROUP BY ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="400" width="556" height="304" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-clip)">
+    <rect x="40" y="400" width="556" height="5" fill="#F59E0B"/>
+  </g>
+
+  <text x="66" y="436" class="mono" font-size="15.5" font-weight="700" fill="#0F172A">GROUP BY department</text>
+  <rect x="444" y="418" width="126" height="24" rx="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+  <text x="507" y="434" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#92400E">2 Summary Rows</text>
+
+  <!-- Left Output Table (x=66..570, w=504) -->
+  <rect x="66" y="456" width="504" height="106" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <path d="M 74 456 H 562 A 8 8 0 0 1 570 464 V 488 H 66 V 464 A 8 8 0 0 1 74 456 Z" fill="#F1F5F9"/>
+  <line x1="66" y1="488" x2="570" y2="488" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="166" y="476" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">Department</text>
+  <text x="358" y="476" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">Avg Salary</text>
+  <text x="506" y="476" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">Count</text>
+
+  <rect x="67" y="489" width="502" height="36" fill="#EFF6FF"/>
+  <text x="166" y="512" text-anchor="middle" class="sans" font-size="13" font-weight="600" fill="#1E40AF">Engineering</text>
+  <text x="358" y="512" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#0F172A">$110k</text>
+  <text x="506" y="512" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#334155">2</text>
+  <line x1="66" y1="525" x2="570" y2="525" stroke="#CBD5E1" stroke-width="1"/>
+
+  <path d="M 67 526 H 569 V 554 A 7 7 0 0 1 562 561 H 74 A 7 7 0 0 1 67 554 Z" fill="#FFFBEB"/>
+  <text x="166" y="548" text-anchor="middle" class="sans" font-size="13" font-weight="600" fill="#B45309">Sales</text>
+  <text x="358" y="548" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#0F172A">$100k</text>
+  <text x="506" y="548" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#334155">2</text>
+
+  <line x1="266" y1="456" x2="266" y2="562" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="444" y1="456" x2="444" y2="562" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Dashed Collapsed Rows Visual Indicator -->
+  <rect x="66" y="574" width="504" height="44" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="318" y="600" text-anchor="middle" class="sans" font-size="12" fill="#64748B">Row granularity collapsed — original individual tuples discarded</text>
+
+  <!-- Bottom Amber Note -->
+  <rect x="66" y="636" width="504" height="44" rx="8" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.2"/>
+  <text x="318" y="662" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#92400E">Individual rows (Alice, Bob, Carol, Dave) are eliminated</text>
+
+  <!-- ==================== BOTTOM RIGHT CARD: WINDOW FUNCTION ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="624" y="400" width="616" height="304" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-clip)">
+    <rect x="624" y="400" width="616" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="650" y="436" class="mono" font-size="14" font-weight="700" fill="#0F172A">AVG(salary) OVER (PARTITION BY department)</text>
+  <rect x="1088" y="418" width="126" height="24" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="1"/>
+  <text x="1151" y="434" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#15803D">All 4 Rows Kept</text>
+
+  <!-- Right Output Table (x=650..1214, w=564) -->
+  <rect x="650" y="456" width="564" height="162" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <!-- Header -->
+  <path d="M 658 456 H 1072 V 488 H 650 V 464 A 8 8 0 0 1 658 456 Z" fill="#F1F5F9"/>
+  <path d="M 1072 456 H 1206 A 8 8 0 0 1 1214 464 V 488 H 1072 Z" fill="#DCFCE7"/>
+  <line x1="650" y1="488" x2="1214" y2="488" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="734" y="476" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">Department</text>
+  <text x="876" y="476" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">Name</text>
+  <text x="1004" y="476" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">Salary</text>
+  <text x="1143" y="476" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#15803D">DeptAvg ★</text>
+
+  <!-- Row 1 -->
+  <rect x="651" y="489" width="421" height="32" fill="#EFF6FF"/>
+  <rect x="1072" y="489" width="141" height="32" fill="#ECFDF5"/>
+  <text x="734" y="510" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#1E40AF">Engineering</text>
+  <text x="876" y="510" text-anchor="middle" class="sans" font-size="12.5" fill="#1E293B">Alice</text>
+  <text x="1004" y="510" text-anchor="middle" class="mono" font-size="12.5" fill="#0F172A">$120k</text>
+  <text x="1143" y="510" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#15803D">$110k</text>
+  <line x1="650" y1="521" x2="1214" y2="521" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Row 2 -->
+  <rect x="651" y="522" width="421" height="32" fill="#EFF6FF"/>
+  <rect x="1072" y="522" width="141" height="32" fill="#ECFDF5"/>
+  <text x="734" y="543" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#1E40AF">Engineering</text>
+  <text x="876" y="543" text-anchor="middle" class="sans" font-size="12.5" fill="#1E293B">Bob</text>
+  <text x="1004" y="543" text-anchor="middle" class="mono" font-size="12.5" fill="#0F172A">$100k</text>
+  <text x="1143" y="543" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#15803D">$110k</text>
+  <line x1="650" y1="554" x2="1214" y2="554" stroke="#CBD5E1" stroke-width="1"/>
+
+  <!-- Row 3 -->
+  <rect x="651" y="555" width="421" height="31" fill="#FFFBEB"/>
+  <rect x="1072" y="555" width="141" height="31" fill="#ECFDF5"/>
+  <text x="734" y="575" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#B45309">Sales</text>
+  <text x="876" y="575" text-anchor="middle" class="sans" font-size="12.5" fill="#1E293B">Carol</text>
+  <text x="1004" y="575" text-anchor="middle" class="mono" font-size="12.5" fill="#0F172A">$90k</text>
+  <text x="1143" y="575" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#15803D">$100k</text>
+  <line x1="650" y1="586" x2="1214" y2="586" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Row 4 -->
+  <path d="M 651 587 H 1072 V 617 H 658 A 7 7 0 0 1 651 610 Z" fill="#FFFBEB"/>
+  <path d="M 1072 587 H 1213 V 610 A 7 7 0 0 1 1206 617 H 1072 Z" fill="#ECFDF5"/>
+  <text x="734" y="607" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#B45309">Sales</text>
+  <text x="876" y="607" text-anchor="middle" class="sans" font-size="12.5" fill="#1E293B">Dave</text>
+  <text x="1004" y="607" text-anchor="middle" class="mono" font-size="12.5" fill="#0F172A">$110k</text>
+  <text x="1143" y="607" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#15803D">$100k</text>
+
+  <!-- Vertical column dividers + emphasized DeptAvg divider -->
+  <line x1="818" y1="456" x2="818" y2="618" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="936" y1="456" x2="936" y2="618" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="1072" y1="456" x2="1072" y2="618" stroke="#16A34A" stroke-width="1.6"/>
+
+  <!-- Bottom Green Note -->
+  <rect x="650" y="636" width="564" height="44" rx="8" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text x="932" y="662" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#065F46">Every row keeps its identity; partition metric appended per row</text>
+</svg>

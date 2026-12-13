@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Dec 6, 2026                |
-| Last Updated  | Dec 12, 2026               |
+| Last Updated  | Dec 13, 2026               |
 
 ## References
 
@@ -149,9 +149,9 @@ flowchart TD
 - **Why `Bitmap Heap Scan` Beats `Index Scan` at Medium Selectivity**: Fetching 50,000 scattered rows via `Index Scan` bounces randomly across heap pages and can visit the same 8 KB page repeatedly. `Bitmap Heap Scan` deduplicates page numbers and reads each matching heap page **once in sequential disk order**.
 - **Understanding `Heap Blocks: exact=X lossy=Y`**: When the bitmap fits inside `work_mem`, PostgreSQL stores exact row offsets (`exact`). If the bitmap exceeds `work_mem`, it falls back to tracking only whole 8 KB page numbers (`lossy`) and must re-check `Recheck Cond` against every tuple on those lossy pages. Raising `work_mem` eliminates lossy blocks.
 
-![bitmap_index_scan.jpg](./attachments/bitmap_index_scan.jpg)
+![bitmap_index_scan.svg](./attachments/bitmap_index_scan.svg)
 
-![tidbitmap_structure.jpg](./attachments/tidbitmap_structure.jpg)
+![tidbitmap_structure.svg](./attachments/tidbitmap_structure.svg)
 
 ---
 
@@ -190,7 +190,7 @@ Hash Join  (cost=184.00..2910.45 rows=40000 width=72) (actual time=2.410..18.920
 
 |             Dalibo PEV2 Plan Visualization              |                Node Start/End Execution Timeline                |
 | :-----------------------------------------------------: | :-------------------------------------------------------------: |
-| ![hash_join_pev2.png](./attachments/hash_join_pev2.png) | ![hash_join_timeline.jpg](./attachments/hash_join_timeline.jpg) |
+| ![hash_join_pev2.png](./attachments/hash_join_pev2.png) | ![hash_join_timeline.svg](./attachments/hash_join_timeline.svg) |
 
 - **Step 1 — Build Phase (Inner child: `Hash` ← `customers c`)**: Reads the smaller `customers` table (`5,000` rows in `1.120 ms`) and hashes `c.id` into an in-memory hash table (`2.341 ms` total).
   - `Buckets: 8192`: Power-of-2 bucket array sized for `5,000` rows (keeps hash collisions low).
@@ -220,7 +220,7 @@ Expensive queries often spend most of their time _above_ the scan nodes in sorti
   - `HashAggregate`: Groups unsorted rows in a hash table; fast, but can spill to disk (`Disk Usage: ...kB`, PG 13+) if distinct groups exceed `work_mem`.
   - `GroupAggregate`: Streams pre-sorted rows in constant $O(1)$ memory; ideal when an index already matches `GROUP BY`.
 
-![sort_and_aggregate_nodes.jpg](./attachments/sort_and_aggregate_nodes.jpg)
+![sort_and_aggregate_nodes.svg](./attachments/sort_and_aggregate_nodes.svg)
 
 - **`InitPlan` vs. `SubPlan`**:
   - **`InitPlan`** (uncorrelated subquery): Evaluated **once** before the main query runs—usually cheap.

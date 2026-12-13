@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 632" width="1280" height="632">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="left-clip"><rect x="40" y="114" width="620" height="484" rx="12"/></clipPath>
+    <clipPath id="right-clip"><rect x="684" y="114" width="556" height="484" rx="12"/></clipPath>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#64748B"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="632" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Multidimensional Aggregations: GROUPING SETS, ROLLUP &amp; CUBE</text>
+  <rect x="346" y="64" width="588" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Single-Pass Hierarchical Subtotals vs. Full Combinatorial Cross-Tabs</text>
+
+  <!-- ==================== LEFT CARD: ROLLUP PYRAMID ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="620" height="484" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-clip)">
+    <rect x="40" y="114" width="620" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="66" y="150" class="sans" font-size="16" font-weight="700" fill="#0F172A">
+    <tspan class="mono" font-size="14.5" fill="#1D4ED8">ROLLUP (Year, Region, Department)</tspan>
+    <tspan> — 4 Hierarchical Levels</tspan>
+  </text>
+
+  <!-- Level 1: Grand Total (Purple) -->
+  <rect x="196" y="172" width="308" height="60" rx="10" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.5"/>
+  <rect x="208" y="182" width="58" height="20" rx="10" fill="#7C3AED"/>
+  <text x="237" y="196" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#FFFFFF">Level 1</text>
+  <text x="276" y="197" class="sans" font-size="13.5" font-weight="700" fill="#5B21B6">Grand Total: <tspan class="mono" font-size="13">()</tspan></text>
+  <text x="350" y="219" text-anchor="middle" class="sans" font-size="12" fill="#6D28D9">1 summary row across all years</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="350" y1="232" x2="350" y2="254" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Level 2: Year Total (Blue) -->
+  <rect x="150" y="256" width="400" height="60" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <rect x="164" y="266" width="58" height="20" rx="10" fill="#2563EB"/>
+  <text x="193" y="280" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#FFFFFF">Level 2</text>
+  <text x="232" y="281" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">Year Total: <tspan class="mono" font-size="13">(Year)</tspan></text>
+  <text x="350" y="303" text-anchor="middle" class="sans" font-size="12" fill="#1D4ED8">Subtotal per year</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="350" y1="316" x2="350" y2="338" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Level 3: Regional Subtotal (Teal/Cyan) -->
+  <rect x="106" y="340" width="488" height="60" rx="10" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.5"/>
+  <rect x="120" y="350" width="58" height="20" rx="10" fill="#0891B2"/>
+  <text x="149" y="364" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#FFFFFF">Level 3</text>
+  <text x="188" y="365" class="sans" font-size="13.5" font-weight="700" fill="#155E75">Regional Subtotal: <tspan class="mono" font-size="13">(Year, Region)</tspan></text>
+  <text x="350" y="387" text-anchor="middle" class="sans" font-size="12" fill="#0E7490">Subtotal per year &amp; region</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="350" y1="400" x2="350" y2="422" stroke="#64748B" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Level 4: Detailed Grain (Green) -->
+  <rect x="66" y="424" width="568" height="60" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <rect x="80" y="434" width="58" height="20" rx="10" fill="#10B981"/>
+  <text x="109" y="448" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#FFFFFF">Level 4</text>
+  <text x="148" y="449" class="sans" font-size="13.5" font-weight="700" fill="#065F46">Detailed Grain: <tspan class="mono" font-size="13">(Year, Region, Department)</tspan></text>
+  <text x="350" y="471" text-anchor="middle" class="sans" font-size="12" fill="#047857">Finest group grain (base detail rows)</text>
+
+  <!-- Bottom Left Pill -->
+  <rect x="66" y="512" width="568" height="58" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="350" y="537" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#1E40AF">N columns → N + 1 grouping sets (strict prefix hierarchy)</text>
+  <text x="350" y="557" text-anchor="middle" class="sans" font-size="12" fill="#334155">Computed in a single scan — avoids 4 separate queries joined by UNION ALL</text>
+
+  <!-- ==================== RIGHT CARD: CLAUSE COMPARISON ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="684" y="114" width="556" height="484" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-clip)">
+    <rect x="684" y="114" width="556" height="5" fill="#F59E0B"/>
+  </g>
+
+  <text x="710" y="150" class="sans" font-size="16" font-weight="700" fill="#0F172A">How GROUPING SETS, ROLLUP &amp; CUBE Relate (for <tspan class="mono" font-size="14.5" fill="#B45309">a, b</tspan>)</text>
+
+  <!-- Sub-card 1: GROUPING SETS -->
+  <rect x="710" y="172" width="504" height="98" rx="10" fill="#F8FAFC" stroke="#BFDBFE" stroke-width="1.3"/>
+  <text x="728" y="198" class="mono" font-size="13.5" font-weight="700" fill="#1E40AF">GROUPING SETS ((a), (b))</text>
+  <rect x="1076" y="182" width="122" height="22" rx="11" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="1137" y="197" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#1D4ED8">Explicit Sets Only</text>
+  <text x="728" y="220" class="sans" font-size="12" fill="#475569">Generates only the exact custom combinations listed (non-hierarchical):</text>
+  <rect x="728" y="232" width="56" height="26" rx="6" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="756" y="249" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#1E40AF">(a)</text>
+  <rect x="794" y="232" width="56" height="26" rx="6" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="822" y="249" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#1E40AF">(b)</text>
+  <text x="866" y="249" class="sans" font-size="12" font-weight="600" fill="#64748B">→ 2 custom sets</text>
+
+  <!-- Sub-card 2: ROLLUP -->
+  <rect x="710" y="284" width="504" height="98" rx="10" fill="#F8FAFC" stroke="#A7F3D0" stroke-width="1.3"/>
+  <text x="728" y="310" class="mono" font-size="13.5" font-weight="700" fill="#065F46">ROLLUP (a, b)</text>
+  <rect x="1076" y="294" width="122" height="22" rx="11" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="1137" y="309" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#047857">N + 1 = 3 Sets</text>
+  <text x="728" y="332" class="sans" font-size="12" fill="#475569">Prefix hierarchy for drill-downs (drops columns right-to-left):</text>
+  <rect x="728" y="344" width="76" height="26" rx="6" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="766" y="361" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#065F46">(a, b)</text>
+  <text x="814" y="361" text-anchor="middle" class="sans" font-size="13" fill="#64748B">→</text>
+  <rect x="826" y="344" width="56" height="26" rx="6" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="854" y="361" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#065F46">(a)</text>
+  <text x="892" y="361" text-anchor="middle" class="sans" font-size="13" fill="#64748B">→</text>
+  <rect x="904" y="344" width="50" height="26" rx="6" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="929" y="361" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#065F46">()</text>
+  <text x="970" y="361" class="sans" font-size="12" font-weight="600" fill="#64748B">→ 3 prefix sets</text>
+
+  <!-- Sub-card 3: CUBE -->
+  <rect x="710" y="396" width="504" height="98" rx="10" fill="#F8FAFC" stroke="#DDD6FE" stroke-width="1.3"/>
+  <text x="728" y="422" class="mono" font-size="13.5" font-weight="700" fill="#5B21B6">CUBE (a, b)</text>
+  <rect x="1076" y="406" width="122" height="22" rx="11" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1"/>
+  <text x="1137" y="421" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#6D28D9">2<tspan baseline-shift="super" font-size="8">N</tspan> = 4 Sets</text>
+  <text x="728" y="444" class="sans" font-size="12" fill="#475569">All 2<tspan baseline-shift="super" font-size="8.5">N</tspan> mathematical combinations (full OLAP cross-tabulation):</text>
+  <rect x="728" y="456" width="76" height="26" rx="6" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.2"/>
+  <text x="766" y="473" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#5B21B6">(a, b)</text>
+  <rect x="814" y="456" width="56" height="26" rx="6" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.2"/>
+  <text x="842" y="473" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#5B21B6">(a)</text>
+  <rect x="880" y="456" width="56" height="26" rx="6" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.2"/>
+  <text x="908" y="473" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#5B21B6">(b)</text>
+  <rect x="946" y="456" width="50" height="26" rx="6" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.2"/>
+  <text x="971" y="473" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#5B21B6">()</text>
+  <text x="1012" y="473" class="sans" font-size="12" font-weight="600" fill="#64748B">→ 4 full sets</text>
+
+  <!-- Bottom Right Amber Pill -->
+  <rect x="710" y="512" width="504" height="58" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="962" y="537" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#92400E">Use <tspan class="mono" font-size="11.5" fill="#B45309">GROUPING(col)</tspan> to distinguish subtotal NULLs from real NULL data</text>
+  <text x="962" y="557" text-anchor="middle" class="sans" font-size="11.5" fill="#78350F">Returns <tspan class="mono" font-weight="700">0</tspan> for a natural group column  •  Returns <tspan class="mono" font-weight="700">1</tspan> for an aggregated super-row</text>
+</svg>

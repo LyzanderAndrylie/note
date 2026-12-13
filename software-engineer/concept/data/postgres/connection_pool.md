@@ -72,22 +72,7 @@ Opening a new database connection for every request is **expensive**. In client-
 
 ### Lifecycle Comparison: Without vs. With Connection Pooling
 
-```mermaid
-flowchart TD
-    subgraph WithoutPool ["Without Connection Pooling"]
-        R1["Many Client Requests"] --> O1["Open Connection (Expensive OS Fork / TLS)"]
-        O1 --> U1["Use Connection (Execute Query)"]
-        U1 --> C1["Close Connection (Expensive Teardown)"]
-        C1 --> DB1[("PostgreSQL Database")]
-    end
-
-    subgraph WithPool ["With Connection Pooling"]
-        R2["Many Client Requests"] --> G2["Get from Pool (Fast / Pre-established)"]
-        G2 --> U2["Use Connection (Execute Query)"]
-        U2 --> Ret2["Return to Pool (Reused / Kept Alive)"]
-        Ret2 --> DB2[("PostgreSQL Database")]
-    end
-```
+![connection_pool_lifecycle.svg](./attachments/connection_pool_lifecycle.svg)
 
 ### How Connection Pooling Works
 
@@ -126,29 +111,7 @@ flowchart LR
 
 To protect PostgreSQL from process overload, an external **connection pooler** is deployed between application services and the database:
 
-```mermaid
-graph TD
-    subgraph App Layer ["Application Pods (Kubernetes / ECS)"]
-        A1[Pod 1]
-        A2[Pod 2]
-        A3[Pod 3]
-        A4[Pod ... 500]
-    end
-
-    subgraph Pooler ["Connection Pooler (PgBouncer / AWS RDS Proxy)"]
-        PB["Lightweight Async Event Loop (epoll)<br/>Holds 10,000+ client sockets open<br/>(Negligible RAM footprint)"]
-    end
-
-    subgraph Database ["PostgreSQL Instance"]
-        PG["Fixed Pool of 50–100 Real Backend Processes<br/>Max throughput, 0 context-switch thrashing"]
-    end
-
-    A1 -->|Maintain open socket| PB
-    A2 -->|Maintain open socket| PB
-    A3 -->|Maintain open socket| PB
-    A4 -->|Maintain open socket| PB
-    PB -->|Multiplex queries into| PG
-```
+![connection_pool_multiplexing.svg](./attachments/connection_pool_multiplexing.svg)
 
 ### How PgBouncer Works
 

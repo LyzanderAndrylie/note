@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Dec 6, 2026                |
-| Last Updated  | Dec 12, 2026               |
+| Last Updated  | Dec 13, 2026               |
 
 ## References
 
@@ -95,7 +95,7 @@ flowchart TD
 
 The default and most versatile index type in PostgreSQL, implemented as a **Lehman-Yao high-concurrency B+-Tree**.
 
-![btree_index.jpg](./attachments/btree_index.jpg)
+![btree_index.svg](./attachments/btree_index.svg)
 
 - **How It Works**: Internal nodes store separator keys for $O(\log N)$ tree descent; leaf pages are doubly linked so PostgreSQL can scan ranges forward or backward sequentially without re-descending the tree. Sibling right-links let readers traverse safely during concurrent page splits without holding heavy locks.
 - **Deduplication (PostgreSQL 13+)**: Repeated identical keys in leaf pages are automatically merged into compact posting lists, dramatically reducing index size for low-cardinality columns (e.g., `status`, `country_code`).
@@ -121,7 +121,7 @@ CREATE INDEX idx_users_username_prefix ON users (username text_pattern_ops);
 
 When querying or enforcing uniqueness on a **known scalar field** inside a `jsonb` column, a **B-Tree expression index** is much smaller and faster than a GIN index—and unlocks capabilities GIN does not support (`UNIQUE` constraints, `ON CONFLICT`, range comparisons `<`/`>`, and `ORDER BY`; see [json.md](./json.md)).
 
-![btree_json_expression_index.jpg](./attachments/btree_json_expression_index.jpg)
+![btree_json_expression_index.svg](./attachments/btree_json_expression_index.svg)
 
 - **How It Works**: On every `INSERT`/`UPDATE`, PostgreSQL evaluates the `IMMUTABLE` extraction expression (e.g., `(payload ->> 'external_id')`) and stores only that scalar value in a standard B-Tree.
 - **Exact Expression Requirement**: Queries and `ON CONFLICT` targets must repeat the **exact** indexed expression (double parentheses are required around expressions in `CREATE INDEX`).
@@ -149,7 +149,7 @@ CREATE INDEX idx_events_amount
 
 Stores only a **32-bit hash code** of the indexed value alongside the heap `ctid`, organized into hash buckets.
 
-![hash_index.jpg](./attachments/hash_index.jpg)
+![hash_index.svg](./attachments/hash_index.svg)
 
 - **How It Works**: Evaluates the hash function on the lookup constant, jumps directly to the bucket, and compares 32-bit hash codes. Because the index does **not** store the original column value (only `(32-bit hash, ctid)`) and two different values can collide on a 32-bit hash, PostgreSQL **always fetches the target heap page into `shared_buffers`** to recheck the actual column value and verify MVCC visibility (`xmin`/`xmax`)—which is why `Index-Only Scan` is never supported.
 - **Strengths**: Smaller index footprint and faster lookups than B-Tree when indexing **very wide values** (e.g., 2 KB URLs or long tokens) queried strictly with `=`.
@@ -171,13 +171,13 @@ SELECT id FROM short_links WHERE original_url = 'https://example.com/very/long/p
 
 An **inverted index** designed for columns whose values are composite containers of multiple searchable elements.
 
-![gin_index.jpg](./attachments/gin_index.jpg)
+![gin_index.svg](./attachments/gin_index.svg)
 
 - **How It Works**: Decomposes each row's value into individual elements (JSON keys/values, array items, text lexemes, or 3-character trigrams). An **Entry B-Tree** stores unique sorted keys, and each leaf entry maps its key to sorted, varbyte-compressed heap `ctid`s:
   - **Posting List (inline)**: When a key matches few rows, its `ctid` list is stored directly inside the Entry B-Tree leaf tuple.
   - **Posting Tree (separate B-Tree of `ctid`s)**: When a high-frequency key's posting list exceeds ~1/3 of an 8 KB page (~2.7 KB), GIN promotes it into its own B-Tree keyed by `ctid` and stores a root block pointer in the Entry B-Tree leaf.
 
-![gin_tree_structure.jpg](./attachments/gin_tree_structure.jpg)
+![gin_tree_structure.svg](./attachments/gin_tree_structure.svg)
 
 - **Read vs. Write Trade-Off**:
   - **Reads**: Extremely fast for containment (`@>`), array overlap (`&&`), full-text (`@@`), and substring matching (`LIKE '%term%'` via `pg_trgm`).
@@ -187,7 +187,7 @@ An **inverted index** designed for columns whose values are composite containers
   - `jsonb_ops` (default): Indexes every key and scalar value separately; supports `@>`, `?`, `?|`, `?&`, `@?`, `@@`. Containment queries intersect posting lists for each key/value and recheck the heap (since nesting structure is not stored in the index).
   - `jsonb_path_ops`: Hashes full root-to-value paths into a single entry; typically 20–50% smaller and faster for `@>`, `@?`, `@@` (single hash lookup + heap recheck for collisions), but does **not** support key-existence (`?`, `?|`, `?&`).
 
-![gin_jsonb_index.jpg](./attachments/gin_jsonb_index.jpg)
+![gin_jsonb_index.svg](./attachments/gin_jsonb_index.svg)
 
 ```sql
 -- 1a. JSONB default GIN index (jsonb_ops): supports both containment (@>) and key existence (?)
@@ -219,7 +219,7 @@ CREATE INDEX idx_products_name_trgm ON products USING gin (name gin_trgm_ops);
 
 A balanced, extensible tree framework for data that lacks a strict 1D linear sort order (2D geometry, intervals, sets, similarity).
 
-![gist_index.jpg](./attachments/gist_index.jpg)
+![gist_index.svg](./attachments/gist_index.svg)
 
 - **How It Works**: Internal nodes store a **bounding predicate** (such as a minimum bounding rectangle for coordinates or a union interval for ranges) that encloses all keys in its subtree. Because sibling bounding boxes can overlap, a search may descend multiple branches and often produces **lossy** candidates that require a heap recheck.
 - **Exclusive Superpowers**:
@@ -251,7 +251,7 @@ SELECT id, name FROM stores ORDER BY location <-> point(106.8456, -6.2088) LIMIT
 
 A framework for **non-balanced**, disk-based trees that recursively partition the search space into **non-overlapping** regions (quad-trees, k-d trees, radix/prefix trees).
 
-![spgist_index.jpg](./attachments/spgist_index.jpg)
+![spgist_index.svg](./attachments/spgist_index.svg)
 
 - **How It Works**: Unlike GiST—where sibling bounding boxes may overlap—SP-GiST divides space cleanly so a lookup follows a single deterministic path, avoiding redundant branch exploration on skewed or clustered data.
 - **Best Use Cases**:
@@ -272,7 +272,7 @@ SELECT * FROM access_logs WHERE client_ip << inet '10.20.0.0/16';
 
 Stores only lightweight **summary metadata** (default: `min` and `max` values) for contiguous groups of heap pages rather than indexing individual rows.
 
-![brin_index.jpg](./attachments/brin_index.jpg)
+![brin_index.svg](./attachments/brin_index.svg)
 
 - **How It Works**: Groups physical heap pages into fixed blocks controlled by `pages_per_range` (default `128` pages = `1 MB` of table data). When querying `WHERE created_at >= '2026-12-01'`, PostgreSQL skips every page range whose `[min, max]` interval cannot match and uses a **Bitmap Index Scan** + **Bitmap Heap Scan** to scan only the remaining candidate blocks.
 - **Size & Write Advantage**: For a 100 GB append-only log table, a B-Tree on `created_at` can exceed 2–4 GB, whereas a BRIN index is often **< 100 KB** with almost zero insert overhead.
@@ -322,7 +322,7 @@ A composite B-Tree index on `(a, b, c)` sorts entries lexicographically: first b
   - Single-column B-Trees can be scanned backward (`Index Scan Backward`) at the same speed as forward, so `DESC` is unnecessary on single-column indexes.
   - Direction **does matter** on composite indexes with mixed sort orders (e.g., `ORDER BY tenant_id ASC, created_at DESC`).
 
-![composite_esr_rule.jpg](./attachments/composite_esr_rule.jpg)
+![composite_esr_rule.svg](./attachments/composite_esr_rule.svg)
 
 ```sql
 -- Target query:
@@ -421,7 +421,7 @@ Creating, rebuilding, or leaving unused indexes in production directly impacts a
       2. _Phase 2 (Catch-Up Scan)_: Waits for transactions that started _before_ `indisready = true` (and didn't update the index) to finish, then performs a **second full table scan** to insert any tuples modified during Phase 1.
       3. _Phase 3 (Snapshot Wait)_: Waits for all transactions holding snapshots older than Phase 2 to finish before marking `indisvalid = true`, ensuring an older snapshot cannot scan an index that omitted tuples deleted before Phase 2 (e.g., a row inserted after Phase 1 and deleted before Phase 2 is skipped by Scan 2's MVCC snapshot, yet must still be visible to an older `REPEATABLE READ` transaction).
 
-      ![create_index_concurrently.jpg](./attachments/create_index_concurrently.jpg)
+      ![create_index_concurrently.svg](./attachments/create_index_concurrently.svg)
 
     - **Why It Cannot Run Inside `BEGIN ... COMMIT`**: PostgreSQL must commit each phase's catalog update (`indisready`, `indisvalid`) in separate internal transactions so other sessions can observe the index and start maintaining it mid-build. An explicit transaction block hides uncommitted catalog changes from other sessions until final commit (so migration tools like Flyway, Prisma, or Rails must disable transaction wrapping for concurrent index migrations).
     - **Operational Trade-Offs**: Two full table scans mean longer build time and higher CPU/I/O, and any **long-running transaction** in the same database (even an `IDLE IN TRANSACTION` session or slow `SELECT`/`pg_dump`) can stall the wait phases indefinitely.
@@ -436,7 +436,7 @@ Creating, rebuilding, or leaving unused indexes in production directly impacts a
     - **Disk headroom**: Temporarily requires up to **2× index size** while the bloated index and `_ccnew` coexist.
     - **Failed rebuild cleanup**: An interrupted `REINDEX CONCURRENTLY` leaves behind an `INVALID` `<idx_name>_ccnew` (failed before swap—original index is still healthy) or `<idx_name>_ccold` (failed after swap—new index is already live). Drop the leftover `INVALID` index with `DROP INDEX CONCURRENTLY` and retry if it was `_ccnew`.
 
-  ![reindex_index_concurrently.jpg](./attachments/reindex_index_concurrently.jpg)
+  ![reindex_index_concurrently.svg](./attachments/reindex_index_concurrently.svg)
 
 - **Auditing Unused & Bloated Indexes**: Every unused index wastes disk, pollutes `shared_buffers`, generates WAL, and blocks HOT updates. Periodically audit `pg_stat_user_indexes` (after sufficient uptime to include weekly/monthly batch jobs, and never drop `UNIQUE` or foreign-key-supporting indexes without checking constraints).
 

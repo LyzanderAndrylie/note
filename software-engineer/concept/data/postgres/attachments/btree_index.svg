@@ -1,0 +1,265 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 724" width="1280" height="724">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="node-shadow" x="-4%" y="-4%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+    <clipPath id="card1-clip">
+      <rect x="40" y="112" width="1200" height="432" rx="12"/>
+    </clipPath>
+    <clipPath id="card2-clip">
+      <rect x="40" y="576" width="1200" height="122" rx="12"/>
+    </clipPath>
+    <clipPath id="root-clip">
+      <rect x="628" y="138" width="220" height="54" rx="9"/>
+    </clipPath>
+    <clipPath id="int1-clip">
+      <rect x="295" y="246" width="170" height="54" rx="9"/>
+    </clipPath>
+    <clipPath id="int2-clip">
+      <rect x="643" y="246" width="190" height="54" rx="9"/>
+    </clipPath>
+    <clipPath id="int3-clip">
+      <rect x="1005" y="246" width="170" height="54" rx="9"/>
+    </clipPath>
+    <clipPath id="leaf1-clip">
+      <rect x="245" y="384" width="192" height="108" rx="9"/>
+    </clipPath>
+    <clipPath id="leaf2-clip">
+      <rect x="475" y="384" width="258" height="108" rx="9"/>
+    </clipPath>
+    <clipPath id="leaf3-clip">
+      <rect x="771" y="384" width="202" height="108" rx="9"/>
+    </clipPath>
+    <clipPath id="leaf4-clip">
+      <rect x="1011" y="384" width="202" height="108" rx="9"/>
+    </clipPath>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3B82F6"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#16A34A"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="724" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="46" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">PostgreSQL B-Tree Index (Lehman-Yao B+-Tree)</text>
+  <rect x="390" y="62" width="500" height="32" rx="16" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="83" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">
+    <tspan>Query: </tspan>
+    <tspan class="mono" font-size="13" font-weight="600" fill="#0F172A">WHERE id = 42  (or BETWEEN 35 AND 50)</tspan>
+  </text>
+
+  <!-- ==================== CARD 1: B-TREE INDEX STRUCTURE ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="112" width="1200" height="432" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card1-clip)">
+    <rect x="40" y="112" width="1200" height="5" fill="#2563EB"/>
+  </g>
+
+  <!-- Subtle Horizontal Level Dividers -->
+  <line x1="66" y1="220" x2="1214" y2="220" stroke="#F1F5F9" stroke-width="1"/>
+  <line x1="66" y1="336" x2="1214" y2="336" stroke="#F1F5F9" stroke-width="1"/>
+
+  <!-- Left Level Labels -->
+  <text x="68" y="160" class="sans" font-size="14" font-weight="700" fill="#0F172A">Level 1:</text>
+  <text x="68" y="180" class="sans" font-size="13.5" font-weight="500" fill="#475569">Root Page</text>
+
+  <text x="68" y="268" class="sans" font-size="14" font-weight="700" fill="#0F172A">Level 2:</text>
+  <text x="68" y="288" class="sans" font-size="13.5" font-weight="500" fill="#475569">Internal Pages</text>
+
+  <text x="68" y="420" class="sans" font-size="14" font-weight="700" fill="#0F172A">Level 3:</text>
+  <text x="68" y="440" class="sans" font-size="13.5" font-weight="500" fill="#475569">Doubly-Linked</text>
+  <text x="68" y="459" class="sans" font-size="13.5" font-weight="500" fill="#475569">Leaf Pages</text>
+
+  <!-- Connectors: Level 1 -> Level 2 -->
+  <!-- Left (< 40) -->
+  <path d="M 656 192 V 210 Q 656 218 648 218 H 388 Q 380 218 380 226 V 242" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <rect x="492" y="206" width="54" height="22" rx="11" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="519" y="221" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#475569">&lt; 40</text>
+
+  <!-- Middle (40..79) Highlighted Green -->
+  <path d="M 738 192 V 242" fill="none" stroke="#16A34A" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <rect x="708" y="204" width="60" height="22" rx="11" fill="#DCFCE7" stroke="#16A34A" stroke-width="1"/>
+  <text x="738" y="219" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#15803D">40..79</text>
+
+  <!-- Right (>= 80) -->
+  <path d="M 820 192 V 210 Q 820 218 828 218 H 1082 Q 1090 218 1090 226 V 242" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <rect x="932" y="206" width="56" height="22" rx="11" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="960" y="221" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#475569">&gt;= 80</text>
+
+  <!-- Level 1: Root Page -->
+  <g filter="url(#node-shadow)">
+    <rect x="628" y="138" width="220" height="54" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <g clip-path="url(#root-clip)">
+    <rect x="628" y="138" width="220" height="5" fill="#2563EB"/>
+  </g>
+  <text x="738" y="173" text-anchor="middle" class="mono" font-size="18" font-weight="700" fill="#0F172A">[ 40 | 80 ]</text>
+
+  <!-- Connectors: Level 2 -> Level 3 -->
+  <!-- Left Internal [25] -> Leaf 1 -->
+  <path d="M 380 300 V 326 Q 380 334 372 334 H 349 Q 341 334 341 342 V 380" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <rect x="275" y="344" width="54" height="22" rx="11" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="302" y="359" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#475569">&lt; 25</text>
+
+  <!-- Middle Internal [55] -> Leaf 2 (GREEN HIT PATH) -->
+  <path d="M 702 300 V 324 Q 702 332 694 332 H 612 Q 604 332 604 340 V 380" fill="none" stroke="#16A34A" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <rect x="536" y="344" width="54" height="22" rx="11" fill="#DCFCE7" stroke="#16A34A" stroke-width="1"/>
+  <text x="563" y="359" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#15803D">&lt; 55</text>
+
+  <!-- Middle Internal [55] -> Leaf 3 -->
+  <path d="M 774 300 V 324 Q 774 332 782 332 H 864 Q 872 332 872 340 V 380" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <rect x="884" y="344" width="54" height="22" rx="11" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="911" y="359" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#475569">&gt;= 55</text>
+
+  <!-- Right Internal [90] -> Leaf 4 -->
+  <path d="M 1090 300 V 326 Q 1090 334 1098 334 H 1104 Q 1112 334 1112 342 V 380" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Level 2: Internal Pages -->
+  <!-- Left [ 25 ] -->
+  <g filter="url(#node-shadow)">
+    <rect x="295" y="246" width="170" height="54" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <g clip-path="url(#int1-clip)">
+    <rect x="295" y="246" width="170" height="5" fill="#2563EB"/>
+  </g>
+  <text x="380" y="281" text-anchor="middle" class="mono" font-size="17.5" font-weight="700" fill="#0F172A">[ 25 ]</text>
+
+  <!-- Middle [ 55 ] Highlighted Green -->
+  <g filter="url(#node-shadow)">
+    <rect x="643" y="246" width="190" height="54" rx="9" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  </g>
+  <g clip-path="url(#int2-clip)">
+    <rect x="643" y="246" width="190" height="5" fill="#16A34A"/>
+  </g>
+  <text x="738" y="281" text-anchor="middle" class="mono" font-size="17.5" font-weight="700" fill="#14532D">[ 55 ]</text>
+
+  <!-- Right [ 90 ] -->
+  <g filter="url(#node-shadow)">
+    <rect x="1005" y="246" width="170" height="54" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <g clip-path="url(#int3-clip)">
+    <rect x="1005" y="246" width="170" height="5" fill="#2563EB"/>
+  </g>
+  <text x="1090" y="281" text-anchor="middle" class="mono" font-size="17.5" font-weight="700" fill="#0F172A">[ 90 ]</text>
+
+  <!-- Level 3: Doubly-Linked Leaf Pages -->
+  <!-- Leaf 1 -->
+  <g filter="url(#node-shadow)">
+    <rect x="245" y="384" width="192" height="108" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <g clip-path="url(#leaf1-clip)">
+    <rect x="245" y="384" width="192" height="5" fill="#2563EB"/>
+  </g>
+  <text x="341" y="428" text-anchor="middle" class="mono" font-size="14" font-weight="500" fill="#1E293B">10 → (p2,1)</text>
+  <text x="341" y="460" text-anchor="middle" class="mono" font-size="14" font-weight="500" fill="#1E293B">20 → (p7,4)</text>
+
+  <!-- Sibling Pointers 1 <-> 2 -->
+  <line x1="441" y1="431" x2="469" y2="431" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+  <line x1="471" y1="447" x2="443" y2="447" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Leaf 2 (GREEN HIT) -->
+  <g filter="url(#node-shadow)">
+    <rect x="475" y="384" width="258" height="108" rx="9" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  </g>
+  <g clip-path="url(#leaf2-clip)">
+    <rect x="475" y="384" width="258" height="5" fill="#16A34A"/>
+  </g>
+  <text x="604" y="416" text-anchor="middle" class="mono" font-size="13.5" font-weight="500" fill="#166534">40 → (p5,2)</text>
+  <rect x="488" y="426" width="232" height="28" rx="6" fill="#BBF7D0" stroke="#16A34A" stroke-width="1"/>
+  <text x="604" y="445" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#14532D">42 → (p12,3) [HIT]</text>
+  <text x="604" y="476" text-anchor="middle" class="mono" font-size="13.5" font-weight="500" fill="#166534">50 → (p3,1)</text>
+
+  <!-- Sibling Pointers 2 <-> 3 -->
+  <line x1="737" y1="431" x2="765" y2="431" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+  <line x1="767" y1="447" x2="739" y2="447" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Leaf 3 -->
+  <g filter="url(#node-shadow)">
+    <rect x="771" y="384" width="202" height="108" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <g clip-path="url(#leaf3-clip)">
+    <rect x="771" y="384" width="202" height="5" fill="#2563EB"/>
+  </g>
+  <text x="872" y="428" text-anchor="middle" class="mono" font-size="14" font-weight="500" fill="#1E293B">60 → (p9,2)</text>
+  <text x="872" y="460" text-anchor="middle" class="mono" font-size="14" font-weight="500" fill="#1E293B">75 → (p1,6)</text>
+
+  <!-- Sibling Pointers 3 <-> 4 -->
+  <line x1="977" y1="431" x2="1005" y2="431" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+  <line x1="1007" y1="447" x2="979" y2="447" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- Leaf 4 -->
+  <g filter="url(#node-shadow)">
+    <rect x="1011" y="384" width="202" height="108" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <g clip-path="url(#leaf4-clip)">
+    <rect x="1011" y="384" width="202" height="5" fill="#2563EB"/>
+  </g>
+  <text x="1112" y="428" text-anchor="middle" class="mono" font-size="14" font-weight="500" fill="#1E293B">85 → (p4,3)</text>
+  <text x="1112" y="460" text-anchor="middle" class="mono" font-size="14" font-weight="500" fill="#1E293B">99 → (p8,1)</text>
+
+  <!-- Sibling Pointers Annotation Pill (cleanly positioned inside Card 1 bottom-right) -->
+  <rect x="778" y="506" width="428" height="26" rx="13" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="992" y="523" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#1E40AF">⇄ Sibling Pointers (Fast Range Scan &amp; Concurrency)</text>
+
+  <!-- ==================== CARD 2: 8 KB HEAP PAGES ON DISK ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="576" width="1200" height="122" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card2-clip)">
+    <rect x="40" y="576" width="1200" height="5" fill="#10B981"/>
+  </g>
+
+  <!-- Left Label -->
+  <text x="68" y="632" class="sans" font-size="14" font-weight="700" fill="#0F172A">8 KB Heap</text>
+  <text x="68" y="652" class="sans" font-size="13.5" font-weight="500" fill="#475569">Pages on Disk</text>
+
+  <!-- Heap Pages -->
+  <!-- Page 2 -->
+  <rect x="245" y="601" width="156" height="76" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="323" y="644" text-anchor="middle" class="sans" font-size="15" font-weight="600" fill="#334155">Page 2</text>
+
+  <!-- Page 5 -->
+  <rect x="419" y="601" width="156" height="76" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="497" y="644" text-anchor="middle" class="sans" font-size="15" font-weight="600" fill="#334155">Page 5</text>
+
+  <!-- Page 12 (Highlighted Green with Slots) -->
+  <rect x="593" y="595" width="274" height="88" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="730" y="619" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#14532D">Page 12</text>
+
+  <rect x="607" y="633" width="76" height="36" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
+  <text x="645" y="656" text-anchor="middle" class="sans" font-size="13" font-weight="500" fill="#475569">Slot 1</text>
+
+  <rect x="692" y="633" width="76" height="36" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
+  <text x="730" y="656" text-anchor="middle" class="sans" font-size="13" font-weight="500" fill="#475569">Slot 2</text>
+
+  <rect x="777" y="633" width="76" height="36" rx="7" fill="#BBF7D0" stroke="#15803D" stroke-width="1.8"/>
+  <text x="815" y="656" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#14532D">Slot 3</text>
+
+  <!-- Page 9 -->
+  <rect x="885" y="601" width="156" height="76" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="963" y="644" text-anchor="middle" class="sans" font-size="15" font-weight="600" fill="#334155">Page 9</text>
+
+  <!-- Page 4 -->
+  <rect x="1059" y="601" width="154" height="76" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="1136" y="644" text-anchor="middle" class="sans" font-size="15" font-weight="600" fill="#334155">Page 4</text>
+
+  <!-- Curved Arrow: Leaf 2 -> Page 12 / Slot 3 (drawn on top of cards) -->
+  <path d="M 604 492 V 548 Q 604 558 614 558 H 720 Q 730 558 730 568 V 590" fill="none" stroke="#16A34A" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <rect x="748" y="546" width="298" height="24" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1"/>
+  <text x="897" y="562" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#065F46">ctid fetch (or skip via Visibility Map)</text>
+</svg>

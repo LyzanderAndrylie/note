@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 600" width="1280" height="600">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="card1-clip">
+      <rect x="40" y="114" width="584" height="446" rx="12"/>
+    </clipPath>
+    <clipPath id="card2-clip">
+      <rect x="656" y="114" width="584" height="446" rx="12"/>
+    </clipPath>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="600" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Composite Index: ESR Rule (Equality → Sort → Range)</text>
+  <rect x="230" y="64" width="820" height="32" rx="16" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="85" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#1E293B">WHERE tenant_id = 7 AND total &gt; 100 ORDER BY created_at DESC LIMIT 2</text>
+
+  <!-- ==================== LEFT CARD: GOOD (ESR) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="584" height="446" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card1-clip)">
+    <rect x="40" y="114" width="584" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="332" y="154" text-anchor="middle" class="sans" font-size="17.5" font-weight="700" fill="#0F172A">
+    <tspan fill="#15803D">GOOD:</tspan><tspan dx="6" class="mono" font-size="15.5">(tenant_id, created_at DESC, total)</tspan>
+  </text>
+  <text x="332" y="182" text-anchor="middle" class="sans" font-size="14.5" font-weight="600" fill="#475569">Equality → Sort → Range</text>
+
+  <!-- Leaf Entry 1: MATCH #1 -->
+  <rect x="68" y="206" width="528" height="56" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="94" y="240" class="mono" font-size="15.5" font-weight="700" fill="#14532D">(7, Nov 15, $500)</text>
+  <text x="572" y="240" text-anchor="end" class="mono" font-size="14.5" font-weight="700" fill="#15803D">[MATCH #1]</text>
+
+  <!-- Leaf Entry 2: skip -->
+  <rect x="68" y="276" width="528" height="56" rx="10" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="94" y="310" class="mono" font-size="15.5" font-weight="600" fill="#334155">(7, Nov 14, $40)</text>
+  <text x="572" y="310" text-anchor="end" class="mono" font-size="14.5" font-weight="500" fill="#64748B">[skip]</text>
+
+  <!-- Leaf Entry 3: MATCH #2 - STOP -->
+  <rect x="68" y="346" width="528" height="56" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="94" y="380" class="mono" font-size="15.5" font-weight="700" fill="#14532D">(7, Nov 12, $101)</text>
+  <text x="572" y="380" text-anchor="end" class="mono" font-size="14.5" font-weight="700" fill="#15803D">[MATCH #2 — STOP]</text>
+
+  <!-- Leaf Entry 4: not scanned -->
+  <rect x="68" y="416" width="528" height="56" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text x="94" y="450" class="mono" font-size="15.5" fill="#94A3B8">(7, Nov 01, $101)</text>
+  <text x="572" y="450" text-anchor="end" class="mono" font-size="14" fill="#94A3B8">[not scanned]</text>
+
+  <!-- Bottom Green Summary Pill -->
+  <rect x="68" y="492" width="528" height="44" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+  <text x="332" y="519" text-anchor="middle" class="sans" font-size="14.5" font-weight="600" fill="#065F46">Already sorted in leaf slice  •  No Sort node</text>
+
+  <!-- ==================== RIGHT CARD: BAD (ERS BROKEN) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="656" y="114" width="584" height="446" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card2-clip)">
+    <rect x="656" y="114" width="584" height="5" fill="#EF4444"/>
+  </g>
+
+  <text x="948" y="154" text-anchor="middle" class="sans" font-size="17.5" font-weight="700" fill="#0F172A">
+    <tspan fill="#DC2626">BAD:</tspan><tspan dx="6" class="mono" font-size="15.5">(tenant_id, total, created_at DESC)</tspan>
+  </text>
+  <text x="948" y="182" text-anchor="middle" class="sans" font-size="14.5" font-weight="600" fill="#475569">Equality → Range → Sort</text>
+
+  <!-- Leaf Entry 1 -->
+  <rect x="684" y="206" width="380" height="62" rx="10" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="874" y="243" text-anchor="middle" class="mono" font-size="15.5" font-weight="600" fill="#1E293B">(7, $101, Nov 12)</text>
+
+  <!-- Leaf Entry 2 -->
+  <rect x="684" y="286" width="380" height="62" rx="10" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="874" y="323" text-anchor="middle" class="mono" font-size="15.5" font-weight="600" fill="#1E293B">(7, $101, Nov 01)</text>
+
+  <!-- Leaf Entry 3 (Out-of-order highlight) -->
+  <rect x="684" y="368" width="380" height="90" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+  <text x="874" y="404" text-anchor="middle" class="mono" font-size="15.5" font-weight="700" fill="#991B1B">(7, $500, Nov 15)</text>
+  <text x="874" y="434" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#B91C1C">[newer date appears later!]</text>
+
+  <!-- Curved Annotation Arrow on Right (dedicated margin, zero overlap) -->
+  <path d="M 1068 317 C 1108 317, 1108 412, 1070 412" fill="none" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+  <text x="1158" y="346" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#B91C1C">Sort order</text>
+  <text x="1158" y="366" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#B91C1C">resets per</text>
+  <text x="1158" y="386" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#B91C1C">total</text>
+
+  <!-- Bottom Red Summary Pill -->
+  <rect x="684" y="492" width="528" height="44" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.4"/>
+  <text x="948" y="519" text-anchor="middle" class="sans" font-size="14.5" font-weight="600" fill="#991B1B">Broken global sort  •  Requires explicit Sort node</text>
+</svg>

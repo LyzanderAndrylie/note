@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 650" width="1280" height="650">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="node-shadow" x="-4%" y="-4%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+    <clipPath id="c1-clip"><rect x="40" y="116" width="360" height="504" rx="12"/></clipPath>
+    <clipPath id="c2-clip"><rect x="452" y="116" width="396" height="504" rx="12"/></clipPath>
+    <clipPath id="c3-clip"><rect x="900" y="116" width="340" height="504" rx="12"/></clipPath>
+    <clipPath id="row1-clip"><rect x="64" y="182" width="312" height="94" rx="10"/></clipPath>
+    <clipPath id="row2-clip"><rect x="64" y="292" width="312" height="94" rx="10"/></clipPath>
+    <clipPath id="row3-clip"><rect x="64" y="402" width="312" height="94" rx="10"/></clipPath>
+    <clipPath id="root-clip"><rect x="540" y="192" width="220" height="54" rx="9"/></clipPath>
+    <clipPath id="leafL-clip"><rect x="474" y="318" width="164" height="168" rx="10"/></clipPath>
+    <clipPath id="leafR-clip"><rect x="662" y="318" width="164" height="168" rx="10"/></clipPath>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#16A34A"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="650" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="46" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">PostgreSQL B-Tree Expression Index on JSONB</text>
+  <rect x="290" y="62" width="700" height="32" rx="16" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="83" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#1E293B">CREATE UNIQUE INDEX ON events ((payload -&gt;&gt; 'external_id'))</text>
+
+  <!-- ==================== CARD 1: JSONB HEAP ROWS ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="116" width="360" height="504" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#c1-clip)">
+    <rect x="40" y="116" width="360" height="5" fill="#2563EB"/>
+  </g>
+  <text x="220" y="156" text-anchor="middle" class="sans" font-size="17" font-weight="700" fill="#0F172A">1. JSONB Heap Rows</text>
+
+  <!-- Row 1: (p1,1) -->
+  <rect x="64" y="182" width="312" height="94" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <g clip-path="url(#row1-clip)">
+    <rect x="64" y="182" width="88" height="94" fill="#E2E8F0"/>
+    <line x1="152" y1="182" x2="152" y2="276" stroke="#CBD5E1" stroke-width="1"/>
+  </g>
+  <text x="108" y="223" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#334155">ctid</text>
+  <text x="108" y="245" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#334155">(p1,1)</text>
+  <text x="166" y="209" class="mono" font-size="13" fill="#334155">{"external_id":</text>
+  <text x="180" y="233" class="mono" font-size="13" font-weight="700" fill="#0F172A">"evt_102",</text>
+  <text x="166" y="257" class="mono" font-size="13" fill="#475569">"type": "pay"}</text>
+
+  <!-- Row 2: (p2,4) Highlighted Green -->
+  <rect x="64" y="292" width="312" height="94" rx="10" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.8"/>
+  <g clip-path="url(#row2-clip)">
+    <rect x="64" y="292" width="88" height="94" fill="#BBF7D0"/>
+    <line x1="152" y1="292" x2="152" y2="386" stroke="#16A34A" stroke-width="1.2"/>
+  </g>
+  <text x="108" y="333" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#14532D">ctid</text>
+  <text x="108" y="355" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#14532D">(p2,4)</text>
+  <text x="166" y="319" class="mono" font-size="13" fill="#166534">{"external_id":</text>
+  <text x="180" y="343" class="mono" font-size="13" font-weight="700" fill="#14532D">"evt_042",</text>
+  <text x="166" y="367" class="mono" font-size="13" fill="#166534">"type": "ship"}</text>
+
+  <!-- Row 3: (p5,2) -->
+  <rect x="64" y="402" width="312" height="94" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <g clip-path="url(#row3-clip)">
+    <rect x="64" y="402" width="88" height="94" fill="#E2E8F0"/>
+    <line x1="152" y1="402" x2="152" y2="496" stroke="#CBD5E1" stroke-width="1"/>
+  </g>
+  <text x="108" y="443" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#334155">ctid</text>
+  <text x="108" y="465" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#334155">(p5,2)</text>
+  <text x="166" y="429" class="mono" font-size="13" fill="#334155">{"external_id":</text>
+  <text x="180" y="453" class="mono" font-size="13" font-weight="700" fill="#0F172A">"evt_215",</text>
+  <text x="166" y="477" class="mono" font-size="13" fill="#475569">"type": "pay"}</text>
+
+  <!-- Bottom Amber Box -->
+  <rect x="64" y="518" width="312" height="76" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="220" y="548" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#92400E">Extract scalar key:</text>
+  <text x="220" y="574" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#78350F">payload -&gt;&gt; 'external_id'</text>
+
+  <!-- Connector Arrow 1 -> 2 -->
+  <line x1="406" y1="368" x2="444" y2="368" stroke="#64748B" stroke-width="2.2" marker-end="url(#arrow-slate)"/>
+
+  <!-- ==================== CARD 2: B-TREE ON EXTRACTED KEYS ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="452" y="116" width="396" height="504" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#c2-clip)">
+    <rect x="452" y="116" width="396" height="5" fill="#2563EB"/>
+  </g>
+  <text x="650" y="156" text-anchor="middle" class="sans" font-size="17" font-weight="700" fill="#0F172A">2. B-Tree on Extracted Keys</text>
+
+  <!-- Mini B-Tree Root -->
+  <g filter="url(#node-shadow)">
+    <rect x="540" y="192" width="220" height="54" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <g clip-path="url(#root-clip)">
+    <rect x="540" y="192" width="220" height="5" fill="#2563EB"/>
+  </g>
+  <text x="650" y="226" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#0F172A">[ "evt_102" ]</text>
+
+  <!-- Branches from Root -->
+  <path d="M 610 246 V 274 Q 610 282 602 282 H 564 Q 556 282 556 290 V 312" fill="none" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="546" y="274" text-anchor="end" class="mono" font-size="11" font-weight="600" fill="#15803D">&lt; "evt_102"</text>
+
+  <path d="M 690 246 V 274 Q 690 282 698 282 H 736 Q 744 282 744 290 V 312" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <text x="752" y="274" text-anchor="start" class="mono" font-size="11" font-weight="600" fill="#475569">&gt;= "evt_102"</text>
+
+  <!-- Left Leaf (GREEN HIT) -->
+  <g filter="url(#node-shadow)">
+    <rect x="474" y="318" width="164" height="168" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  </g>
+  <g clip-path="url(#leafL-clip)">
+    <rect x="474" y="318" width="164" height="5" fill="#16A34A"/>
+  </g>
+  <text x="556" y="376" text-anchor="middle" class="mono" font-size="15.5" font-weight="700" fill="#14532D">"evt_042"</text>
+  <text x="556" y="406" text-anchor="middle" class="mono" font-size="15" font-weight="600" fill="#166534">→ (p2,4)</text>
+  <rect x="512" y="428" width="88" height="30" rx="15" fill="#BBF7D0" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="556" y="448" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#14532D">[HIT]</text>
+
+  <!-- Right Leaf (Slate) -->
+  <g filter="url(#node-shadow)">
+    <rect x="662" y="318" width="164" height="168" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  </g>
+  <g clip-path="url(#leafR-clip)">
+    <rect x="662" y="318" width="164" height="5" fill="#2563EB"/>
+  </g>
+  <text x="744" y="362" text-anchor="middle" class="mono" font-size="14.5" font-weight="600" fill="#1E293B">"evt_102"</text>
+  <text x="744" y="386" text-anchor="middle" class="mono" font-size="14" fill="#475569">→ (p1,1)</text>
+  <line x1="684" y1="406" x2="804" y2="406" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="744" y="436" text-anchor="middle" class="mono" font-size="14.5" font-weight="600" fill="#1E293B">"evt_215"</text>
+  <text x="744" y="460" text-anchor="middle" class="mono" font-size="14" fill="#475569">→ (p5,2)</text>
+
+  <!-- Bottom Green Capability Pill -->
+  <rect x="474" y="518" width="352" height="76" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+  <text x="650" y="549" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#065F46">Supports UNIQUE, =, &lt;, &gt;, ORDER BY</text>
+  <text x="650" y="575" text-anchor="middle" class="sans" font-size="12.5" fill="#047857">Compact scalar index (unlike full-doc GIN)</text>
+
+  <!-- Connector Arrow 2 -> 3 -->
+  <line x1="854" y1="368" x2="892" y2="368" stroke="#64748B" stroke-width="2.2" marker-end="url(#arrow-slate)"/>
+
+  <!-- ==================== CARD 3: EXACT-EXPRESSION LOOKUP ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="900" y="116" width="340" height="504" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#c3-clip)">
+    <rect x="900" y="116" width="340" height="5" fill="#2563EB"/>
+  </g>
+  <text x="1070" y="156" text-anchor="middle" class="sans" font-size="17" font-weight="700" fill="#0F172A">3. Exact-Expression Lookup</text>
+
+  <!-- Query Box -->
+  <rect x="924" y="196" width="292" height="118" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.4"/>
+  <text x="1070" y="230" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#1E40AF">WHERE</text>
+  <text x="1070" y="258" text-anchor="middle" class="mono" font-size="13.5" font-weight="600" fill="#0F172A">payload -&gt;&gt; 'external_id'</text>
+  <text x="1070" y="286" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#15803D">= 'evt_042'</text>
+
+  <!-- Down Arrow -->
+  <line x1="1070" y1="314" x2="1070" y2="380" stroke="#16A34A" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+
+  <!-- Green Result Box -->
+  <rect x="924" y="388" width="292" height="98" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="1070" y="427" text-anchor="middle" class="sans" font-size="16.5" font-weight="700" fill="#15803D">Index Scan</text>
+  <text x="1070" y="459" text-anchor="middle" class="mono" font-size="15.5" font-weight="700" fill="#14532D">→ ctid (p2,4)</text>
+
+  <!-- Caption Box -->
+  <rect x="924" y="518" width="292" height="76" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="1070" y="550" text-anchor="middle" class="sans" font-size="14" font-weight="600" fill="#334155">Query must match</text>
+  <text x="1070" y="574" text-anchor="middle" class="sans" font-size="14" font-weight="600" fill="#334155">exact expression</text>
+</svg>

@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 692" width="1280" height="692">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="main-card-clip">
+      <rect x="40" y="118" width="1200" height="448" rx="12"/>
+    </clipPath>
+    <pattern id="purple-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="12" height="12" fill="#8B5CF6"/>
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#A78BFA" stroke-width="5"/>
+    </pattern>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="692" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="50" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Hash Join Execution Timeline: Start vs. End Time per Node</text>
+  <rect x="290" y="66" width="700" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="86" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">
+    <tspan class="mono" font-size="12.5" font-weight="600" fill="#1E293B">actual time = first_row..last_row (ms)</tspan>  •  Inclusive Total vs. Self Time
+  </text>
+
+  <!-- ==================== MAIN TIMELINE CARD ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="118" width="1200" height="448" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#main-card-clip)">
+    <rect x="40" y="118" width="1200" height="5" fill="#2563EB"/>
+  </g>
+
+  <!-- Left label column divider -->
+  <line x1="220" y1="123" x2="220" y2="566" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- Phase 1 & Phase 2 Top Banners -->
+  <rect x="244" y="138" width="250" height="48" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="369" y="158" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">Phase 1: Build Hash</text>
+  <text x="369" y="176" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#2563EB">(0 → 2.341 ms)</text>
+
+  <rect x="514" y="138" width="416" height="48" rx="8" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text x="722" y="158" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#065F46">Phase 2: Probe &amp; Emit Interleaved</text>
+  <text x="722" y="176" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#059669">(2.341 → 18.920 ms)</text>
+
+  <!-- Vertical Grid Lines -->
+  <line x1="244" y1="224" x2="244" y2="566" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="374" y1="224" x2="374" y2="566" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="646" y1="224" x2="646" y2="566" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="788" y1="224" x2="788" y2="566" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="930" y1="224" x2="930" y2="566" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <!-- Bold Dashed Phase Divider (2.34 ms) -->
+  <line x1="504" y1="138" x2="504" y2="196" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <line x1="504" y1="220" x2="504" y2="566" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6,4"/>
+
+  <!-- Time Axis Labels -->
+  <text x="244" y="213" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#475569">0 ms</text>
+  <text x="374" y="213" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#475569">1.12 ms</text>
+  <text x="504" y="213" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0F172A">2.34 ms</text>
+  <text x="646" y="213" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#475569">6 ms</text>
+  <text x="788" y="213" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#475569">12 ms</text>
+  <text x="930" y="213" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#475569">18.92 ms</text>
+
+  <!-- Horizontal Row Dividers -->
+  <line x1="40" y1="224" x2="1240" y2="224" stroke="#CBD5E1" stroke-width="1.2"/>
+  <line x1="40" y1="309" x2="1240" y2="309" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="40" y1="394" x2="1240" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="40" y1="479" x2="1240" y2="479" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- ==================== ROW 1: #4 SEQ SCAN (CUSTOMERS) ==================== -->
+  <text x="62" y="261" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">#4 Seq Scan</text>
+  <text x="62" y="281" class="sans" font-size="12.5" fill="#475569">customers c (Inner)</text>
+
+  <rect x="244" y="248" width="130" height="36" rx="6" fill="#3B82F6"/>
+
+  <rect x="954" y="250" width="268" height="32" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1088" y="270" text-anchor="middle" class="mono" font-size="11.5" font-weight="500" fill="#1E293B">0.008..1.120 ms | Self: 1.120 ms</text>
+
+  <!-- ==================== ROW 2: #3 HASH (BUILD TABLE) ==================== -->
+  <text x="62" y="346" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">#3 Hash</text>
+  <text x="62" y="366" class="sans" font-size="12.5" fill="#475569">Build Table (Inner)</text>
+
+  <!-- Child wait (0 -> 1.12 ms) -->
+  <path d="M 250 333 H 374 V 369 H 250 A 6 6 0 0 1 244 363 V 339 A 6 6 0 0 1 250 333 Z" fill="#BFDBFE"/>
+  <text x="309" y="355" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#1E40AF">child wait</text>
+
+  <!-- Hashing 5k rows (1.12 -> 2.34 ms) -->
+  <path d="M 374 333 H 496 A 6 6 0 0 1 502 339 V 363 A 6 6 0 0 1 496 369 H 374 Z" fill="#F59E0B"/>
+  <text x="438" y="355" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#1E293B">hashing 5k rows</text>
+
+  <!-- Amber vertical finish marker -->
+  <rect x="501.5" y="325" width="5" height="52" rx="2.5" fill="#D97706"/>
+  <text x="518" y="356" class="sans" font-size="12.5" font-weight="600" fill="#334155">1st &amp; last row: <tspan class="mono" font-size="12" fill="#0F172A">2.340..2.341 ms</tspan></text>
+
+  <rect x="954" y="335" width="268" height="32" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1088" y="355" text-anchor="middle" class="mono" font-size="11.5" font-weight="500" fill="#1E293B">2.340..2.341 ms | Self: 1.221 ms</text>
+
+  <!-- ==================== ROW 3: #2 SEQ SCAN (ORDERS) ==================== -->
+  <text x="62" y="431" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">#2 Seq Scan</text>
+  <text x="62" y="451" class="sans" font-size="12.5" fill="#475569">orders o (Outer)</text>
+
+  <!-- Purple diagonal-hatched bar -->
+  <rect x="504" y="418" width="426" height="36" rx="6" fill="url(#purple-hatch)" stroke="#7C3AED" stroke-width="1.2"/>
+  <rect x="542" y="424" width="350" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="717" y="440" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#4C1D95">6.201 ms active scan (interleaved while probing)</text>
+
+  <rect x="954" y="420" width="268" height="32" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1088" y="440" text-anchor="middle" class="mono" font-size="11.5" font-weight="500" fill="#1E293B">0.012..6.201 ms | Self: 6.201 ms</text>
+
+  <!-- ==================== ROW 4: #1 HASH JOIN (ROOT) ==================== -->
+  <text x="62" y="516" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">#1 Hash Join</text>
+  <text x="62" y="536" class="sans" font-size="12.5" fill="#475569">Root (Inclusive)</text>
+
+  <!-- Startup wait (0 -> 2.34 ms) -->
+  <rect x="244" y="503" width="260" height="36" rx="6" fill="#CBD5E1"/>
+  <text x="374" y="525" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#334155">Startup wait</text>
+
+  <!-- Emerald 1st row marker -->
+  <line x1="514" y1="493" x2="514" y2="546" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="514" cy="493" r="4" fill="#059669"/>
+  <text x="524" y="497" class="sans" font-size="11.5" font-weight="700" fill="#065F46">1st row</text>
+
+  <!-- Probe & emit active bar -->
+  <rect x="519" y="503" width="411" height="36" rx="6" fill="#10B981"/>
+  <text x="724" y="525" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#FFFFFF">Probe &amp; emit 39,850 rows (ends 18.920 ms)</text>
+
+  <rect x="954" y="505" width="268" height="32" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1088" y="525" text-anchor="middle" class="mono" font-size="11.5" font-weight="500" fill="#1E293B">2.410..18.920 ms | Self: 10.378 ms</text>
+
+  <!-- ==================== BOTTOM SUMMARY BANNER ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="588" width="1200" height="76" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  </g>
+  <text x="640" y="619" text-anchor="middle" class="sans" font-size="14" fill="#0F172A">
+    <tspan font-weight="700">Self Time Sum:</tspan>
+    <tspan class="mono" font-size="13" font-weight="600" fill="#1D4ED8"> 1.120 ms</tspan>
+    <tspan fill="#334155"> (customers) + </tspan>
+    <tspan class="mono" font-size="13" font-weight="600" fill="#B45309">1.221 ms</tspan>
+    <tspan fill="#334155"> (Hash) + </tspan>
+    <tspan class="mono" font-size="13" font-weight="600" fill="#6D28D9">6.201 ms</tspan>
+    <tspan fill="#334155"> (orders) + </tspan>
+    <tspan class="mono" font-size="13" font-weight="600" fill="#047857">10.378 ms</tspan>
+    <tspan fill="#334155"> (Hash Join) = </tspan>
+    <tspan class="mono" font-size="13.5" font-weight="700" fill="#0F172A">18.920 ms</tspan>
+    <tspan font-weight="700"> Total</tspan>
+  </text>
+  <text x="640" y="646" text-anchor="middle" class="sans" font-size="13" fill="#475569">Why orders o says 0.012..6.201 ms: EXPLAIN tracks each node's own active stopwatch, pausing while the parent Hash Join probes.</text>
+</svg>

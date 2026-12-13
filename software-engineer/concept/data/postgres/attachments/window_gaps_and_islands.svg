@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 600" width="1280" height="600">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="left-clip"><rect x="40" y="114" width="668" height="390" rx="12"/></clipPath>
+    <clipPath id="right-clip"><rect x="788" y="114" width="452" height="390" rx="12"/></clipPath>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#F59E0B"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="600" fill="#F6F8FA"/>
+
+  <!-- Main Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Gaps &amp; Islands Pattern: Detecting Consecutive Streaks</text>
+  <rect x="290" y="64" width="700" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Subtracting ROW_NUMBER() Produces a Constant Group Key for Every Contiguous Island</text>
+
+  <!-- ==================== LEFT CARD: STEP 1 ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="668" height="390" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-clip)">
+    <rect x="40" y="114" width="668" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="66" y="150" class="sans" font-size="16" font-weight="700" fill="#0F172A">Step 1: Compute Constant Group Key (<tspan class="mono" font-size="14" fill="#1D4ED8">date − ROW_NUMBER()</tspan>)</text>
+
+  <!-- Table Header (x=66..682, w=616) -->
+  <rect x="66" y="170" width="616" height="34" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="150" y="191" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">Event Date</text>
+  <text x="312" y="191" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">ROW_NUMBER()</text>
+  <text x="536" y="191" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#475569">Date − RN  (Group Key)</text>
+  <line x1="234" y1="170" x2="234" y2="204" stroke="#CBD5E1" stroke-width="1"/>
+  <line x1="390" y1="170" x2="390" y2="204" stroke="#CBD5E1" stroke-width="1"/>
+
+  <!-- Contiguous Island 1 Block (Rows 1-3) -->
+  <rect x="66" y="210" width="616" height="129" rx="8" fill="#ECFDF5" stroke="#86EFAC" stroke-width="1.3"/>
+
+  <!-- Row 1 -->
+  <text x="150" y="236" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#0F172A">2026-03-01</text>
+  <text x="312" y="236" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#334155">1</text>
+  <rect x="470" y="218" width="132" height="26" rx="13" fill="#DCFCE7" stroke="#16A34A" stroke-width="1"/>
+  <text x="536" y="235" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#15803D">2026-02-28</text>
+  <line x1="66" y1="253" x2="682" y2="253" stroke="#BBF7D0" stroke-width="1"/>
+
+  <!-- Row 2 -->
+  <text x="150" y="279" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#0F172A">2026-03-02</text>
+  <text x="312" y="279" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#334155">2</text>
+  <rect x="470" y="261" width="132" height="26" rx="13" fill="#DCFCE7" stroke="#16A34A" stroke-width="1"/>
+  <text x="536" y="278" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#15803D">2026-02-28</text>
+  <line x1="66" y1="296" x2="682" y2="296" stroke="#BBF7D0" stroke-width="1"/>
+
+  <!-- Row 3 -->
+  <text x="150" y="322" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#0F172A">2026-03-03</text>
+  <text x="312" y="322" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#334155">3</text>
+  <rect x="470" y="304" width="132" height="26" rx="13" fill="#DCFCE7" stroke="#16A34A" stroke-width="1"/>
+  <text x="536" y="321" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#15803D">2026-02-28</text>
+
+  <!-- Vertical Dividers for Island 1 -->
+  <line x1="234" y1="210" x2="234" y2="339" stroke="#BBF7D0" stroke-width="1"/>
+  <line x1="390" y1="210" x2="390" y2="339" stroke="#BBF7D0" stroke-width="1"/>
+
+  <!-- GAP Indicator Bar -->
+  <rect x="66" y="349" width="616" height="36" rx="8" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <text x="374" y="372" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#B91C1C">⚠ GAP: 2026-03-04 missing — Group Key shifts!</text>
+
+  <!-- Island 2 Row (Row 4) -->
+  <rect x="66" y="395" width="616" height="48" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="150" y="424" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#0F172A">2026-03-05</text>
+  <text x="312" y="424" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#334155">4</text>
+  <rect x="406" y="406" width="132" height="26" rx="13" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+  <text x="472" y="423" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#92400E">2026-03-01</text>
+  <rect x="550" y="407" width="114" height="24" rx="12" fill="#F59E0B"/>
+  <text x="607" y="423" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#FFFFFF">New Island!</text>
+  <line x1="234" y1="395" x2="234" y2="443" stroke="#FDE68A" stroke-width="1"/>
+  <line x1="390" y1="395" x2="390" y2="443" stroke="#FDE68A" stroke-width="1"/>
+
+  <!-- Subtle explanatory footer inside Left Card -->
+  <text x="374" y="476" text-anchor="middle" class="sans" font-size="11.5" fill="#64748B"><tspan font-weight="700" fill="#047857">Lockstep (+1d, +1 RN):</tspan> key stays <tspan class="mono" font-size="11" fill="#15803D">2026-02-28</tspan>  •  <tspan font-weight="700" fill="#B45309">Gap (+2d, +1 RN):</tspan> key shifts to <tspan class="mono" font-size="11" fill="#92400E">2026-03-01</tspan></text>
+
+  <!-- ==================== MAPPING BRACKETS & ARROWS ==================== -->
+  <!-- Green Bracket for Rows 1-3 (y=218..331, mid=274) -->
+  <path d="M 714 218 H 728 V 331 H 714" fill="none" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="728" y1="274" x2="782" y2="274" stroke="#10B981" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+
+  <!-- Amber Arrow for Row 4 (y=419) -->
+  <line x1="714" y1="419" x2="782" y2="419" stroke="#F59E0B" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+
+  <!-- ==================== RIGHT CARD: STEP 2 ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="788" y="114" width="452" height="390" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-clip)">
+    <rect x="788" y="114" width="452" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="814" y="150" class="sans" font-size="15" font-weight="700" fill="#0F172A">Step 2: <tspan class="mono" font-size="13.5" fill="#047857">GROUP BY group_key</tspan> → Formed Streaks</text>
+
+  <!-- Island / Streak 1 Box (centered at y=274, y=202..346, h=144) -->
+  <rect x="814" y="202" width="400" height="144" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/>
+  <rect x="832" y="218" width="132" height="24" rx="12" fill="#10B981"/>
+  <text x="898" y="234" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#FFFFFF">Island / Streak 1</text>
+  <rect x="1086" y="218" width="110" height="24" rx="12" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="1141" y="234" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#047857">Length: 3 days</text>
+
+  <text x="1014" y="278" text-anchor="middle" class="mono" font-size="18" font-weight="700" fill="#065F46">2026-03-01  →  2026-03-03</text>
+  <text x="1014" y="304" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#047857">Group Key: <tspan class="mono" font-size="12">2026-02-28</tspan>  •  3 consecutive rows</text>
+  <text x="1014" y="328" text-anchor="middle" class="mono" font-size="11" fill="#059669">MIN(date)='03-01', MAX(date)='03-03', COUNT(*)=3</text>
+
+  <!-- Island / Streak 2 Box (centered at y=419, y=366..472, h=106) -->
+  <rect x="814" y="366" width="400" height="106" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>
+  <rect x="832" y="380" width="132" height="24" rx="12" fill="#F59E0B"/>
+  <text x="898" y="396" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#FFFFFF">Island / Streak 2</text>
+  <rect x="1096" y="380" width="100" height="24" rx="12" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1"/>
+  <text x="1146" y="396" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#B45309">Length: 1 day</text>
+
+  <text x="1014" y="434" text-anchor="middle" class="mono" font-size="18" font-weight="700" fill="#92400E">2026-03-05  →  2026-03-05</text>
+  <text x="1014" y="458" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#B45309">Group Key: <tspan class="mono" font-size="12">2026-03-01</tspan>  •  Isolated single-day streak</text>
+
+  <!-- ==================== BOTTOM TAKEAWAY PILL ==================== -->
+  <rect x="76" y="528" width="1128" height="44" rx="22" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
+  <text x="640" y="555" text-anchor="middle" class="sans" font-size="13" fill="#065F46"><tspan font-weight="700">Why it works:</tspan> When both date and <tspan class="mono" font-size="12" font-weight="700" fill="#047857">ROW_NUMBER()</tspan> increment by +1 together, their difference stays constant until a gap breaks the lockstep.</text>
+</svg>

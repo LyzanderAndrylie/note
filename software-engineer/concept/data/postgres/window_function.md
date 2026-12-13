@@ -13,60 +13,13 @@ In relational database systems, aggregation operations typically collapse multip
 - **Aggregate Functions (`GROUP BY`)**: Group multiple tuples sharing identical grouping keys into a single output tuple. Individual tuple identities, original column values, and row granularity are eliminated in favor of group summaries.
 - **Window Functions (`OVER`)**: Perform calculations across a set of rows (the "window") related to the current row, but **retain every individual row's identity and granularity**. The computed value is appended as an additional column to each output tuple.
 
-```mermaid
-flowchart TD
-    subgraph InputData ["Input Tuples (Department Data)"]
-        R1["Row 1: Engineering | Alice | $120k"]
-        R2["Row 2: Engineering | Bob   | $100k"]
-        R3["Row 3: Sales       | Carol | $90k"]
-        R4["Row 4: Sales       | Dave  | $110k"]
-    end
-
-    subgraph GroupByBranch ["GROUP BY department"]
-        direction TB
-        GB_OP["Group Collapse Operator"]
-        GB_Out1["Engineering | Avg: $110k | Count: 2"]
-        GB_Out2["Sales       | Avg: $100k | Count: 2"]
-        GB_OP --> GB_Out1
-        GB_OP --> GB_Out2
-    end
-
-    subgraph WindowBranch ["AVG(salary) OVER (PARTITION BY department)"]
-        direction TB
-        W_OP["Window Evaluation (WindowAgg)"]
-        W_Out1["Row 1: Engineering | Alice | $120k | DeptAvg: $110k"]
-        W_Out2["Row 2: Engineering | Bob   | $100k | DeptAvg: $110k"]
-        W_Out3["Row 3: Sales       | Carol | $90k  | DeptAvg: $100k"]
-        W_Out4["Row 4: Sales       | Dave  | $110k | DeptAvg: $100k"]
-        W_OP --> W_Out1
-        W_OP --> W_Out2
-        W_OP --> W_Out3
-        W_OP --> W_Out4
-    end
-
-    InputData -->|"Collapses N rows into K groups"| GB_OP
-    InputData -->|"Preserves all N rows + appends metrics"| W_OP
-```
+![window_vs_group_by.svg](./attachments/window_vs_group_by.svg)
 
 ### SQL Logical Execution Order
 
 To understand where and why window functions can be used in SQL queries, consider PostgreSQL's logical query processing lifecycle:
 
-```mermaid
-flowchart TD
-    S1["1. FROM / JOIN (Identify source tables and join trees)"]
-    --> S2["2. WHERE (Filter input rows)"]
-    --> S3["3. GROUP BY (Aggregate rows into groups)"]
-    --> S4["4. HAVING (Filter aggregated groups)"]
-    --> S5["5. WINDOW (Evaluate window functions & WindowAgg)"]
-    --> S6["6. SELECT (Project output columns & scalar expressions)"]
-    --> S7["7. DISTINCT (Deduplicate output tuples)"]
-    --> S8["8. ORDER BY (Final presentation sort)"]
-    --> S9["9. LIMIT / OFFSET (Slice final result set)"]
-
-    classDef windowStage fill:#2d5a88,stroke:#4a90e2,stroke-width:2px,color:#ffffff;
-    class S5 windowStage;
-```
+![sql_logical_execution_order.svg](./attachments/sql_logical_execution_order.svg)
 
 > [!IMPORTANT]
 > **Why Window Functions Cannot Be Used in `WHERE` or `HAVING`**:
@@ -157,28 +110,7 @@ The frame defines a subset of the partition relative to the **current row**.
 - `n FOLLOWING`: Frame ends $n$ rows/units after the current row.
 - `UNBOUNDED FOLLOWING`: Frame ends at the last row of the partition.
 
-```mermaid
-flowchart LR
-    subgraph PartitionFrame ["Partition Rows (Ordered by Date)"]
-        direction LR
-        P1["Row 1<br/>UNBOUNDED PRECEDING"]
-        P2["Row 2<br/>2 PRECEDING"]
-        P3["Row 3<br/>1 PRECEDING"]
-        CURR["Row 4<br/>CURRENT ROW"]
-        F1["Row 5<br/>1 FOLLOWING"]
-        F2["Row 6<br/>2 FOLLOWING"]
-        PEND["Row N<br/>UNBOUNDED FOLLOWING"]
-
-        P1 --- P2 --- P3 --- CURR --- F1 --- F2 --- PEND
-    end
-
-    subgraph FrameTypes ["Common Frame Specifications"]
-        direction TB
-        F_CUMULATIVE["Cumulative Frame:<br/>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW"]
-        F_SLIDING["Moving Window (3 Rows):<br/>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW"]
-        F_FULL["Entire Partition:<br/>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING"]
-    end
-```
+![window_frame_boundaries.svg](./attachments/window_frame_boundaries.svg)
 
 ---
 
@@ -529,21 +461,7 @@ GROUP BY user_id, streak_group
 ORDER BY user_id, streak_start;
 ```
 
-```mermaid
-flowchart TD
-    subgraph Data ["Dates & Row Numbers"]
-        D1["Date: 2026-03-01 | RN: 1 -> Group: 2026-02-28"]
-        D2["Date: 2026-03-02 | RN: 2 -> Group: 2026-02-28"]
-        D3["Date: 2026-03-03 | RN: 3 -> Group: 2026-02-28"]
-        D4["Date: 2026-03-05 | RN: 4 -> Group: 2026-03-01 (New Island!)"]
-    end
-    subgraph Islands ["Formed Streaks"]
-        I1["Streak 1: 2026-03-01 to 2026-03-03 (Length: 3 days)"]
-        I2["Streak 2: 2026-03-05 to 2026-03-05 (Length: 1 day)"]
-    end
-    D1 & D2 & D3 --> I1
-    D4 --> I2
-```
+![window_gaps_and_islands.svg](./attachments/window_gaps_and_islands.svg)
 
 ---
 

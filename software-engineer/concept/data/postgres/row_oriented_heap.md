@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Sep 12, 2026               |
-| Last Updated  | Dec 12, 2026               |
+| Last Updated  | Dec 13, 2026               |
 
 ## References
 
@@ -46,7 +46,7 @@ SELECT
 
 PostgreSQL divides every heap file into fixed **8 KB (8,192 bytes)** blocks called **Pages**, packing all inline column values of each row (tuple) sequentially inside the page.
 
-![heap_page_layout.jpg](./attachments/heap_page_layout.jpg)
+![heap_page_layout.svg](./attachments/heap_page_layout.svg)
 
 | Page Region           | Size / Growth          | Role                                                                                                                       |
 | :-------------------- | :--------------------- | :------------------------------------------------------------------------------------------------------------------------- |
