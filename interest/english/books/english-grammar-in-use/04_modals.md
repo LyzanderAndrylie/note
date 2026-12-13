@@ -7,7 +7,14 @@
 - The negative is can’t (= cannot)
 - You can say that somebody is able to do something, but can is more usual:
   - We are able to see the lake from our hotel.
-    ![Untitled](<attachments/26. can, could and (be) able to.png>)
+- But **can** has only two forms: **can** (_present_) and **could** (_past_). So sometimes it is necessary to use **(be) able to**. Compare:
+
+  | **can**                                          | **(be) able to**                                                        |
+  | ------------------------------------------------ | ----------------------------------------------------------------------- |
+  | I **can’t** sleep.                               | I **haven’t been able to** sleep recently.                              |
+  | Tom **can** come tomorrow.                       | Tom **might be able to** come tomorrow.                                 |
+  | Maria **can** speak French, Spanish and English. | Applicants for the job **must be able to** speak two foreign languages. |
+
 - Sometimes could is the past of can. We use could especially with: see, hear, smell, taste, feel, remember, and understand
   - We had a lovely room in the hotel. We could see the lake.
 - We also use could to say that somebody had the ability to do something, or was allowed to do something.
@@ -33,7 +40,13 @@
   - Listen. I can hear something. (now)
   - I listened. I could hear something. (past)
 
-![Untitled](<attachments/27. could (do) and could have (done).png>)
+- But **could** is not always past. We also use **could** for possible actions now or in the future, especially to make suggestions. For example:
+
+  ![27_could_suggestion_cinema.jpg](./attachments/27_could_suggestion_cinema.jpg)
+
+  - A: What shall we do tonight? / B: We **could go** to the cinema.
+  - A: When you go to Paris next month, you **could stay** with Sarah. / B: Yes, I suppose I **could**.
+  - **Can** is also possible in these sentences (‘We can go to the cinema.’ etc.). **Could** is less sure than **can**.
 
 - We also use could (not can) for actions that are not realistic.
   - I’m so tired, I could sleep for a week. (not I can sleep for a week)
@@ -73,22 +86,43 @@
   - ‘Joe is a hard worker.’ ‘Joe? You must be joking. He doesn’t do anything.’
   - Louise must get very bored in her job. She does the same thing every day.
 - We use can’t to say that we believe something is not possible.
-  ![Untitled](<attachments/28. must and can’t 1.png>)
-- They must have gone out. (= there is no other possibility)
-  ![Untitled](<attachments/28. must and can’t 2.png>)
+- The structure is:
+
+  | Subject             | Modal                | Complement                                                                                                                |
+  | ------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+  | you/she/they (etc.) | **must** / **can’t** | **be** (tired / hungry / at work etc.)<br>**be -ing** (doing / going / joking etc.)<br>**get** / **know** / **have** etc. |
+
+- Study this example:
+
+  ![28_must_have_gone_out.jpg](./attachments/28_must_have_gone_out.jpg)
+
+  - Martin and Lucy expected their friends to be at home. They rang the doorbell twice, but nobody has answered. Lucy says:
+    - “There’s nobody at home. They **must have gone** out.” (= there is no other possibility)
+
 - For the past we use must have … and can’t have …
   - I lost one of my gloves. I must have dropped it somewhere. (that’s the only explanation I can think of)
   - ‘We used to live very near the motorway.’ ‘Did you? It must have been noisy.’
   - Sarah hasn’t contacted me. She can’t have got my message
   - Max walked into a wall. He can’t have been looking where he was going.
-    ![Untitled](<attachments/28. must and can’t 3.png>)
+  - The structure is:
+
+    | Subject         | Modal                | Auxiliary | Past participle / complement                                                                                    |
+    | --------------- | -------------------- | --------- | --------------------------------------------------------------------------------------------------------------- |
+    | I/you/he (etc.) | **must** / **can’t** | **have**  | **been** (asleep / at work etc.)<br>**been -ing** (doing / looking etc.)<br>**gone** / **got** / **known** etc. |
 - You can use couldn’t have instead of can’t have.
   - Sarah couldn’t have got my message.
   - Max couldn’t have been looking where he was going.
 
 ## 29. may and might 1
 
-![Untitled](<attachments/29. may and might 1 1.png>)
+![29_may_might_where_is_ben.jpg](./attachments/29_may_might_where_is_ben.jpg)
+
+- Study this example situation:
+  - You are looking for Ben. Nobody is sure where he is, but you get some suggestions.
+    - “Where’s Ben?”
+    - “He **may be** in his office.” (= perhaps he is in his office)
+    - “He **might be** having lunch.” (= perhaps he is having lunch)
+    - “Ask Kate. She **might know**.” (= perhaps she knows)
 
 - We use may or might to say that something is possible. You can use may or might.
   - It may be true. or It might be true. (= perhaps it is true)
@@ -96,12 +130,24 @@
 - The negative forms are may not and might not.
   - It may not be true. (= perhaps it isn’t true)
   - She might not know. (= perhaps she doesn’t know)
-    ![Untitled](<attachments/29. may and might 1 2.png>)
+
+  | Subject         | Modal               | Negation  | Complement                                                                                                               |
+  | --------------- | ------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------ |
+  | I/you/he (etc.) | **may** / **might** | (**not**) | **be** (true / in his office etc.)<br>**be -ing** (doing / working / having etc.)<br>**know** / **work** / **want** etc. |
+
 - Note the diff erence between may be (2 words) and maybe (1 word):
   - It may be true. (may + verb)
   - ‘Is it true?’ ‘Maybe. I’m not sure.’ (maybe = it’s possible, perhaps)
 - For the past we use may have … or might have …
-  ![Untitled](<attachments/29. may and might 1 3.png>)
+  - A: I wonder why Kate didn’t answer her phone. / B: She **may have been** asleep. (= perhaps she was asleep)
+  - A: I can’t find my phone anywhere. / B: You **might have left** it at work. (= perhaps you left it at work)
+  - A: Why wasn’t Amy at the meeting yesterday? / B: She **might not have known** about it. (= perhaps she didn’t know)
+  - A: I wonder why David was in such a bad mood yesterday. / B: He **may not have been feeling** well. (= perhaps he wasn’t feeling well)
+
+  | Subject         | Modal               | Auxiliary          | Past participle / complement                                                                                                           |
+  | --------------- | ------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+  | I/you/he (etc.) | **may** / **might** | (**not**) **have** | **been** (asleep / at home etc.)<br>**been -ing** (doing / working / feeling etc.)<br>**known** / **had** / **wanted** / **left** etc. |
+
 - could is similar to may and might:
   - It’s a strange story, but it could be true. (= it is possible that it’s true)
   - You could have left your phone at work. (= it’s possible that you left it there)
@@ -135,7 +181,8 @@
 - might as well
   - We might as well do something = we should do it because there is no better alternative. → There is no reason not to do it.
   - You can also use may as well.
-    ![Untitled](<attachments/30. may and might 2.png>)
+    - A: What time are you going out? / B: Well, I’m ready, so I **might as well go** now. _or_ … I **may as well go** now.
+    - Buses are so expensive these days, you **might as well get** a taxi. (= taxis are as good, no more expensive than buses)
 
 ## 31. have to and must
 
@@ -194,7 +241,14 @@
 - Compare needn’t and mustn’t:
   - You needn’t tell Steve. I can tell him myself. (= it is not necessary)
   - You mustn’t tell Steve. I don’t want him to know. (= don’t tell him)
-    ![Untitled](<attachments/32. must mustn’t needn’t.png>)
+- **needn’t have** (done) — Study this example situation:
+
+  ![32_neednt_have_reserved.jpg](./attachments/32_neednt_have_reserved.jpg)
+
+  - Paul and Sarah reserved a table at a restaurant (“Can I reserve a table for two?”).
+  - But when they went to the restaurant, it was almost empty. Paul says: “We **needn’t have reserved** a table.”
+  - They **needn’t have reserved** a table. This means: they reserved a table, but now they know this was not necessary.
+
 - Compare needn’t (do) and needn’t have (done):
   - Everything will be OK. You needn’t worry. (it is not necessary)
   - Everything was OK. You needn’t have worried. (you worried, but it was not necessary)
@@ -341,8 +395,14 @@
     I’d stay a little longer, but I really have to go now. (so I can’t stay longer)
   - I’ll call Lisa. I have her number.
     I’d call Lisa, but I don’t have her number. (so I can’t call her)
-- Sometimes would/wouldn’t is the past of will/won’t.
-  ![Untitled](<attachments/36. would.png>)
+- Sometimes would/wouldn’t is the past of will/won’t. Compare:
+
+  | _present_                                  | _past_                                               |
+  | ------------------------------------------ | ---------------------------------------------------- |
+  | **TOM:** I**’ll call** you on Sunday.      | Tom said he**’d** call me on Sunday.                 |
+  | **AMY:** I promise I **won’t be** late.    | Amy promised that she **wouldn’t be** late.          |
+  | **LISA:** Oh, no! The car **won’t start**. | Lisa was annoyed because her car **wouldn’t start**. |
+
 - Somebody wouldn’t do something = he/she refused to do it.
   - I tried to warn him, but he wouldn’t listen to me. (= he refused to listen)
   - The car wouldn’t start. (= it ‘refused’ to start)
@@ -383,7 +443,11 @@
 
     </aside>
 
-    ![Untitled](<attachments/37. can, could, would you … etc. (Requests, offers, permission and invitations).png>)
+  - You can also say:
+    - **Do you mind if I** … ?
+    - **Is it all right if I** … ? / **Is it OK if I** … ?
+    - **Do you mind if I** use your phone charger?
+    - ‘**Is it all right if I** sit here?’ ‘Yes, of course.’
 
 - Offering and inviting
   - You can use Can I … ? to offer to do something:

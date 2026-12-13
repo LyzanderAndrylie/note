@@ -2,10 +2,24 @@
 
 ## 38. if I do … and if I did …
 
-![Untitled](<attachments/38. if I do … and if I did ….png>)
+![38_if_take_vs_took.jpg](./attachments/38_if_take_vs_took.jpg)
 
-- When we talk about something that will not happen, or we don’t expect that it will happen, we use
-  if + past (if we went / if there was etc.). → But the meaning is not past. - What would you do if you won a lot of money? (I don’t really expect this to happen) - If there was an election tomorrow, who would you vote for?(there will not be an election tomorrow) - I’d be surprised if they didn’t come to the party. (I expect them to come)
+Compare these examples:
+
+1. **Possible situation (`if` + present → `will`)**
+   - **LISA:** Shall we take the bus or the train?
+   - **JESS:** **If we take** the bus, it **will** be cheaper.
+   - For Jess, it is possible that they will take the bus, so she says: **If** we **take** the bus, it **will** be …
+2. **Imaginary / decided-against situation (`if` + past → `would`)**
+   - Lisa and Jess decide to take the train. Later, Jess talks to Joe.
+   - **JOE:** How are you going to travel?
+   - **JESS:** We’re going to take the train. **If we took** the bus, it **would** be cheaper, but the train is quicker.
+   - Now Jess knows they are _not_ going to take the bus, so she says: **If** we **took** the bus, it **would** be …
+
+- When we talk about something that will not happen, or we don’t expect that it will happen, we use if + past (if we went / if there was etc.). → But the meaning is not past.
+  - What would you do if you won a lot of money? (I don’t really expect this to happen)
+  - If there was an election tomorrow, who would you vote for? (there will not be an election tomorrow)
+  - I’d be surprised if they didn’t come to the party. (I expect them to come)
 - Compare if I find and if I found:
   - I think I left my watch at your house. If you find it, can you call me?
   - If you found a wallet in the street, what would you do with it?
@@ -20,7 +34,15 @@
 
 ## 39. if I knew … I wish I knew …
 
-![Untitled](<attachments/39. if I knew … I wish I knew ….png>)
+![39_if_i_knew_number.jpg](./attachments/39_if_i_knew_number.jpg)
+
+Study this example situation:
+
+> Sarah wants to phone Paul, but she can’t do this because she doesn’t know his number. She says:
+>
+> **I’d phone** him **if** I **knew** his number. (I’d phone = I **would** phone)
+>
+> Sarah _doesn’t_ know Paul’s number, so she says ‘if I **knew**’. She _imagines_ what she **would** do **if** she **knew** his number.
 
 - When we imagine a situation like this, we use if + past (if I knew / if you were / if we didn’t etc.). → But the meaning is present, not past.
   - There are many things I’d like to do if I had more time. (but I don’t have time)
@@ -82,7 +104,18 @@
 - Compare would (do) and would have (done):
   - If I’d gone to the party last night, I would be tired now. (I am not tired now – present)
   - If I’d gone to the party last night, I would have met lots of people. (I didn’t meet lots of people – past)
-    ![Untitled](<attachments/40. if I had known … I wish I had known ….png>)
+- Compare **would have**, **could have** and **might have**:
+  - If the weather hadn’t been so bad,
+    - we **would have gone** out.
+    - we **could have gone** out. (= we would have been able to go out)
+    - we **might have gone** out. (= maybe we would have gone out)
+
+```mermaid
+flowchart LR
+    Cond["If the weather hadn't been so bad,"] --> Would["we would have gone out."]
+    Cond --> Could["we could have gone out. (= would have been able to)"]
+    Cond --> Might["we might have gone out. (= maybe we would have)"]
+```
 
 ## 41. wish
 
@@ -106,7 +139,18 @@
   - I’ve met that man before. I wish I could remember his name. (but I can’t)
 - I wish I could have (done something) = I regret that I could not do it:
   - I hear the party was great. I wish I could have gone. (but I couldn’t go)
-    ![Untitled](<attachments/41. wish.png>)
+- You can say ‘**I wish** something **would** happen’. For example:
+
+  ![41_wish_stop_raining.jpg](./attachments/41_wish_stop_raining.jpg)
+
+  > It’s been raining all day. Tanya doesn’t like it. She says:
+  >
+  > **I wish** it **would stop** raining.
+  >
+  > Tanya would like the rain to stop, but this will probably not happen.
+  >
+  > We use **I wish** … **would** when we would like something to happen or change.
+
 - We often use I wish … would to complain about a situation:
   - The phone has been ringing for five minutes. I wish somebody would answer it.
   - I wish you’d do (= you would do) something instead of just sitting and doing nothing.

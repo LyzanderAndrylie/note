@@ -10,7 +10,10 @@
     (but perhaps she isn’t learning Italian at the time of speaking)
 - You can use the present continuous with today / this week / this year etc. (periods around now).
 - We use the present continuous when we talk about a change that has started to happen. We often use these verbs in this way:
-  ![Untitled](<attachments/1. Present Continuous (I am doing).png>)
+  - **getting**, **becoming**, **changing**, **improving**, **starting**, **beginning**, **increasing**, **rising**, **falling**, **growing**
+  - Is your English **getting** better? (_not_ Does your English get better)
+  - The population of the world **is increasing** very fast. (_not_ increases)
+  - At first I didn’t like my job, but **I’m starting** to enjoy it now. (_not_ I start)
 
 ## 2. Present simple (I do)
 
@@ -24,7 +27,32 @@
 
 ## 3. Present continuous and present simple 1 (I am doing and I do)
 
-![Untitled](<attachments/3. Present continuous and present simple 1 (I am doing and I do).png>)
+Compare _present continuous_ (**I am doing**) and _present simple_ (**I do**):
+
+```mermaid
+flowchart LR
+  subgraph PC["Present continuous (I am doing) — at or around now, not complete"]
+    direction LR
+    PC_Past["past"] --- PC_Now["I am doing (now)"] --- PC_Future["future"]
+  end
+  subgraph PS["Present simple (I do) — in general or repeatedly"]
+    direction LR
+    PS_Past["past"] <-->|"I do"| PS_Now["now"] <-->|"I do"| PS_Future["future"]
+  end
+```
+
+| _present continuous_ (**I am doing**)                                                                                                                                                                                                | _present simple_ (**I do**)                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| We use the continuous for things happening at or around the time of speaking. The action is not complete.                                                                                                                            | We use the simple for things in general or things that happen repeatedly.                                                                                                                                                |
+| The water **is boiling**. Be careful.                                                                                                                                                                                                | Water **boils** at 100 degrees Celsius.                                                                                                                                                                                  |
+| Listen to those people. What language **are** they **speaking**?                                                                                                                                                                     | Excuse me, **do** you **speak** English?                                                                                                                                                                                 |
+| Let’s go out. It **isn’t raining** now.                                                                                                                                                                                              | It **doesn’t rain** very much in summer.                                                                                                                                                                                 |
+| ‘I’m busy.’ ‘What **are** you **doing**?’                                                                                                                                                                                            | What **do** you usually **do** at weekends?                                                                                                                                                                              |
+| **I’m getting** hungry. Let’s go and eat.                                                                                                                                                                                            | I always **get** hungry in the afternoon.                                                                                                                                                                                |
+| Kate wants to work in Italy, so she**’s learning** Italian.                                                                                                                                                                          | Most people **learn** to swim when they are children.                                                                                                                                                                    |
+| The population of the world **is increasing** very fast.                                                                                                                                                                             | Every day the population of the world **increases** by about 200,000 people.                                                                                                                                             |
+| We use the continuous for _temporary_ situations (things that continue for a short time):<br>- **I’m living** with some friends until I find a place of my own.<br>- A: You**’re working** hard today. / B: Yes, I have a lot to do. | We use the simple for _permanent_ situations (things that continue for a long time):<br>- My parents **live** in London. They have lived there all their lives.<br>- Joe isn’t lazy. He **works** hard most of the time. |
+| See Unit 1 for more information.                                                                                                                                                                                                     | See Unit 2 for more information.                                                                                                                                                                                         |
 
 - **I always do** something = I do it every time
 - **I’m always doing** something = I do it too often or more often than normal
@@ -68,7 +96,16 @@
 
 - they were playing = they were in the middle of playing, they had not finished.
 - I was doing something = I was in the middle of doing it at a certain time. The action or situation started before this time, but had not finished.
-  ![Untitled](<attachments/6. Past continuous (I was doing).png>)
+
+  ```mermaid
+  flowchart LR
+    S["I started doing (past)"] --> M["I was doing (in progress)"] --> F["I finished doing (past)"] --> N["now"]
+  ```
+
+  - This time last year I **was living** in Hong Kong.
+  - What **were** you **doing** at 10 o’clock last night?
+  - I waved to Helen, but she **wasn’t looking**.
+
 - Compare I was doing (past continuous) and I did (past simple):
   - I was doing (= in the middle of an action)
   - I did (= complete action)

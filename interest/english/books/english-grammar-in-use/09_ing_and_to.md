@@ -6,9 +6,26 @@
   - I enjoy reading. (not I enjoy to read)
   - Would you mind closing the door? (not mind to close)
   - Chris suggested going to the cinema. (not suggested to go)
-- After enjoy, mind and suggest, we use -ing (not to …).
-  ![Untitled](<attachments/53. Verb + -ing (enjoy doing , stop doing etc.) 1.png>)
-  ![Untitled](<attachments/53. Verb + -ing (enjoy doing , stop doing etc.) 2.png>)
+- After **enjoy**, **mind** and **suggest**, we use **-ing** (_not_ **to** …).
+- Some more verbs that are followed by **-ing**:
+  - **stop**, **finish**, **recommend**, **consider**, **admit**, **deny**, **avoid**, **risk**, **imagine**, **fancy**
+  - Suddenly everybody **stopped talking**. There was silence.
+  - I’ll do the shopping when I’ve **finished cleaning** the flat.
+  - He tried to **avoid answering** my question.
+  - I don’t **fancy going** out this evening. (= I’m not enthusiastic about it)
+  - Have you ever **considered going** to live in another country?
+  - They said they were innocent. They **denied doing** anything wrong.
+- The negative form is **not -ing**:
+  - When I’m on holiday, I enjoy **not having** to get up early.
+- We also use **-ing** after:
+  - **give up** (= stop)
+  - **put off** (= delay until later)
+  - **go on** _or_ **carry on** (= continue)
+  - **keep** _or_ **keep on** (= do something continuously or repeatedly)
+  - I’ve **given up buying** newspapers. I don’t read them any more.
+  - You shouldn’t **put off telling** him what happened. You need to tell him now.
+  - Katherine doesn’t want to retire. She wants to **go on working**. _or_ … to **carry on working**.
+  - You **keep interrupting** when I’m talking. _or_ You **keep on interrupting** …
 - With some verbs you can use the structure verb + somebody + -ing:
   - You can’t stop people doing what they want.
   - Sorry to keep you waiting so long.
@@ -24,7 +41,16 @@
 
 ## 54. Verb + to … (decide to … / forget to … etc.)
 
-![Untitled](<attachments/54. Verb + to … (decide to … , forget to … etc.) 1.png>)
+- After these verbs you can use **to** … (_infinitive_):
+  - **offer**, **agree**, **refuse**, **decide**, **plan**, **arrange**, **hope**, **forget**, **manage**, **fail**, **promise**, **threaten**, **deserve**, **afford**, **learn**, **tend**
+  - It was a long way to walk, so we **decided to take** a taxi home.
+  - Simon was in a difficult situation, so I **agreed to help** him.
+  - I waved to Karen, but **failed to attract** her attention.
+  - I like Dan, but I think he **tends to talk** too much.
+  - How old were you when you **learnt to drive**? _or_ … learnt **how** to drive?
+- The negative is **not to** … :
+  - We **decided not to go** out because of the weather.
+  - I **promised not to be** late.
 
 - After some verbs, we use -ing (not to …). For example, enjoy/think/suggest:
   - I enjoy reading. (not enjoy to read)
@@ -43,18 +69,44 @@
   - Have you seen my keys? I seem to have lost them. (= it seems that I have lost them)
   - She claimed not to have seen me. (= she claimed that she hadn’t seen me)
 
-![Untitled](<attachments/54. Verb + to … (decide to … , forget to … etc.) 2.png>)
+- After these verbs you can use a question word (**what/how** etc.) + **to** … .
+  - **ask**, **know**, **decide**, **remember**, **forget**, **learn**, **explain**, **understand**, **wonder**
+
+| Verb                  | Question word | to …         | Rest                |
+| --------------------- | ------------- | ------------ | ------------------- |
+| We **asked**          | **how**       | **to get**   | to the station.     |
+| Have you **decided**  | **where**     | **to go**    | on holiday?         |
+| I don’t **know**      | **whether**   | **to apply** | for the job or not. |
+| Do you **understand** | **what**      | **to do?**   |                     |
+
+- _also_ **show/tell/ask/advise/teach** somebody **what/how/where** to do something:
+  - Can somebody **show me how to use** this camera?
+  - Ask Jack. He’ll **tell you what to do**.
 
 ## 55. Verb (+ object) + to … (I want you to …)
 
-![Untitled](<attachments/55. Verb (+ object) + to … (I want you to …) 1.png>)
+- We say:
+
+| _verb_ + **to** …                                                                                            | _verb_ + _object_ + **to** …                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **want**, **expect**, **ask**, **help**, **would like**, **would prefer** + **to go / to be / to work** etc. | **want**, **expect**, **ask**, **help**, **would like**, **would prefer** + somebody / something + **to go / to be / to work** etc. |
+| We **expected to be** late.                                                                                  | We expected **Dan to be** late.                                                                                                     |
+| Would you **like to go** now?                                                                                | Would you like **me to go** now?                                                                                                    |
+| He doesn’t **want to know**.                                                                                 | He doesn’t want **anybody to know**.                                                                                                |
 
 - We do not usually say ‘want that’:
   - Do you want me to come with you? (not want that I come)
 - You can use help with or without to. You can say:
   - Can you help me to move this table? or Can you help me move this table?
 
-![Untitled](<attachments/55. Verb (+ object) + to … (I want you to …) 2.png>)
+- These verbs have the structure _verb_ + _object_ + **to** … :
+  - _verb_ (**tell**, **advise**, **remind**, **warn**, **invite**, **encourage**, **persuade**, **get**, **force**, **teach**, **allow**, **enable**) + _object_ (somebody) + **to** … (**to do / to be / to work** etc.)
+  - It’s not a nice hotel. I wouldn’t **advise you to stay** there.
+  - Can you **remind me to call** Sam tomorrow?
+  - Joe said the switch was dangerous and **warned me not to touch** it.
+  - I didn’t move the piano by myself. I **got somebody to help** me.
+  - Who **taught you to drive**?
+  - They don’t **allow people to park** in front of the building.
 
 - In these examples, the verb is passive (I was warned / we are allowed etc.):
   - I was warned not to touch the switch.
@@ -70,19 +122,79 @@
 
 ## 56. Verb + -ing or to … 1 (remember, regret etc.)
 
-![Untitled](<attachments/56. Verb + -ing or to … 1 (remember, regret etc.) 1.png>)
+- Some verbs are followed by **-ing** and some are followed by **to** … .
 
-![Untitled](<attachments/56. Verb + -ing or to … 1 (remember, regret etc.) 2.png>)
+| Verbs that you can use with **-ing** (_not_ **to** …)                                                                                                               | Verbs that you can use with **to** …                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **admit**, **avoid**, **consider**, **deny**, **enjoy**, **fancy**, **finish**, **imagine**, **keep (on)**, **mind**, **postpone**, **risk**, **stop**, **suggest** | **afford**, **agree**, **arrange**, **decide**, **deserve**, **fail**, **forget**, **hope**, **learn**, **manage**, **offer**, **plan**, **promise**, **refuse**, **tend** |
+| _For examples, see Unit 53._                                                                                                                                        | _For examples, see Unit 54._                                                                                                                                               |
 
-![Untitled](<attachments/56. Verb + -ing or to … 1 (remember, regret etc.) 3.png>)
+- Some verbs can be followed by **-ing** or **to** … with a difference of meaning:
+
+| Verb         | **-ing**                                                                                                                                                                                                                                                                                                                                                           | **to** …                                                                                                                                                                                                                                                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **remember** | I **remember doing** something = I did it and now I remember this. You **remember doing** something _after_ you have done it.<br>- I know I locked the door. I clearly **remember locking** it. (= I locked it, and now I remember this)<br>- He could **remember driving** along the road just before the accident, but he couldn’t remember the accident itself. | I **remembered to do** something = I remembered that I had to do it, so I did it. You **remember to do** something _before_ you do it.<br>- I **remembered to lock** the door, but I forgot to shut the windows. (= I remembered that I had to lock it, and so I locked it)<br>- **Remember to buy** some bananas. (= Don’t forget to buy them) |
+| **regret**   | I **regret doing** something = I did it and now I am sorry about it:<br>- I now **regret saying** what I said. I shouldn’t have said it.<br>- Do you **regret not** going to college?                                                                                                                                                                              | I **regret to say / to tell** you / **to inform** you = I am sorry that I have to say:<br>- _(from a formal letter)_ I **regret to say** that we are unable to accept your offer.                                                                                                                                                               |
+| **go on**    | **go on doing** something = continue doing the same thing:<br>- The president paused for a moment and then **went on talking**.<br>- We need to change. We can’t **go on living** like this.                                                                                                                                                                       | **go on to do** something = do or say something new:<br>- After discussing the economy, the president **went on to talk** about foreign policy.                                                                                                                                                                                                 |
+
+```mermaid
+flowchart LR
+  subgraph R1["remember doing (after the action)"]
+    A1["1. Lock the door"] --> A2["2. Remember locking it"]
+  end
+  subgraph R2["remember to do (before the action)"]
+    B1["1. Remember you have to lock it"] --> B2["2. Lock the door"]
+  end
+```
+
+- We use the following verbs with **-ing** or **to** … with no difference of meaning:
+  - **begin**, **start**, **continue**, **intend**, **bother**
+  - So you can say:
+    - It **started raining**. _or_ It **started to rain**.
+    - Andy **intends buying** a house. _or_ Andy **intends to buy** …
+    - Don’t **bother locking** the door. _or_ Don’t **bother to lock** …
+  - Normally we do not use **-ing** after **-ing**:
+    - It’s **starting to rain**. (_not usually_ It’s starting raining)
 
 ## 57. Verb + -ing or to … 2 (try, need, help)
 
-![Untitled](<attachments/57. Verb + -ing or to … 2 (try, need, help) 1.png>)
+- **try to** … and **try -ing**
+  - **try to do** = attempt to do, make an effort to do:
+    - I was very tired. I **tried to keep** my eyes open, but I couldn’t.
+    - Please **try to be** quiet when you come home. Everyone will be asleep.
+  - **try something** or **try doing something** = do it as an experiment or test:
+    - These cakes are delicious. You should **try one**. (= have one to see if you like it)
+    - We couldn’t find anywhere to stay. We **tried every hotel** in the town, but they were all full. (= we went to every hotel to see if they had a room)
+    - A: The photocopier doesn’t seem to be working.
+      B: **Try pressing** the green button. (= press the green button – perhaps this will help to solve the problem)
+  - Compare:
+    - I **tried to move** the table, but it was too heavy. (so I couldn’t move it)
+    - I didn’t like the way the furniture was arranged, so I **tried moving** the table to the other side of the room. But it didn’t look right, so I moved it back again. (I **tried moving** it = I moved it to see if it looked better)
+- **need to** … and **need -ing**
+  - **I need to do** something = it is necessary for me to do it:
+    - He **needs to work** harder if he wants to make progress.
+    - I don’t **need to come** to the meeting, do I?
+  - You can say that something **needs -ing**:
 
-![Untitled](<attachments/57. Verb + -ing or to … 2 (try, need, help) 2.png>)
+    ![57_phone_needs_charging.jpg](./attachments/57_phone_needs_charging.jpg)
 
-![Untitled](<attachments/57. Verb + -ing or to … 2 (try, need, help) 3.png>)
+    - My phone **needs charging**. (= it **needs to be charged**)
+    - Does your suit **need cleaning**? (= … **need to be cleaned**)
+    - It’s a difficult problem. It **needs thinking about** carefully. (= it **needs to be thought about** carefully)
+
+  - Compare:
+    - I need **to charge** my phone.
+    - _but_ My phone needs **charging**.
+- **help** and **can’t help**
+  - You can say **help to do** or **help do** (with or without **to**):
+    - Everybody **helped to clean** up after the party. _or_ Everybody **helped clean** up …
+    - Can you **help** me **move** this table? _or_ Can you **help** me **to move** …
+  - **I can’t help doing** something = I can’t stop myself doing it:
+    - I don’t like him, but he has a lot of problems. I **can’t help feeling** sorry for him.
+    - She tried to be serious, but she **couldn’t help laughing**. (= she couldn’t stop herself laughing)
+    - I’m sorry I’m so nervous. I **can’t help it**. (= I can’t help **being** nervous)
+
+    ![57_couldnt_help_laughing.jpg](./attachments/57_couldnt_help_laughing.jpg)
 
 ## 58. Verb + -ing or to … 3 (like / would like etc.)
 
@@ -131,7 +243,17 @@
 - prefer to … and prefer -ing
   - When you say what you prefer in general, you can use prefer to … or prefer -ing:
     - I don’t like cities. I prefer to live in the country. or I prefer living in the country.
-      ![Untitled](<attachments/59. prefer and would rather 1.png>)
+  - You can say:
+
+    | Pattern                    | Comparison                                                           |
+    | -------------------------- | -------------------------------------------------------------------- |
+    | **prefer** something       | **to** something else                                                |
+    | **prefer doing** something | **to doing** something else / **rather than (doing)** something else |
+    | **prefer to do** something | **rather than (do)** something else                                  |
+    - I **prefer** this coat **to** the other one.
+    - I **prefer driving to travelling** by train. _or_ I **prefer driving rather than travelling** by train.
+    - I **prefer to drive rather than travel** by train.
+    - Sarah **prefers to live** in the country **rather than** in a city.
 - would prefer (I’d prefer …)
   - We use would prefer to say what somebody wants in a specific situation (not in general):
     - ‘Would you prefer tea or coffee?’ ‘Coffee, please.’
@@ -140,7 +262,9 @@
     - I’d prefer to stay at home tonight rather than go to the cinema.
 - would rather (I’d rather …)
   - I’d rather = I would rather. I’d rather do something = I’d prefer to do it.
-    ![Untitled](<attachments/59. prefer and would rather 2.png>)
+  - We say **I’d rather** do (_not_ to do). Compare:
+    - ‘Shall we go by train?’ → ‘**I’d rather drive**.’ (_not_ to drive) / ‘**I’d prefer to drive**.’
+    - Which **would** you **rather do**, go to the cinema or go shopping? / Which **would** you **prefer to do**, go to the cinema or go shopping?
   - The negative is ‘I’d rather not …’ :
     - I’m tired. I’d rather not go out this evening, if you don’t mind.
     - ‘Do you want to go out this evening?’ ‘I’d rather not.’
@@ -161,11 +285,36 @@
 
 ## 60. Preposition (in/for/about etc.) + -ing
 
-![Untitled](<attachments/60. Preposition (in, for, about etc.) + -ing 1.png>)
+- If a preposition (**in/for/about** etc.) is followed by a verb, the verb ends in **-ing**:
+
+| Beginning               | _preposition_   | _verb_ (**-ing**) | Ending                |
+| ----------------------- | --------------- | ----------------- | --------------------- |
+| Are you interested      | **in**          | **working**       | for us?               |
+| I’m not good            | **at**          | **learning**      | languages.            |
+| Kate must be fed up     | **with**        | **studying**.     |                       |
+| What are the advantages | **of**          | **having**        | a car?                |
+| Thanks very much        | **for**         | **inviting**      | me to your party.     |
+| How                     | **about**       | **meeting**       | for lunch tomorrow?   |
+| Why don’t you go out    | **instead of**  | **sitting**       | at home all the time? |
+| Amy went to work        | **in spite of** | **feeling**       | ill.                  |
 
 - You can also say ‘instead of somebody doing something’, ‘fed up with people doing something’ etc. :
   - I’m fed up with people telling me what to do.
-    ![Untitled](<attachments/60. Preposition (in, for, about etc.) + -ing 2.png>)
+- We say:
+  - **before -ing**, **after -ing**:
+    - **Before going** out, I phoned Sarah. (_not_ Before to go out)
+    - What did you do **after leaving** school?
+    - You can also say ‘**Before I went** out …’ and ‘… **after you left** school’.
+  - **by -ing** (to say _how_ something happens):
+    - You can improve your English **by reading** more.
+    - She made herself ill **by** not **eating** properly.
+    - Many accidents are caused **by** people **driving** too fast.
+    - The burglars got into the house **by breaking** a window and **climbing** in.
+  - **without -ing**:
+    - We ran ten kilometres **without stopping**.
+    - It was a stupid thing to say. I said it **without thinking**.
+    - She needs to work **without** people **disturbing** her. _or_ … **without being** disturbed.
+    - I have enough problems of my own **without having** to worry about yours.
 - to + -ing (look forward to doing something etc.)
   - We often use to + infinitive (to do / to see etc.):
     - We decided to travel by train.
@@ -183,19 +332,34 @@
 
 ## 61. be/get used to … (I’m used to …)
 
-![Untitled](<attachments/61. be, get used to … (I’m used to …) 1.png>)
+![61_used_to_driving_left.jpg](./attachments/61_used_to_driving_left.jpg)
+
+- Study this example situation:
+  - Lisa is American, but she lives in Britain. When she first drove a car in Britain, driving on the left was a problem for her because:
+    - She **wasn’t used to it**.
+    - She **wasn’t used to driving** on the left. (because Americans drive on the right)
+  - But after some time, driving on the left became easier.
+    - She **got used to driving** on the left.
+  - Now it’s no problem for Lisa:
+    - She **is used to driving** on the left.
+
+```mermaid
+flowchart LR
+  S1["At first: wasn't used to driving on the left"] --> S2["After some time: got used to driving on the left"] --> S3["Now: is used to driving on the left"]
+```
 
 - I’m used to something = it is not new or strange for me
-  ![Untitled](<attachments/61. be, get used to … (I’m used to …) 2.png>)
+  - You can say: **be / get** + **used to** + something _or_ **doing** something
   - Paul lives alone. He has lived alone for a long time, so it is not strange for him. He’s used to it. He is used to living alone.
   - I bought some new shoes. They felt a little strange at first because I wasn’t used to them.
   - Our new apartment is on a busy street. I expect we’ll get used to the noise, but at the moment it’s very disturbing.
-  - Helen has a new job. She has to get up much earlier now than before – at 6.30. She finds this diff icult because she isn’t used to getting up so early.
-  - Katherine’s husband is oft en away from home. She doesn’t mind this. She’s used to him being away.
+  - Helen has a new job. She has to get up much earlier now than before – at 6.30. She finds this difficult because she isn’t used to getting up so early.
+  - Katherine’s husband is often away from home. She doesn’t mind this. She’s used to him being away.
 - We say ‘be/get used to doing something’ (not I’m used to do).
-  - Lisa is used to driving on the left . (not is used to drive)
+  - Lisa is used to driving on the left. (not is used to drive)
   - I’m used to living alone. (not I’m used to live)
-    ![Untitled](<attachments/61. be, get used to … (I’m used to …) 3.png>)
+  - When we say ‘**I am used to** …’, **to** is a _preposition_:
+    - We’re not used **to** **the noise**. / **it**. / **living here**. (_not_ live here)
   - Compare to + infinitive (to do, to live etc.):
     - We don’t want to live here.
 - Compare I am used to doing and I used to do:
@@ -208,21 +372,92 @@
 
 ## 62. Verb + preposition + -ing (succeed in -ing / insist on -ing etc.)
 
-![Untitled](<attachments/62. Verb + preposition + -ing (succeed in -ing , insist on -ing etc.) 1.png>)
+- We use some verbs + _preposition_ + _object_. For example:
 
-![Untitled](<attachments/62. Verb + preposition + -ing (succeed in -ing , insist on -ing etc.) 2.png>)
+| _verb_           | _preposition_ | _object_     |
+| ---------------- | ------------- | ------------ |
+| We **talked**    | **about**     | the problem. |
+| I **apologised** | **for**       | what I said. |
+
+- If the _object_ is another verb, we use **-ing**:
+
+| _verb_                   | _preposition_ | **-ing**                    |
+| ------------------------ | ------------- | --------------------------- |
+| We **talked**            | **about**     | **going** to South America. |
+| You should **apologise** | **for**       | not **telling** the truth.  |
+
+- You can use these verbs in the same way:
+
+| Verb + preposition  | _verb_                      | _preposition_ | **-ing**                   |
+| ------------------- | --------------------------- | ------------- | -------------------------- |
+| **approve of**      | He doesn’t **approve**      | **of**        | **swearing**.              |
+| **decide against**  | We have **decided**         | **against**   | **moving** to London.      |
+| **dream of**        | I wouldn’t **dream**        | **of**        | **asking** them for money. |
+| **feel like**       | I don’t **feel**            | **like**      | **going** out tonight.     |
+| **insist on**       | They **insisted**           | **on**        | **paying** for the meal.   |
+| **look forward to** | Are you **looking forward** | **to**        | **going** away?            |
+| **succeed in**      | Has Paul **succeeded**      | **in**        | **finding** a job yet?     |
+| **think of/about**  | I’m **thinking**            | **of/about**  | **buying** a house.        |
+
+- You can also say ‘approve of **somebody** doing something’, ‘look forward to **somebody** doing something’ etc. :
+  - I don’t approve **of people killing** animals as a sport.
+  - We are all looking forward **to Andy coming** home next week.
+- Some verbs can have the structure _verb_ + _object_ + _preposition_ + **-ing**. For example:
+
+| Verb + … + preposition | _verb_                   | _object_    | _preposition_ | **-ing**                     |
+| ---------------------- | ------------------------ | ----------- | ------------- | ---------------------------- |
+| **accuse … of**        | He **accused**           | me          | **of**        | **telling** lies.            |
+| **congratulate … on**  | We **congratulated**     | Lisa        | **on**        | **winning** the first prize. |
+| **prevent … from**     | What **prevented**       | you         | **from**      | **coming** to see us?        |
+| **stop … from**        | The rain didn’t **stop** | us          | **from**      | **enjoying** our holiday.    |
+| **suspect … of**       | Nobody **suspected**     | the general | **of**        | **being** a spy.             |
+| **thank … for**        | I **thanked**            | everyone    | **for**       | **helping** me.              |
+
+- You can say ‘**stop** somebody **doing**’ or ‘**stop** somebody **from doing**’:
+  - You can’t **stop** me **doing** what I want. _or_ You can’t **stop** me **from doing** …
+- Note this example with **not -ing**:
+  - He accused me of **not telling** the truth.
+- Some of these verbs are often used in the _passive_. For example:
+  - We **were accused of telling** lies. (_or_ … **accused of lying**.)
+  - The general **was suspected of being** a spy.
+- Note that we say ‘apologise **to somebody** for …’ :
+  - I apologised **to them** for keeping them waiting. (_not_ I apologised them)
 
 ## 63. there’s no point in -ing, it’s worth -ing etc.
 
-![Untitled](<attachments/63. there’s no point in -ing, it’s worth -ing etc. 1.png>)
-
-![Untitled](<attachments/63. there’s no point in -ing, it’s worth -ing etc. 2.png>)
-
-![Untitled](<attachments/63. there’s no point in -ing, it’s worth -ing etc. 3.png>)
-
-![Untitled](<attachments/63. there’s no point in -ing, it’s worth -ing etc. 4.png>)
-
-![Untitled](<attachments/63. there’s no point in -ing, it’s worth -ing etc. 5.png>)
+- We say: **there’s no point in** / **it’s no use** / **it’s no good** + **doing** something
+  - **There’s no point in having** a car if you never use it.
+  - **There was no point in waiting** any longer, so we left.
+  - **It’s no use worrying** about what happened. There’s nothing you can do about it.
+  - **It’s no good trying** to persuade me. You won’t succeed.
+  - We say ‘**no point in** …’ but ‘**the point of** …’ :
+    - There’s **no point in** having a car.
+    - What’s **the point of** having a car if you never use it?
+- We say: **it’s worth** / **it’s not worth** + **doing** something
+  - It’s a nice town. **It’s worth spending** a few days there.
+  - Our flight was very early in the morning, so **it wasn’t worth going** to bed.
+  - You can say that something is **worth it** or **not worth it**:
+    - You should spend a couple of days here. **It’s worth it**.
+    - We didn’t go to bed. **It wasn’t worth it**.
+  - You can also say that something is **worth doing**, a movie is **worth seeing** etc. :
+    - It’s a great movie. It’s **worth seeing**.
+    - Thieves broke into the house, but didn’t take anything. There was nothing **worth stealing**.
+    - It’s an interesting idea. It’s **worth thinking** about.
+- We say: have + **trouble** / **difficulty** / **a problem** + **doing** something
+  - I had no **trouble finding** a place to stay. (_not_ trouble to find)
+  - Did you have **a problem getting** a visa?
+  - People sometimes have **difficulty reading** my writing.
+- We say: **spend** / **waste** + (time) + **doing** something
+  - He **spent** hours **trying** to repair the clock.
+  - I **waste** a lot of time **doing** nothing.
+  - We also say ‘(be) **busy doing** something’:
+    - She said she couldn’t meet me. She was too **busy doing** other things.
+- We use **go -ing** for sports and other activities. For example:
+  - **go sailing**, **go swimming**, **go fishing**, **go riding**, **go hiking**, **go surfing**, **go scuba diving**, **go skiing**, **go jogging**, **go camping**
+  - How often do you **go swimming**?
+  - We **went skiing** last year.
+  - Tom isn’t here. He’s **gone shopping**.
+  - I’ve never **been sailing**.
 
 ## 64. to … , for … and so that …
 
@@ -245,8 +480,12 @@
   - They gave us money to buy food.
   - Do you have much opportunity to practise your English?
   - I need a few days to think about your proposal.
-- Compare for … and to …
-  ![Untitled](<attachments/64. to … , for … and so that ….png>)
+- Compare **for** … and **to** …
+
+  | **for** + _noun_              | **to** + verb                      |
+  | ----------------------------- | ---------------------------------- |
+  | We stopped **for petrol**.    | We stopped **to get** petrol.      |
+  | I had to run **for the bus**. | I had to run **to catch the bus**. |
   - You can say ‘for somebody to do something’:
     - There weren’t any chairs for us to sit on, so we sat on the floor.
   - We use for (do)ing to say what something is used for:
@@ -256,6 +495,7 @@
   - You can use What … for? to ask about purpose:
     - What is this switch for? (= what is it used for?)
     - What did you do that for? (= why did you do that?)
+
 - so that
   - We use so that (not to …) especially with can/could and will/would:
     - She’s learning English so that she can study in Canada.
@@ -266,7 +506,18 @@
 
 ## 65. Adjective + to …
 
-![Untitled](<attachments/65. Adjective + to ….png>)
+- **hard to understand**, **interesting to talk to** etc.
+  - Compare sentences (a) and (b):
+    - James doesn’t speak clearly.
+      - (a) **It** is hard to **understand him**.
+      - (b) **He** is hard to **understand**.
+  - Sentences (a) and (b) have the same meaning. Note that we say:
+    - He is hard **to understand**. (_not_ He is hard to understand him)
+
+```mermaid
+flowchart LR
+  A["(a) It is hard to understand HIM"] -->|"object becomes subject"| B["(b) HE is hard to understand"]
+```
 
 - We use other adjectives in the same way → easy, nice, safe, cheap, exciting, impossible, difficult, good, dangerous, expensive, interesting
   - Do you think it is safe to drink this water?
@@ -329,19 +580,81 @@
   - We also say ‘I’m sorry to …’ to apologise at the time we do something:
     - I’m sorry to bother you, but I need to ask you a question.
 
-![Untitled](<attachments/66. to … (afraid to do) and preposition + -ing (afraid of -ing).png>)
+- We say:
+
+| **to** (do)                              | _but_ **preposition + (do)ing**           |
+| ---------------------------------------- | ----------------------------------------- |
+| I **want to** (do), I’**d like to** (do) | I’m **thinking of** (do)**ing**           |
+| I **hope to** (do)                       | I **dream of** (do)**ing**                |
+| I **failed to** (do)                     | I **succeeded in** (do)**ing**            |
+| I **allowed** them **to** (do)           | I **prevented** them **from** (do)**ing** |
+| I **plan to** (do)                       | I’m **looking forward to** (do)**ing**    |
+| I **promised to** (do)                   | I **insisted on** (do)**ing**             |
 
 ## 67. see somebody do and see somebody doing
 
-![Untitled](<attachments/67. see somebody do and see somebody doing 1.png>)
+- **see somebody do** (Study this example situation):
 
-![Untitled](<attachments/67. see somebody do and see somebody doing 2.png>)
+  ![67_see_tom_get_in_car.jpg](./attachments/67_see_tom_get_in_car.jpg)
 
-![Untitled](<attachments/67. see somebody do and see somebody doing 3.png>)
+  - Tom got into his car and drove off. You saw this. You can say:
+    - I saw Tom **get** into his car and **drive** off.
+  - We say ‘I saw him **do** something’ (= he did it and I saw this). In the same way, you can say:
+    - **hear** / **listen to** / **watch** / **feel** + somebody **do** something / something **happen**
+    - I didn’t **hear** you **come** in. (you came in – I didn’t hear this)
+    - Lisa suddenly **felt** somebody **touch** her on the shoulder.
+
+- **see somebody doing** (Study this example situation):
+
+  ![67_see_kate_waiting_bus.jpg](./attachments/67_see_kate_waiting_bus.jpg)
+
+  - Yesterday you saw Kate. She was waiting for a bus. You can say:
+    - I saw Kate **waiting** for a bus.
+  - We say ‘I saw her **doing** something’ (= she was doing it and I saw this). In the same way, you can say:
+    - **hear** / **listen to** / **watch** / **feel** / **smell** / **find** + somebody **doing** something / something **happening**
+    - I could **hear** it **raining**. (it was raining – I could hear it)
+    - **Listen to** the birds **singing**!
+    - Can you **smell** something **burning**?
+    - We looked for Paul and finally we **found** him **sitting** under a tree **eating** an apple.
+
+- Study the difference in meaning:
+  - I **saw him do** something = he **did** something and I saw this. I saw the complete action from start to finish:
+    - He **jumped** over the wall and **ran** away. I saw this. → I **saw** him **jump** over the wall and **run** away.
+    - They **went** out. I heard this. → I **heard** them **go** out.
+  - I **saw him doing** something = he **was doing** something and I saw this. I saw him _in the middle_ of doing something (not from start to finish):
+    - I saw Tom as I drove past in my car. He **was walking** along the street. → I **saw** Tom **walking** along the street.
+    - I heard them. They **were talking**. → I **heard** them **talking**.
+  - Sometimes the difference is not important and you can use either form:
+    - I’ve never seen her **dance**. _or_ I’ve never seen her **dancing**.
+
+```mermaid
+flowchart LR
+  subgraph Complete["see somebody do (complete action)"]
+    C1["Start: Tom gets into car"] --> C2["Finish: Tom drives off"]
+  end
+  subgraph Ongoing["see somebody doing (in the middle)"]
+    O1["Kate is already waiting"] --> O2["You see her as you pass"] --> O3["Kate is still waiting"]
+  end
+```
 
 ## 68. -ing clauses (He hurt his knee playing football.)
 
-![Untitled](<attachments/68. ing clauses (He hurt his knee playing football.) 1.png>)
+![68_making_coffee.jpg](./attachments/68_making_coffee.jpg)
+
+- Study this example:
+  - Kate is in the kitchen. She’s making coffee.
+  - You can say:
+    - Kate is in the kitchen **making coffee**. (_-ing clause_: **making coffee**)
+- You can use **-ing** in this way when two things happen at the same time:
+  - A man ran out of the house **shouting**. (= he ran out of the house _and_ he was shouting)
+  - Do something! Don’t just stand there **doing nothing**!
+  - Be careful **crossing the road**.
+- We also use **-ing** when one action happens during another action:
+  - Joe hurt his knee **playing football**. (= while he was playing)
+  - Did you cut yourself **shaving**? (= while you were shaving)
+- You can also say ‘**while doing** something’ and ‘**when doing** something’:
+  - Joe hurt his knee **while playing** football.
+  - Be careful **when crossing** the road. (= when you are crossing)
 
 - When one action happens before something else, we use having (done) for the first action:
   - Having found a hotel, we looked for somewhere to eat.
@@ -349,10 +662,15 @@
 - You can also say after -ing:
   - After finishing her work, she went home.
 - These structures are used more in written English than in spoken English.
-  ![Untitled](<attachments/68. ing clauses (He hurt his knee playing football.) 2.png>)
-  ![Untitled](<attachments/68. ing clauses (He hurt his knee playing football.) 3.png>)
+- When we begin a sentence with ‘**Having** (done something)’ or ‘**After** (doing something)’, we write a comma (**,**) after this part of the sentence:
+  - **Having finished her work,** she went home. _(comma after the introductory clause)_
+- You can also use **-ing** to explain something, or to say why somebody does something. The sentence usually begins with **-ing**:
+  - **Feeling tired**, I went to bed early. (_-ing clause_: **Feeling tired**; = because I felt tired)
+  - **Being** unemployed, he doesn’t have much money. (= because he is unemployed)
+  - **Not having** a car, she finds it difficult to get around. (= because she doesn’t have a car)
 - We use having (done) for something that is complete before something else:
   - Having seen the film twice, I didn’t want to see it again.
     (= because I had seen it twice)
 - These structures are used more in written English than in spoken English.
-  ![Untitled](<attachments/68. ing clauses (He hurt his knee playing football.) 4.png>)
+- When we begin a sentence with **-ing** (**Feeling tired** … / **Not knowing** … / **Having seen** … etc.), we write a comma (**,**) after this part of the sentence.
+  - **Not knowing what to do,** I called my friend to ask her advice.

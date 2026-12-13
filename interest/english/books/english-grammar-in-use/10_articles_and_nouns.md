@@ -2,21 +2,56 @@
 
 ## 69. Countable and uncountable 1
 
-![Untitled](<attachments/69. Countable and uncountable 1 1.png>)
+![69_countable_uncountable.jpg](./attachments/69_countable_uncountable.jpg)
 
-![Untitled](<attachments/69. Countable and uncountable 1 2.png>)
+A noun can be _countable_ or _uncountable_:
 
-![Untitled](<attachments/69. Countable and uncountable 1 3.png>)
+| _Countable_                                                                                 | _Uncountable_                                                                            |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| I eat **a banana** every day.<br>I like **bananas**.                                        | I eat **rice** every day.<br>I like **rice**.                                            |
+| **Banana** is a _countable_ noun.                                                           | **Rice** is an _uncountable_ noun.                                                       |
+| A countable noun can be singular (**banana**) or plural (**bananas**).                      | An uncountable noun has only one form (**rice**). There is no plural.                    |
+| We can use numbers with countable nouns. So we can say **one banana**, **two bananas** etc. | We cannot use numbers with uncountable nouns. We cannot say ‘one rice’, ‘two rices’ etc. |
+
+| Examples of nouns usually countable           | Examples of nouns usually uncountable      |
+| --------------------------------------------- | ------------------------------------------ |
+| Kate was singing **a song**.                  | Kate was listening to **music**.           |
+| There’s **a** nice **beach** near here.       | There’s **sand** in my shoes.              |
+| Do you have **a** ten-pound **note**?         | Do you have any **money**?                 |
+| It wasn’t your fault. It was **an accident**. | It wasn’t your fault. It was bad **luck**. |
+| There are no **batteries** in the radio.      | There is no **electricity** in this house. |
+| We don’t have enough **cups**.                | We don’t have enough **water**.            |
+
+| _Countable_ (articles and determiners)                                                                                                                                                     | _Uncountable_ (articles and determiners)                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| You can use **a/an** with singular countable nouns:<br>**a beach**, **a student**, **an umbrella**                                                                                         | We do not use **a/an** with uncountable nouns. We do not say ‘a sand’, ‘a music’, ‘a rice’.<br>But you can often use **a … of**. For example: **a bowl / a packet / a grain** of rice |
+| You cannot use singular countable nouns alone (without **a/the/my** etc.):<br>Do you want **a banana**? (_not_ want banana)<br>There’s been **an accident**. (_not_ There’s been accident) | You can use uncountable nouns alone (without **the/my/some** etc.):<br>I eat **rice** every day.<br>There’s **blood** on your shirt.<br>Can you hear **music**?                       |
+| You can use _plural_ countable nouns alone:<br>I like **bananas**. (= bananas in general)<br>**Accidents** can be prevented.                                                               |                                                                                                                                                                                       |
+
+| _Plural countable_ (quantifiers)                                                                                                | _Uncountable_ (quantifiers)                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| You can use **some** and **any** with plural countable nouns:<br>We sang **some songs**.<br>Did you buy **any apples**?         | You can use **some** and **any** with uncountable nouns:<br>We listened to **some music**.<br>Did you buy **any** apple **juice**? |
+| We use **many** and **few** with plural countable nouns:<br>We didn’t take **many pictures**.<br>I have a **few things** to do. | We use **much** and **little** with uncountable nouns:<br>We didn’t do **much shopping**.<br>I have a **little work** to do.       |
 
 ## 70. Countable and uncountable 2
 
-![Untitled](<attachments/70. Countable and uncountable 2 1.png>)
+Many nouns are sometimes countable, and sometimes uncountable. Usually there is a difference in meaning. Compare:
+
+| _Countable_                                                                                   | _Uncountable_                                                                                                       |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Did you hear **a noise** just now? (= a specific noise)                                       | I can’t work here. There’s too much **noise**. (= noise in general)                                                 |
+| I bought **a paper** to read. (= a newspaper)                                                 | I need **some paper** to write on. (= material for writing on)                                                      |
+| There’s **a hair** in my soup! (= one single hair)                                            | You’ve got very long **hair**. (_not_ hairs) (= all the hair on your head)                                          |
+| This is **a** nice **room**. (= a room in a house)                                            | You can’t sit here. There isn’t **room**. (= space)                                                                 |
+| I had some interesting **experiences** while I was travelling. (= things that happened to me) | I was offered the job because I had a lot of **experience**. (_not_ experiences) (= experience of that type of job) |
+| Enjoy your trip. Have **a** great **time**!                                                   | I can’t wait. I don’t have **time**.                                                                                |
 
 - Coffee/tea/juice/beer etc. (drinks) are normally uncountable:
   - I don’t like coffee very much
 - But you can say a coffee (= a cup of coffee), two coffees (= two cups) etc. :
   - Two coffees and an orange juice, please.
-    ![Untitled](<attachments/70. Countable and uncountable 2 2.png>)
+- These nouns are usually uncountable:
+  - **accommodation**, **advice**, **baggage**, **behaviour**, **bread**, **chaos**, **damage**, **furniture**, **information**, **luck**, **luggage**, **news**, **permission**, **progress**, **scenery**, **traffic**, **weather**, **work**
 - We do not normally use a/an with these nouns:
   - I’m going to buy some bread. or … a loaf of bread. (not a bread)
   - Enjoy your holiday! I hope you have good weather. (not a good weather)
@@ -28,11 +63,30 @@
 - Travel (noun) means ‘travelling in general’ (uncountable). We do not say ‘a travel’ to mean a trip or a journey:
   - They spend a lot of money on travel.
   - We had a very good trip/journey. (not a good travel)
-    ![Untitled](<attachments/70. Countable and uncountable 2 3.png>)
+
+Compare these countable and uncountable nouns:
+
+| _Countable_                       | _Uncountable_                            |
+| --------------------------------- | ---------------------------------------- |
+| I’m looking for **a job**.        | I’m looking for **work**. (_not_ a work) |
+| What **a** beautiful **view**!    | What beautiful **scenery**!              |
+| It’s **a** nice **day** today.    | It’s nice **weather** today.             |
+| We had a lot of **bags**.         | We had a lot of **baggage/luggage**.     |
+| **These chairs** are mine.        | **This furniture** is mine.              |
+| That’s **a** good **suggestion**. | That’s good **advice**.                  |
+| There were a lot of **cars**.     | There **was** a lot of **traffic**.      |
 
 ## 71. Countable nouns with a/an and some
 
-![Untitled](<attachments/71. Countable nouns with a, an and some 1.png>)
+Countable nouns can be _singular_ or _plural_:
+
+| Singular        | Plural            |
+| --------------- | ----------------- |
+| a **dog**       | **dogs**          |
+| a **child**     | some **children** |
+| the **evening** | the **evenings**  |
+| this **party**  | these **parties** |
+| an **umbrella** | two **umbrellas** |
 
 - Before singular countable nouns you can use a/an:
   - Bye! Have a nice evening.
@@ -46,7 +100,20 @@
   - That’s a nice table.
 - In the plural we use the noun alone (not some …):
   - Those are nice chairs. (not some nice chairs)
-    ![Untitled](<attachments/71. Countable nouns with a, an and some 2.png>)
+
+Compare singular and plural:
+
+| Singular                          | Plural                                   |
+| --------------------------------- | ---------------------------------------- |
+| A dog is **an animal**.           | Dogs are **animals**.                    |
+| I’m **an optimist**.              | We’re **optimists**.                     |
+| My father is **a doctor**.        | My parents are both **doctors**.         |
+| Jane is **a really nice person**. | Jane and Ben are **really nice people**. |
+| What **a lovely dress**!          | What **awful shoes**!                    |
+
+- We say that somebody has **a long nose** / **a nice face** / **blue eyes** / **long fingers** etc.:
+  - Jack has a long **nose**. (_not_ the long nose)
+  - Jack has **blue eyes**. (_not_ the blue eyes)
 - We use a/an when we say what somebody’s job is:
   - Sandra is a nurse. (not Sandra is nurse)
   - Would you like to be an English teacher?
@@ -67,7 +134,19 @@
 
 ## 72. a/an and the
 
-![Untitled](<attachments/72. a, an and the.png>)
+![72_a_an_the_lunch.jpg](./attachments/72_a_an_the_lunch.jpg)
+
+- Study this example (Joe):
+  > “I had **a sandwich** and **an apple** for lunch. **The sandwich** wasn’t very good, but **the apple** was nice.”
+  - Joe says ‘**a** sandwich’, ‘**an** apple’ because this is the first time he talks about them.
+  - Joe now says ‘**the** sandwich’, ‘**the** apple’ because we know which sandwich and which apple he means – **the** sandwich and **the** apple he had for lunch.
+
+```mermaid
+flowchart LR
+    M1["1st mention: 'a sandwich' and 'an apple'"] --> R1["New to the listener (a / an)"]
+    M2["2nd mention: 'The sandwich' and 'the apple'"] --> R2["Specific & known from context (the)"]
+    M1 --> M2
+```
 
 - Compare a and the in these examples:
   - A man and a woman were sitting opposite me. The man was American, but I think the woman was British.
@@ -116,7 +195,10 @@
 - We say ‘the same’:
   - Your sweater is the same colour as mine. (not is same colour)
   - ‘Are these keys the same?’ ‘No, they’re different.’
-    ![Untitled](<attachments/73. the 1.png>)
+- We say: **the world**, **the universe**, **the sun**, **the moon**, **the earth**, **the sky**, **the sea**, **the ground**, **the country** (= not a town)
+  - I love to look at the stars in **the sky**. (_not_ in sky)
+  - Do you live in a town or in **the country**?
+  - **The earth** goes round **the sun**, and **the moon** goes round **the earth**.
 - We also use Earth (without the) when we think of it as a planet in space (like Mars, Jupiter etc.).
   - Which is the planet nearest Earth?
 - We say space (without the) when we mean ‘space in the universe’. Compare:
@@ -141,11 +223,45 @@
 
 ## 74. the 2 (school / the school etc.)
 
-![Untitled](<attachments/74. the 2 (school , the school etc.) 1.png>)
+![74_school_vs_the_school.jpg](./attachments/74_school_vs_the_school.jpg)
 
-![Untitled](<attachments/74. the 2 (school , the school etc.) 2.png>)
+Compare **school** and **the school**:
 
-![Untitled](<attachments/74. the 2 (school , the school etc.) 3.png>)
+| **school** (general idea)                                                                                                                                                                             | **the school** (specific building)                                                                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ellie is ten years old. Every day she goes **to school**. She’s **at school** now. **School** starts at 9 and finishes at 3.                                                                          | Today Ellie’s mother wants to speak to her daughter’s teacher. So she has gone to **the school** to see her. She’s at **the school** now.                                                     |
+| We say a child goes **to school** or is **at school** (as a student). We are not thinking of a specific school. We are thinking of **school** as a _general_ idea – children learning in a classroom. | Ellie’s mother is not a student. She is not ‘at school’, she doesn’t ‘go to school’. If she wants to see Ellie’s teacher, she goes to **the school** (= Ellie’s school, a specific building). |
+
+```mermaid
+flowchart LR
+    P["Institution: school / hospital / prison / university / church"] --> G["General purpose (without 'the')"]
+    P --> S["Specific building or visit (with 'the')"]
+    G --> G1["Ellie goes to school (as a student)"]
+    G --> G2["Joe is in hospital (as a patient)"]
+    S --> S1["Ellie's mother goes to the school (to see the teacher)"]
+    S --> S2["Jane goes to the hospital (as a visitor)"]
+```
+
+- We use **prison** (or **jail**), **hospital**, **university**, **college** and **church** in a similar way. We do not use **the** when we are thinking of the general idea of these places and what they are used for. Compare:
+
+| Without **the** (general idea / purpose)                                                                    | With **the** (specific building / visitor)                                                                      |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| When I leave school, I plan to go **to university** / go **to college**. (as a student)                     | I went to **the university** to meet Professor Thomas. (as a visitor, not as a student)                         |
+| Joe had an accident last week. He was taken **to hospital**. He’s still **in hospital** now. (as a patient) | Jane has gone to **the hospital** to visit Joe. She’s at **the hospital** now. (as a visitor, not as a patient) |
+| Ken’s brother is **in prison** for robbery. (He is a prisoner. We are not thinking of a specific prison.)   | Ken went to **the prison** to visit his brother. (He went as a visitor, not as a prisoner.)                     |
+| Sarah’s father goes **to church** every Sunday. (for a religious service)                                   | Some workmen went to **the church** to repair the roof. (a specific building)                                   |
+
+- With most other places, you need **the**. For example, **the station**, **the cinema** (see Units 72C and 73D).
+- We say **go to bed / be in bed** etc. (_not_ the bed):
+  - I’m going **to bed** now. Goodnight.
+  - Do you ever have breakfast **in bed**?
+  - _but_ I sat down on **the bed**. (a specific piece of furniture)
+- **go to work / be at work / start work / finish work** etc. (_not_ the work):
+  - Chris didn’t go to **work** yesterday.
+  - What time do you usually finish **work**?
+- **go home / come home / arrive home / get home / be (at) home** / do something **at home** etc.:
+  - It’s late. Let’s **go home**.
+  - I don’t go out to work. I work **at home**.
 
 ## 75. the 3 (children / the children)
 
@@ -161,13 +277,33 @@
 - We say ‘most people / most shops / most big cities’ etc. (not the most …):
   - Most shops accept credit cards. (not The most shops)
 
-![Untitled](<attachments/75. the 3 (children , the children) 1.png>)
+We use **the** when we mean specific things or people. Compare:
 
-![Untitled](<attachments/75. the 3 (children , the children) 2.png>)
+| _In general_ (without **the**)                                       | _Specific people or things_ (with **the**)                                                                          |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Children** learn from playing. (= children in general)             | We took **the children** to the zoo. (= a specific group, perhaps the speaker’s children)                           |
+| I couldn’t live without **music**.                                   | The film wasn’t very good, but I liked **the music**. (= the music in the film)                                     |
+| All **cars** have wheels.                                            | All **the cars in this car park** belong to people who work here.                                                   |
+| **Sugar** isn’t very good for you.                                   | Can you pass **the sugar**, please? (= the sugar on the table)                                                      |
+| **English people** drink a lot of tea. (= English people in general) | **The English people I know** drink a lot of tea. (= only the English people I know, not English people in general) |
+
+The difference between ‘something in general’ and ‘something specific’ is not always very clear. Compare:
+
+| _In general_ (without **the**)                                                                                                                                                                  | _Specific people or things_ (with **the**)                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| I like working with **people**. (= people in general)<br>I like working with **people who say what they think**. (not all people, but ‘people who say what they think’ is still a general idea) | I like **the people I work with**. (= a specific group of people)        |
+| Do you like **coffee**? (= coffee in general)<br>Do you like **strong black coffee**? (not all coffee, but ‘strong black coffee’ is still a general idea)                                       | **The coffee we had after dinner** wasn’t very good. (= specific coffee) |
 
 ## 76. the 4 (the giraffe / the telephone / the old etc.)
 
-![Untitled](<attachments/76. the 4 (the giraffe , the telephone , the old etc.) 1.png>)
+![76_giraffe_tallest_animal.jpg](./attachments/76_giraffe_tallest_animal.jpg)
+
+- Study these sentences:
+  - **The giraffe** is the tallest of all animals.
+  - **The bicycle** is an excellent means of transport.
+  - When was **the camera** invented?
+  - **The dollar** is the currency of the United States.
+- In these examples, **the** … does not mean one specific thing. **The giraffe** = a specific type of animal, not a specific giraffe. We use **the** … in this way to talk about a type of animal, machine etc.
 
 - In the same way we use the for musical instruments:
   - Can you play the guitar?
@@ -178,11 +314,17 @@
 - Note that man (without the) = human beings in general, the human race:
   - What do you know about the origins of man? (not the man)
 - the old, the rich etc.
-  ![Untitled](<attachments/76. the 4 (the giraffe , the telephone , the old etc.) 2.png>)
+  - We use **the** + _adjective_ (without a noun) to talk about groups of people. For example:
+    - **the old**, **the elderly**, **the rich**, **the poor**, **the homeless**, **the unemployed**, **the sick**, **the injured**
+  - **the old** = old people, **the rich** = rich people etc.:
+    - Do you think **the rich** should pay higher taxes?
+    - We need to do more to help **the homeless**.
+
     <aside>
     💡 Note that we say: the old (not the olds), the poor (not the poors) etc.
 
     </aside>
+
   - The rich, the homeless etc. are plural. For one person, we say:
     - a rich man (not a rich) a homeless person (not a homeless)
 
@@ -194,13 +336,23 @@
     - I met a French woman / an English guy.
   - We also use the + nationality words ending in -ese or -ss. For example: the Chinese, the Portuguese, the Swiss
   - These words can also be singular (a Chinese, a Swiss etc.).
-    ![Untitled](<attachments/76. the 4 (the giraffe , the telephone , the old etc.) 3.png>)
+  - With other nationality words, the plural ends in **-s** (usually without **the**). For example:
+    - an Italian → **Italians**, a Mexican → **Mexicans**, a Thai → **Thais**
+    - **Italians** / **Mexicans** / **Thais** are very friendly.
   - In all cases you can use adjective + people. For example, you can say:
     - French / Chinese / Mexican people are very friendly.
 
 ## 77. Names with and without the 1
 
-![Untitled](<attachments/77. Names with and without the 1 1.png>)
+- We do _not_ use **the** with names of people (‘Helen’, ‘Helen Taylor’ etc.). In the same way, we do _not_ use **the** with most names of places. For example:
+
+| Category (without **the**) | Examples                                            |
+| -------------------------- | --------------------------------------------------- |
+| _continents_               | **Africa** (_not_ the Africa), **South America**    |
+| _countries, states etc._   | **France** (_not_ the France), **Japan**, **Texas** |
+| _islands_                  | **Sicily**, **Tasmania**                            |
+| _cities, towns etc._       | **Cairo**, **Bangkok**                              |
+| _mountains_                | **Everest**, **Kilimanjaro**                        |
 
 - But we normally use the in names with Republic, Kingdom, States etc. :
   - the Czech Republic
@@ -219,9 +371,43 @@
   - Mount Everest (not the …), Mount Etna, Lake Superior, Lake Victoria
   - They live near the lake.
   - They live near Lake Superior. (not the Lake Superior)
-    ![Untitled](<attachments/77. Names with and without the 1 2.png>)
-    ![Untitled](<attachments/77. Names with and without the 1 3.png>)
-    ![Untitled](<attachments/77. Names with and without the 1 4.png>)
+- We use **the** with the names of oceans, seas, rivers and canals:
+  - **the** Atlantic (Ocean), **the** Indian Ocean, **the** Mediterranean (Sea)
+  - **the** Red Sea, **the** Channel (between France and Britain)
+  - **the** Amazon, **the** Nile, **the** Suez Canal
+- We use **the** with the names of deserts:
+  - **the** Sahara (Desert), **the** Gobi Desert
+- We use **the** with _plural_ names of people and places:
+
+| Category (with **the**) | Examples                                                                    |
+| ----------------------- | --------------------------------------------------------------------------- |
+| _people_                | **the** Taylor**s** (= the Taylor family), **the** Johnson**s**             |
+| _countries_             | **the** Netherland**s**, **the** Philippine**s**, **the** United State**s** |
+| _groups of islands_     | **the** Canarie**s** (_or_ **the** Canary Island**s**), **the** Bahama**s** |
+| _mountain ranges_       | **the** Ande**s**, **the** Alp**s**, **the** Ural**s**                      |
+
+- The highest mountain in **the Andes** is (**Mount**) **Aconcagua**.
+- We say:
+  - **the north** (of Brazil) _but_ **northern** Brazil (_without_ the)
+  - **the southeast** (of Spain) _but_ **southeastern** Spain
+- Compare:
+  - Sweden is in **northern Europe**; Spain is in **the south**.
+- We also use **north/south** etc. (_without_ **the**) in the names of some regions and countries:
+  - **North America**, **South Africa**, **southeast Asia**
+- Note that on maps, **the** is not usually included in the name.
+
+```mermaid
+flowchart LR
+    N["Geographical names"] --> No["Without 'the'"]
+    N --> Yes["With 'the'"]
+    No --> No1["Continents, countries, states, cities"]
+    No --> No2["Single islands, single mountains (Mount ...), lakes (Lake ...)"]
+    No --> No3["Adjective + place (northern Europe, South Africa)"]
+    Yes --> Yes1["Republic / Kingdom / States (the UK, the USA)"]
+    Yes --> Yes2["Oceans, seas, rivers, canals, deserts"]
+    Yes --> Yes3["Plural names (the Netherlands, the Alps, the Canaries)"]
+    Yes --> Yes4["Compass nouns (the north of Brazil, the south)"]
+```
 
 ## 78. Names with and without the 2
 
@@ -245,7 +431,15 @@
     - Sydney Harbour
   - Compare:
     - Buckingham Palace (not the …) but the Royal Palace (‘Royal’ is an adjective – it is not a name like ‘Buckingham’.)
-      ![Untitled](<attachments/78. Names with and without the 2.png>)
+- Most other buildings have names with **the**. For example:
+
+| Category (with **the**) | Examples                                                                   |
+| ----------------------- | -------------------------------------------------------------------------- |
+| _hotels_                | **the** Sheraton Hotel, **the** Holiday Inn                                |
+| _theatres/cinemas_      | **the** Palace Theatre, **the** Odeon (cinema)                             |
+| _museums_               | **the** Guggenheim Museum, **the** National Gallery                        |
+| _other buildings_       | **the** Empire State (Building), **the** White House, **the** Eiffel Tower |
+
 - We often leave out the noun:
   - the Sheraton (Hotel), the Palace (Theatre), the Guggenheim (Museum)
 - Some names are only the + noun, for example:
@@ -282,7 +476,14 @@
 
 ## 79. Singular and plural
 
-![Untitled](<attachments/79. Singular and plural 1.png>)
+![79_two_part_plurals.jpg](./attachments/79_two_part_plurals.jpg)
+
+- Sometimes we use a _plural_ noun for one thing that has two parts. For example:
+  - **trousers** (_two legs_) — _also_ **jeans/tights/shorts/pants**
+  - **pyjamas** (_top and bottom_)
+  - **glasses**
+  - **binoculars**
+  - **scissors**
 
 - These words are plural, so they take plural verb:
   - My trousers are too long (My trousers is)
@@ -295,7 +496,14 @@
   - Gymnastics is my favourite sport. (not Gymnastics are)
 - News is not plural (See Unit 70B):
   - I have some news for you. It’s good news!
-    ![Untitled](<attachments/79. Singular and plural 2.png>)
+- Some words that end in **-s** can be singular or plural. For example:
+
+| Word        | Singular                 | Plural                      |
+| ----------- | ------------------------ | --------------------------- |
+| **means**   | **a means** of transport | **many means** of transport |
+| **series**  | **a** TV **series**      | **two** TV **series**       |
+| **species** | **a species** of fish    | **200 species** of fish     |
+
 - Some singular nouns are often used with a plural verb. For example:
   - audience, committee, company, family, firm, government, staff, team
 - These nouns are all groups of people. We often think of them as a number of people (= they), not as one thing (= it). So we often use a plural verb:
@@ -320,7 +528,16 @@
 
 - You can use two nouns together (noun + noun) to mean one thing/person/idea etc. :
   - a bus driver, income tax, the city centre, an apple tree
-    ![Untitled](<attachments/80. Noun + noun (a bus driver , a headache) 1.png>)
+- The first noun is like an adjective. It tells us what kind of thing/person/idea etc.:
+  - a **bus driver** = the driver of a bus
+  - **income tax** = tax that you pay on your income
+  - the **city centre** = the centre of the city
+  - an **apple tree** = a tree that has apples
+  - a **Paris hotel** = a hotel in Paris
+  - my **life story** = the story of my life
+- So you can say:
+  - a **television** camera, a **television** programme, a **television** studio, a **television** producer (things or people to do with television)
+  - language **problems**, marriage **problems**, health **problems**, work **problems** (different kinds of problems)
 - Sometimes the first word ends in -ing:
   - a frying pan (= a pan for frying)
   - a washing machine
@@ -341,7 +558,12 @@
   - a shopping bag (maybe empty) and a bag of shopping (= a bag full of shopping)
 - When we use noun + noun, the first noun is like an adjective. It is normally singular, but the meaning is often plural.
   - For example: a car park is a place to park cars, an apple tree is a tree that has apples.
-    ![Untitled](<attachments/80. Noun + noun (a bus driver , a headache) 2.png>)
+- In the same way we say:
+  - a **three-hour** journey (= a journey that takes three **hours**)
+  - a **ten-pound** note (= a note with the value of ten **pounds**)
+  - a **four-week** course
+  - a **six-mile** walk
+  - two **14-year**-old girls
 - Compare:
   - It was a four-week course. (not a four weeks course)
   - but The course lasted four weeks

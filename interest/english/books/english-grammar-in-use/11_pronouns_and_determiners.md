@@ -2,7 +2,34 @@
 
 ## 82. myself/yourself/themselves etc.
 
-![Untitled](<attachments/82. myself, yourself, themselves etc..png>)
+![82_steve_introduced_himself.jpg](./attachments/82_steve_introduced_himself.jpg)
+
+- Study this example:
+  - Steve (“Hi, I’m Steve.”) **introduced himself** to the other guests.
+  - We use **myself/yourself/himself** etc. (_reflexive pronouns_) when the _subject_ and _object_ are the same:
+    - **Steve** (_subject_) introduced **himself** (_object_)
+
+```mermaid
+flowchart LR
+    S["Steve (subject)"] -- "introduced" --> O["himself (object)"]
+    O -. "same person" .-> S
+```
+
+- The reflexive pronouns are:
+
+| Number                 | 1st person    | 2nd person                       | 3rd person                         |
+| ---------------------- | ------------- | -------------------------------- | ---------------------------------- |
+| _singular_ (**-self**) | my**self**    | your**self** (_one person_)      | him**self**/her**self**/it**self** |
+| _plural_ (**-selves**) | our**selves** | your**selves** (_more than one_) | them**selves**                     |
+
+- Examples:
+  - I don’t want you to pay for me. **I**’ll pay for **myself**. (_not_ I’ll pay for me)
+  - Amy had a great holiday. **She** really enjoyed **herself**.
+  - Do **you** talk to **yourself** sometimes? (_said to one person_)
+  - If you want more to eat, help **yourselves**. (_said to more than one person_)
+- Compare:
+  - **Lisa** introduced **me** to the other guests.
+  - **I** introduced **myself** to the other guests.
 
 - We do not use myself etc. aft er feel/relax/concentrate/meet:
   - I feel nervous. I can’t relax.
@@ -57,7 +84,14 @@
     - Paul usually cuts his own hair. (= he cuts it himself )
     - I’d like to have a garden so that I could grow my own vegetables. (= grow them myself instead of buying them from shops)
 - on my own / by myself
-  ![Untitled](<attachments/83. a friend of mine my own house on my own , by myself.png>)
+  - **On my own** and **by myself** both mean ‘alone’. So you can say:
+
+    | **on … own**                   | _or_ | **by …**                                              |
+    | ------------------------------ | ---- | ----------------------------------------------------- |
+    | **on** my / your **own**       | _or_ | **by** myself / yourself (_singular_)                 |
+    | **on** his / her / its **own** | _or_ | **by** himself / herself / itself                     |
+    | **on** our / their **own**     | _or_ | **by** ourselves / yourselves (_plural_) / themselves |
+
   - I like living on my own. or I like living by myself.
   - Some people prefer to live on their own. or … live by themselves.
   - Jack was sitting on his own in a corner of the cafe. or Jack was sitting by himself …
@@ -65,7 +99,18 @@
 
 ## 84. there … and it …
 
-![Untitled](<attachments/84. there … and it … 1.png>)
+![84_there_is_new_restaurant.jpg](./attachments/84_there_is_new_restaurant.jpg)
+
+- Study this example:
+  - A: “**There’s** a new restaurant in Hill Street.”
+  - B: “Yes, I know. I’ve heard **it’s** very good.”
+
+```mermaid
+flowchart LR
+    T["'There's a new restaurant in Hill Street.'"] --> TE["there: introduces something for the first time (existence)"]
+    T --> I["'Yes, I know. I've heard it's very good.'"]
+    I --> IE["it: refers back to that specific restaurant"]
+```
 
 - We use there … when we talk about something for the first time, to say that it exists:
   - There’s a new restaurant in Hill Street
@@ -78,7 +123,17 @@
   - I like this town. There’s a lot to do here. It’s an interesting place.
 - There also means ‘to/at/in that place':
   - The house is unoccupied. There’s nobody living there. (= in the house)
-    ![Untitled](<attachments/84. there … and it … 2.png>)
+- You can say:
+
+| Modal + **be**                                                    | Modal + **have been**                                                                    | **sure / bound / going to**                                                     | **likely / supposed / used to**                                                  |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **there will be**<br>**there must be**<br>**there might be** etc. | **there must have been**<br>**there should have been**<br>**there would have been** etc. | **there is sure to be**<br>**there is bound to be**<br>**there is going to be** | **there is likely to be**<br>**there is supposed to be**<br>**there used to be** |
+
+- Examples:
+  - ‘**Is there** a flight to Rome tonight?’ ‘**There might be**. I’ll check online.’
+  - If people drove more carefully, **there wouldn’t be** so many accidents.
+  - I could hear music coming from the house. **There must have been** somebody at home.
+  - **There’s bound to be** a cafe somewhere near here. (= There’s **sure** to be …)
 - Compare there and it:
   - They live on a busy road. There must be a lot of noise from the traffic.
     They live on a busy road. It must be very noisy. (It = living on a busy road)
@@ -100,7 +155,14 @@
 
 ## 85. some and any
 
-![Untitled](<attachments/85. some and any.png>)
+In general we use **some** (_also_ **somebody/someone/something**) in positive sentences and **any** (_also_ **anybody** etc.) in negative sentences:
+
+| **some**                               | **any**                                    |
+| -------------------------------------- | ------------------------------------------ |
+| We **bought some** flowers.            | We **didn’t** buy **any** flowers.         |
+| He’s busy. He **has some** work to do. | He’s lazy. He **never** does **any** work. |
+| There**’s somebody** at the door.      | There **isn’t anybody** at the door.       |
+| I **want something** to eat.           | I **don’t** want **anything** to eat.      |
 
 - We use any in the following sentences because the meaning is negative:
   - She went out without any money. (she didn’t take any money with her)
@@ -237,12 +299,28 @@
 
 ## 88. all / all of most / most of no / none of etc.
 
-![Untitled](<attachments/88. all , all of most , most of no , none of etc. 1.png>)
+- **all**, **some**, **any**, **most**, **much**, **many**, (**a**) **little**, (**a**) **few**, **no**
+- You can use these words with a noun (**some food** / **few books** etc.):
+  - **All cars** have wheels.
+  - **Some cars** can go faster than others.
+  - **Many people** drive too fast.
+  - I go away **most weekends**.
+  - I feel really tired. I’ve got **no energy**.
 
 - We do not say ‘all of cars’, ‘some of people’ etc. (see Section B):
   - Some people learn more easily than others. (not Some of people)
 
-![Untitled](<attachments/88. all , all of most , most of no , none of etc. 2.png>)
+- **all**, **half**, **some**, **any**, **most**, **much**, **many**, (**a**) **little**, (**a**) **few**, **none**
+- You can use these words with **of** (**some of** / **most of** etc.):
+  - **some of** / **most of** / **none of** etc. + **the** … / **this** … / **that** … / **my** … / **these** … / **those** … etc.
+- So you can say:
+  - some **of the people**, some **of those people** (_but not_ some of people)
+  - most **of my time**, most **of the time** (_but not_ most of time)
+- Examples:
+  - **Some of the people I work with** are very strange.
+  - **None of this money** is mine.
+  - Have you read **any of these books**?
+  - I was ill yesterday. I spent **most of the day** in bed.
 
 - You don’t need of after all or half. So you can say:
   - All my friends live near here. or All of my friends …
@@ -251,7 +329,21 @@
   - All flowers are beautiful. (= all flowers in general)
     All (of) these flowers are beautiful. (= a specific group of flowers)
   - We were able to solve most of the problems we had. (= a specific group of problems)
-    ![Untitled](<attachments/88. all , all of most , most of no , none of etc. 3.png>)
+- You can use **all of** / **some of** / **none of** etc. + **it/us/you/them**:
+  - **all of** / **some of** / **any of** / **most of** / **none of** etc. + **it** / **us** / **you** / **them**
+  - A: Do you like this music?
+    B: **Some of it**. Not **all of it**.
+  - A: How many of these people do you know?
+    B: **None of them**. / **A few of them**.
+  - Do **any of you** want to come to a party tonight? (_said to more than 2 people_)
+
+```mermaid
+flowchart LR
+    D["Quantifier (all, some, any, most, none ...)"] --> G["+ noun (general): All cars, Some people"]
+    D --> S["+ of + the/this/my... + noun (specific): Some of the people, Most of my time"]
+    D --> P["+ of + it/us/you/them (pronoun): All of us, None of them"]
+```
+
 - We say: all of us / all of you / half of it / half of them etc. You need of before it/us/you/them:
   - All of us were late (not all us)
   - I haven’t finished the book yet. I’ve only read half of it. (not half it)
@@ -287,8 +379,20 @@
     - Both of us were tired. (not Both us were …)
   - After neither of … a verb can be singular or plural:
     - Neither of them is at home. or Neither of them are at home.
-      ![Untitled](<attachments/89. both , both of neither , neither of either , either of 1.png>)
-      ![Untitled](<attachments/89. both , both of neither , neither of either , either of 2.png>)
+- You can say:
+
+| Pattern                 | Examples                                                                                                                                     |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **both** … **and** …    | **Both** Chris **and** Paul were late.<br>I was **both** tired **and** hungry when I arrived home.                                           |
+| **neither** … **nor** … | **Neither** Chris **nor** Paul came to the party.<br>There was an accident outside our house, but we **neither** saw **nor** heard anything. |
+| **either** … **or** …   | I’m not sure where Maria’s from. She’s **either** Spanish **or** Italian.<br>**Either** you apologise, **or** I’ll never speak to you again. |
+
+- Compare **either/neither/both** (two things) and **any/none/all** (more than two):
+
+| **either / neither / both** (two things)                                                   | **any / none / all** (more than two)                                                        |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| There are **two** good hotels here.<br>You could stay at **either** of them.               | There are **many** good hotels here.<br>You could stay at **any** of them.                  |
+| We tried **two** hotels.<br>**Neither** of them had a room.<br>**Both** of them were full. | We tried **a lot of** hotels.<br>**None** of them had a room.<br>**All** of them were full. |
 
 ## 90. all every whole
 
@@ -298,7 +402,16 @@
     - He thinks he knows everything. (not knows all)
     - Our holiday was a disaster. Everything went wrong. (not all went wrong)
   - We do not often use all alone in this way. We do not say ‘all were happy’, ‘he knows all’ etc.
-    ![Untitled](<attachments/90. all every whole.png>)
+  - We use **all** in the following ways:
+
+    | Pattern                                              | Example                                                                   |
+    | ---------------------------------------------------- | ------------------------------------------------------------------------- |
+    | **all** + noun (**all cars**, **all my money** etc.) | **All my friends** were happy.                                            |
+    | **all of** + **us/you/them**                         | **All of us** were happy.                                                 |
+    | **we/you/they** … **all** … (see also Unit 110D)     | **We** were **all** happy.                                                |
+    | **all about** …                                      | He knows **all about computers**.                                         |
+    | **all** … = the only thing(s)                        | **All I’ve eaten today** is a banana. (= the only thing I’ve eaten today) |
+
 - whole and all
   - Whole = complete, entire. We use whole mostly with singular nouns:
     - Did you read the whole book? (= all the book, not just a part of it)
@@ -331,13 +444,36 @@
 
 - Each and every are similar. Oft en it is possible to use each or every:
   - Each time I see you, you look diff erent. or Every time I see you …
-    ![Untitled](<attachments/91. each and every 1.png>)
+- But **each** and **every** are not exactly the same.
+
+| **each**                                                                                                                                                                                                     | **every**                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| We use **each** when we think of things separately, one by one.<br>Study **each sentence** carefully. (= study the sentences one by one)                                                                     | We use **every** when we think of things as a group. The meaning is similar to **all**.<br>**Every window** in the house was open. (= all the windows in the house)                                         |
+| **each** = X + X + X + X                                                                                                                                                                                     | **every** = all items together as one group                                                                                                                                                                 |
+| **Each** is more usual for a small number:<br>There were four books on the table. **Each book** was a different colour.<br>(_in a card game_) At the beginning of the game, **each player** has three cards. | **Every** is more usual for a large number:<br>Kate loves reading. She has read **every book** in the library. (= all the books)<br>I’d like to visit **every country** in the world. (= all the countries) |
+
+```mermaid
+flowchart LR
+    subgraph Each["each (separately, one by one / small number)"]
+        E1["X"] --- E2["X"] --- E3["X"] --- E4["X"]
+    end
+    subgraph Every["every (as a group = all / large number)"]
+        G["All X items together as one whole group"]
+    end
+```
+
 - Each (but not every) can be used for two things:
   - In football, each team has eleven players. (not every team)
 - We use every (not each) to say how oft en something happens:
   - ‘How often do you use your car?’ ‘Every day.’ (not Each day)
   - There’s a bus every ten minutes. (not each ten minutes)
-    ![Untitled](<attachments/91. each and every 2.png>)
+- Compare the structures we use with **each** and **every**.
+
+| **each**                                                                                                                                                                                                      | **every**                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| We use **each** with or without a noun:<br>None of the rooms are the same. **Each room** is different. _or_ **Each** is different.<br>Or you can use **each one**:<br>**Each one** is different.              | We use **every** with a noun:<br>She’s read **every book** in the library.<br>We don’t use **every** alone, but you can say **every one**:<br>A: Have you read all these books?<br>B: Yes, **every one**. |
+| We say **each of (the/these/them** … etc.):<br>**Each of the** books was a different colour. (_not_ each of books)<br>**Each of them** was a different colour.<br>Read **each of these** sentences carefully. | We say **every one of** … (_but not_ every of):<br>I’ve read **every one of those** books. (_not_ every of those books)<br>I’ve read **every one of them**.                                               |
+
 - We also use each in the middle of a sentence. For example:
   - The students were each given a book. (= Each student was given a book.)
 - We say a dollar each, ten pounds each etc. :
