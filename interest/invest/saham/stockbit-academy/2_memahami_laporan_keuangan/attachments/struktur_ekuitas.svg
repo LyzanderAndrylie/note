@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430" role="img" aria-label="Struktur komponen ekuitas pada Perseroan Terbatas dan alokasi laba ditahan">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 500; fill: #64748B; text-anchor: middle; }
+      .group-lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 700; text-anchor: middle; }
+      .card-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14.5px; font-weight: 700; fill: #0F172A; }
+      .card-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 500; fill: #475569; }
+      .sign { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 800; text-anchor: middle; }
+      .opt-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; text-anchor: middle; }
+      .opt-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="430" fill="#FFFFFF" />
+
+  <text x="560" y="42" class="title">Struktur Ekuitas Perseroan Terbatas (PT)</text>
+  <text x="560" y="65" class="subtitle">Ekuitas = Aset − Liabilitas, terdiri dari kontribusi pemegang saham dan akumulasi hasil operasional</text>
+
+  <!-- Left container: Kontribusi Pemegang Saham -->
+  <rect x="45" y="92" width="510" height="304" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="45" y="92" width="510" height="38" rx="14" fill="#DBEAFE" />
+  <rect x="45" y="116" width="510" height="14" fill="#DBEAFE" />
+  <text x="300" y="116" class="group-lbl" fill="#1E40AF">A. KOMPONEN MODAL PEMEGANG SAHAM (EKSTERNAL)</text>
+
+  <!-- Item 1 -->
+  <rect x="65" y="146" width="470" height="68" rx="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3" />
+  <circle cx="96" cy="180" r="15" fill="#DBEAFE" />
+  <text x="96" y="186" class="sign" fill="#1D4ED8">+</text>
+  <text x="126" y="173" class="card-title">1. Modal Disetor (Paid-in Capital)</text>
+  <text x="126" y="195" class="card-sub">Setoran awal pendiri (tetap) • Contoh: Rp10 M</text>
+
+  <!-- Item 2 -->
+  <rect x="65" y="226" width="470" height="68" rx="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3" />
+  <circle cx="96" cy="260" r="15" fill="#DBEAFE" />
+  <text x="96" y="266" class="sign" fill="#1D4ED8">+</text>
+  <text x="126" y="253" class="card-title">2. Tambahan Modal Disetor (APIC / Agio)</text>
+  <text x="126" y="275" class="card-sub">Dana IPO, Rights Issue, Private Placement • Rp40 M</text>
+
+  <!-- Item 3 -->
+  <rect x="65" y="306" width="470" height="68" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.3" />
+  <circle cx="96" cy="340" r="15" fill="#FEE2E2" />
+  <text x="96" y="346" class="sign" fill="#DC2626">−</text>
+  <text x="126" y="333" class="card-title">3. Saham Treasuri (Treasury Shares)</text>
+  <text x="126" y="355" class="card-sub">Pengurang ekuitas dari aksi buyback • Contoh: −Rp500 Jt</text>
+
+  <!-- Right container: Hasil Operasional Internal -->
+  <rect x="575" y="92" width="500" height="304" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="575" y="92" width="500" height="38" rx="14" fill="#D1FAE5" />
+  <rect x="575" y="116" width="500" height="14" fill="#D1FAE5" />
+  <text x="825" y="116" class="group-lbl" fill="#065F46">B. KOMPONEN HASIL OPERASIONAL (INTERNAL)</text>
+
+  <!-- Retained Earnings box -->
+  <rect x="595" y="146" width="460" height="68" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.4" />
+  <circle cx="626" cy="180" r="15" fill="#A7F3D0" />
+  <text x="626" y="186" class="sign" fill="#047857">+</text>
+  <text x="656" y="173" class="card-title">4. Saldo Laba Ditahan (Retained Earnings)</text>
+  <text x="656" y="195" class="card-sub">Akumulasi laba bersih yang tidak dibagi sebagai dividen</text>
+
+  <!-- Divider label -->
+  <text x="825" y="242" class="group-lbl" fill="#334155">3 Opsi Alokasi Laba Bersih Tahun Berjalan (via RUPS)</text>
+
+  <!-- 3 Options -->
+  <rect x="595" y="258" width="144" height="116" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" />
+  <text x="667" y="282" class="opt-title" fill="#0F172A">100% Dividen</text>
+  <text x="667" y="304" class="opt-sub">Seluruh laba</text>
+  <text x="667" y="321" class="opt-sub">dibagikan tunai</text>
+  <text x="667" y="338" class="opt-sub">ke investor</text>
+  <text x="667" y="362" class="opt-title" fill="#64748B">Ditahan: 0%</text>
+
+  <rect x="753" y="258" width="144" height="116" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3" />
+  <text x="825" y="282" class="opt-title" fill="#1E40AF">Sebagian–Sebagian</text>
+  <text x="825" y="304" class="opt-sub">Porsi dividen kas</text>
+  <text x="825" y="321" class="opt-sub">+ porsi diputar</text>
+  <text x="825" y="338" class="opt-sub">ke operasional</text>
+  <text x="825" y="362" class="opt-title" fill="#1D4ED8">Seimbang</text>
+
+  <rect x="911" y="258" width="144" height="116" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.3" />
+  <text x="983" y="282" class="opt-title" fill="#065F46">100% Ditahan</text>
+  <text x="983" y="304" class="opt-sub">Ekspansi cabang,</text>
+  <text x="983" y="321" class="opt-sub">bayar utang, R&amp;D,</text>
+  <text x="983" y="338" class="opt-sub">cadangan kas</text>
+  <text x="983" y="362" class="opt-title" fill="#047857">Fase Ekspansi</text>
+</svg>

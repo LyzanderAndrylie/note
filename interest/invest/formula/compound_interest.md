@@ -49,6 +49,8 @@ $$
 A = \lim_{n \to \infty} P\left(1 + \frac{r}{n}\right)^{nt} = P \lim_{m \to \infty} \left[\left(1 + \frac{1}{m}\right)^m\right]^{rt} = Pe^{rt}
 $$
 
+![Growth of $1,000 at 5% annual rate comparing simple, discrete, and continuous compounding](./attachments/compound_interest_growth.png)
+
 ### 3. The Rule of 70 and Rule of 72 estimate doubling time mentally
 
 Both rules approximate the number of years ($t$) needed to double an investment ($A = 2P$) at a fixed annual interest rate $r$:

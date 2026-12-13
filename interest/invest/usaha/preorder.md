@@ -21,12 +21,6 @@ Panduan finansial untuk usaha rumahan berbasis _Pre-Order_ (PO) yang dikerjakan 
 
 Perhitungan keuntungan usaha rumahan menyederhanakan laporan laba rugi menjadi tiga tahap aliran dari pendapatan hingga laba bersih:
 
-```mermaid
-flowchart LR
-    Rev["1. Pendapatan (Revenue)<br/>Harga Jual x Jumlah Unit Terjual"] -->|Dikurangi HPP| GP["2. Laba Kotor (Gross Profit)<br/>Pendapatan - HPP"]
-    GP -->|Dikurangi OPEX Rumahan| NP["3. Laba Bersih (Net Income)<br/>Uang untung murni masuk kantong"]
-```
-
 - **Pendapatan (_Revenue_)**: Total uang yang diterima dari pembeli ($\text{Harga Jual} \times \text{Jumlah Unit}$).
 - **Harga Pokok Penjualan (_HPP / COGS_)**: Total biaya bahan baku langsung ditambah kemasan langsung per unit.
 - **Laba Kotor (_Gross Profit_)**: Keuntungan kotor setelah biaya bahan dan kemasan tertutup ($\text{Pendapatan} - \text{HPP}$).
@@ -94,13 +88,6 @@ $$
 
 ### 5. Break-Even Point (BEP) memisahkan balik modal bahan dan investasi alat
 
-```mermaid
-flowchart TD
-    BEP["Analisis Balik Modal (BEP)"]
-    BEP --> B1["1. Balik Modal Belanja Bahan (Per Kloter PO)<br/>Berapa unit agar uang belanja bahan hari ini kembali?"]
-    BEP --> B2["2. Balik Modal Investasi Alat (Jangka Panjang)<br/>Berapa unit agar modal beli mixer/oven kembali?"]
-```
-
 - **BEP Belanja per Kloter (_Cashflow Safety_)**: Jumlah unit yang harus laku agar total modal belanja bahan satu kloter kembali 100%:
 
 $$
@@ -116,6 +103,8 @@ $$
 ## Applications
 
 ### Simulasi 1 Kloter PO (10 Unit @ Rp40.000)
+
+![Struktur harga jual per unit dan grafik Break-Even Point 1 kloter PO](./attachments/preorder_profit_bep.png)
 
 | Pos Keuangan                  | Cara Hitung                        | Per Unit (Rp) | Total 1 Kloter / 10 Unit (Rp) |
 | :---------------------------- | :--------------------------------- | :-----------: | :---------------------------: |

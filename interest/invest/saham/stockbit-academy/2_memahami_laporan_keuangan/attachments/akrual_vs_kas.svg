@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420" role="img" aria-label="Perbandingan pencatatan Accrual Basis pada Income Statement versus Cash Basis pada Cash Flow Statement">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 500; fill: #64748B; text-anchor: middle; }
+      .hdr { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; text-anchor: middle; }
+      .big { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 26px; font-weight: 800; text-anchor: middle; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 600; fill: #1E293B; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 500; fill: #475569; }
+      .bar-txt { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="420" fill="#FFFFFF" />
+
+  <text x="560" y="40" class="title">Basis Akrual (Income Statement) vs Basis Kas (Cash Flow Statement)</text>
+  <text x="560" y="63" class="subtitle">Studi kasus Stockbit Chickz: Penjualan total Rp450 Jt (Tunai Rp300 Jt + Kredit/Tempo Rp150 Jt)</text>
+
+  <!-- Left Panel: Income Statement (Accrual) -->
+  <rect x="48" y="88" width="496" height="304" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.6" />
+  <rect x="48" y="88" width="496" height="44" rx="14" fill="#2563EB" />
+  <rect x="48" y="116" width="496" height="16" fill="#2563EB" />
+  <text x="296" y="116" class="hdr" fill="#FFFFFF">Income Statement — Accrual Basis</text>
+
+  <text x="296" y="164" class="big" fill="#1E3A8A">Pendapatan: Rp450 Juta</text>
+  <!-- Visual stacked bar Rp300 + Rp150 -->
+  <rect x="86" y="182" width="280" height="34" rx="6" fill="#3B82F6" />
+  <text x="226" y="204" class="bar-txt" fill="#FFFFFF">Tunai Rp300 Jt (diakui)</text>
+  <rect x="370" y="182" width="136" height="34" rx="6" fill="#93C5FD" />
+  <text x="438" y="204" class="bar-txt" fill="#1E3A8A">Kredit Rp150 Jt</text>
+
+  <line x1="76" y1="236" x2="516" y2="236" stroke="#BFDBFE" stroke-width="1.2" />
+  <text x="76" y="262" class="lbl">• Pengakuan Pendapatan:</text>
+  <text x="90" y="282" class="sub">Diakui saat barang diserahkan, termasuk penjualan kredit/piutang.</text>
+  <text x="76" y="310" class="lbl">• Pengakuan Beban &amp; Depresiasi:</text>
+  <text x="90" y="330" class="sub">Mencatat kewajiban beban dan memotong laba dengan depresiasi non-kas.</text>
+  <text x="76" y="362" class="lbl">• Fokus: <tspan fill="#1D4ED8">Mengukur profitabilitas kinerja operasional</tspan></text>
+
+  <!-- Center VS badge -->
+  <circle cx="560" cy="240" r="24" fill="#0F172A" />
+  <text x="560" y="246" class="hdr" fill="#FFFFFF">VS</text>
+
+  <!-- Right Panel: Cash Flow Statement (Cash Basis) -->
+  <rect x="576" y="88" width="496" height="304" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.6" />
+  <rect x="576" y="88" width="496" height="44" rx="14" fill="#059669" />
+  <rect x="576" y="116" width="496" height="16" fill="#059669" />
+  <text x="824" y="116" class="hdr" fill="#FFFFFF">Operating Cash Flow — Cash Basis</text>
+
+  <text x="824" y="164" class="big" fill="#065F46">Penerimaan Kas: Rp300 Juta</text>
+  <!-- Visual bar Rp300 solid + Rp150 dashed excluded -->
+  <rect x="614" y="182" width="280" height="34" rx="6" fill="#10B981" />
+  <text x="754" y="204" class="bar-txt" fill="#FFFFFF">Kas Fisik Rp300 Jt (dicatat)</text>
+  <rect x="898" y="182" width="136" height="34" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 3" />
+  <text x="966" y="204" class="bar-txt" fill="#64748B">Piutang (belum)</text>
+
+  <line x1="604" y1="236" x2="1044" y2="236" stroke="#A7F3D0" stroke-width="1.2" />
+  <text x="604" y="262" class="lbl">• Pengakuan Kas Masuk:</text>
+  <text x="618" y="282" class="sub">Hanya dicatat saat uang tunai riil benar-benar diterima di rekening.</text>
+  <text x="604" y="310" class="lbl">• Pengakuan Kas Keluar &amp; Depresiasi:</text>
+  <text x="618" y="330" class="sub">Hanya kas fisik keluar; depresiasi ditambahkan kembali (add back).</text>
+  <text x="604" y="362" class="lbl">• Fokus: <tspan fill="#047857">Mengukur likuiditas &amp; daya tahan kas riil</tspan></text>
+</svg>

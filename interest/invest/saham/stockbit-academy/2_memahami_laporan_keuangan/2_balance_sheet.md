@@ -36,22 +36,6 @@ $$
 
 ### 2. Aset terbagi menjadi aset lancar dan aset tidak lancar berdasarkan likuiditas
 
-```mermaid
-flowchart LR
-    TotalAset["Total Aset"] --> Lancar["Aset Lancar"]
-    TotalAset --> TakLancar["Aset Tidak Lancar"]
-
-    Lancar --> Kas["Kas dan Setara Kas"]
-    Lancar --> Stok["Persediaan (Stok)"]
-    Lancar --> AR["Piutang Dagang (AR)"]
-    Lancar --> Prepaid["Beban Dibayar di Muka (Prepaid Expense)"]
-
-    TakLancar --> PPE["Aset Tetap (PPE & Depresiasi)"]
-    TakLancar --> Intangible["Aset Tidak Berwujud (Intangible & Amortisasi)"]
-    TakLancar --> Goodwill["Goodwill"]
-    TakLancar --> Investasi["Investasi Jangka Panjang"]
-```
-
 ![Klasifikasi aset lancar dan aset tidak lancar](./attachments/aset_2.jpg)
 
 #### a. Aset lancar (_current assets_)
@@ -91,26 +75,6 @@ $$
 
 **Liabilitas** adalah kewajiban finansial masa kini yang harus dilunasi perusahaan kepada pihak ketiga, antara lain utang dagang (_accounts payable_), utang gaji, utang pajak (PPh/PPN), utang dividen yang telah disahkan RUPS, beban masih harus dibayar (_accrued expenses_: listrik, air, telepon, sewa), utang bank, utang obligasi, dan pendapatan diterima di muka (_unearned revenue_).
 
-```mermaid
-flowchart TD
-    Liabilitas["Liabilitas (Kewajiban / Utang)"]
-
-    Liabilitas --> Waktu["Berdasarkan Kurun Waktu"]
-    Liabilitas --> Bunga["Berdasarkan Beban Bunga"]
-
-    Waktu --> JkPendek["Liabilitas Jangka Pendek<br/>(Current Liabilities)<br/>< 1 Tahun"]
-    Waktu --> JkPanjang["Liabilitas Jangka Panjang<br/>(Non-Current Liabilities)<br/>> 1 Tahun"]
-
-    JkPendek --> ExPendek["Contoh: Utang dagang, utang gaji, cicilan < 1 tahun"]
-    JkPanjang --> ExPanjang["Contoh: Pinjaman bank jangka panjang, obligasi, cicilan > 1 tahun"]
-
-    Bunga --> IBL["Interest Bearing Liabilities<br/>(Utang Berbunga)"]
-    Bunga --> NIBL["Non-Interest Bearing Liabilities<br/>(Utang Tanpa Bunga)"]
-
-    IBL --> ExIBL["Contoh: Pinjaman bank, obligasi, sukuk<br/>(Tujuan: Ekspansi Bisnis)"]
-    NIBL --> ExNIBL["Contoh: Utang pemasok/AP, utang gaji, utang dividen<br/>(Tujuan: Operasional Harian)"]
-```
-
 | Dimensi Klasifikasi | Kategori                                 | Kriteria & Contoh                                                                                                       |
 | :------------------ | :--------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
 | **Kurun Waktu**     | **Jangka Pendek (_Current_)**            | Jatuh tempo **< 1 tahun** sejak tanggal neraca (contoh: cicilan kompor bekas 3 bulan, utang dagang, utang gaji)         |
@@ -120,17 +84,7 @@ flowchart TD
 
 #### a. Alur kerja utang dagang (_accounts payable_) sebagai pendanaan tanpa bunga
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Supplier as Pemasok (PT Ayam Segar)
-    actor Company as Stockbit Chickz
-    Supplier->>Company: 1. Kirim pasokan ayam + Invoice tempo 30 hari (Rp25 Jt)
-    Note over Company: Persediaan (+) Rp25 Jt<br/>Utang Dagang (+) Rp25 Jt (Kas belum keluar)
-    Company->>Company: 2. Ayam diolah & dijual ke pelanggan (Menghasilkan Kas)
-    Company->>Supplier: 3. Pelunasan tagihan saat jatuh tempo (Hari ke-30)
-    Note over Company: Kas (-) Rp25 Jt<br/>Utang Dagang (-) Rp25 Jt (Kewajiban lunas)
-```
+![Alur kerja utang dagang tempo 30 hari pada Stockbit Chickz](./attachments/alur_utang_dagang.svg)
 
 - **Hari Transaksi (TOP 30)**: _Stockbit Chickz_ memesan 1.000 ekor ayam + minyak goreng senilai **Rp25 juta** dari _PT Ayam Segar_ $\implies$ Persediaan `+Rp25.000.000` dan Utang Dagang `+Rp25.000.000` (kas belum keluar).
 - **Perputaran & Pelunasan (Hari ke-30)**: Ayam dijual tunai terlebih dahulu; saat jatuh tempo dibayar $\implies$ Kas `-Rp25.000.000` dan Utang Dagang `-Rp25.000.000`.
@@ -147,22 +101,7 @@ $$
 - **Perusahaan Perseorangan / CV / Firma**: Ekuitas cukup tercatat dalam satu akun tunggal (**Modal Pemilik**).
 - **Perseroan Terbatas (PT)**: Terbagi menjadi kontribusi pemegang saham dan akumulasi hasil operasional:
 
-```mermaid
-flowchart TD
-    Ekuitas["Total Ekuitas (Nilai Bersih)"]
-
-    Ekuitas --> ModalPemilik["Komponen Modal Pemilik / Pemegang Saham"]
-    Ekuitas --> HasilOperasional["Komponen Hasil Operasional"]
-
-    ModalPemilik --> ModalDisetor["1. Modal Disetor<br/>(Setoran modal awal para pendiri)"]
-    ModalPemilik --> TambahanModal["2. Tambahan Modal Disetor<br/>(Agio saham dari IPO, Rights Issue, Private Placement)"]
-    ModalPemilik --> SahamTreasuri["3. Saham Treasuri<br/>(Pengurang ekuitas dari aksi buyback saham)"]
-
-    HasilOperasional --> RetainedEarnings["4. Saldo Laba Ditahan<br/>(Retained Earnings)"]
-    RetainedEarnings --> Alokasi1["Reinvestasi ekspansi cabang/pabrik"]
-    RetainedEarnings --> Alokasi2["Pelunasan kewajiban/utang"]
-    RetainedEarnings --> Alokasi3["Cadangan operasional bisnis"]
-```
+![Struktur komponen ekuitas pada Perseroan Terbatas dan alokasi laba ditahan](./attachments/struktur_ekuitas.svg)
 
 - **Modal Disetor (_Paid-in Capital_)**: Setoran modal awal sah para pendiri yang nilainya tetap kecuali ada perubahan anggaran dasar (contoh: **Rp10 miliar** dari Pak Agus Rp5 M + Pak Budi Rp5 M).
 - **Tambahan Modal Disetor (_Additional Paid-in Capital / APIC_)**: Modal tambahan pasca-pendirian melalui IPO, _Rights Issue_, atau _Private Placement_ (contoh: IPO 10 juta lembar saham baru menghimpun **Rp40 miliar** setelah 8 tahun beroperasi).
@@ -171,37 +110,10 @@ flowchart TD
 
 #### a. Opsi alokasi laba bersih perusahaan
 
-```mermaid
-flowchart TD
-    LabaBersih["Laba Bersih Perusahaan"] --> Opsi1["1. Dibagikan 100% sebagai Dividen"]
-    LabaBersih --> Opsi2["2. Sebagian Dibagi Dividen & Sebagian Ditahan"]
-    LabaBersih --> Opsi3["3. Ditahan 100% (Retained Earnings)"]
-
-    Opsi2 --> DividenKas["Dividen Kas ke Investor"]
-    Opsi2 --> DiputarKembali["Diputar Kembali ke Operasional"]
-
-    Opsi3 --> Ekspansi["Ekspansi & Pertumbuhan Masa Depan"]
-    Opsi3 --> PelunasanUtang["Membayar Utang & Beban Finansial"]
-    Opsi3 --> Ketahanan["Memperkuat Ketahanan Likuiditas"]
-```
-
 - **Alasan menahan laba**: Perusahaan dalam fase ekspansi agresif sering membatasi atau meniadakan dividen agar laba dapat membiayai cabang baru, pabrik, peralatan, pelunasan utang, atau R&D.
 - **Contoh**: Laba bersih _Stockbit Chickz_ 2019 sebesar **Rp850 juta** diputuskan RUPS untuk ditahan 100% (dividen 0%) demi ekspansi cabang ke kota lain, sehingga seluruh Rp850 juta masuk ke **Saldo Laba Ditahan**.
 
 ### 5. Neraca dicatat dengan prinsip biaya historis atau nilai wajar
-
-```mermaid
-flowchart LR
-    subgraph Historis["1. Prinsip Biaya Historis (Historical Cost)"]
-        H1["Perolehan di Masa Lalu"] --> H2["Dicatat Sesuai Harga Beli Asli"]
-        H2 --> H3["Nilai Buku Tetap Tidak Berubah<br/>(Kecuali Beban Depresiasi/Amortisasi)"]
-    end
-
-    subgraph Wajar["2. Prinsip Nilai Wajar (Fair Value)"]
-        W1["Perubahan Harga Pasar"] --> W2["Revaluasi Independen oleh KJPP"]
-        W2 --> W3["Nilai Tercatat Disesuaikan Nilai Pasar Terkini"]
-    end
-```
 
 - **Biaya Historis (_Historical Cost_)**: Nilai tercatat tetap sebesar harga perolehan saat transaksi (hanya berkurang akibat akumulasi depresiasi/amortisasi), tidak mengikuti kenaikan harga pasar.
 - **Nilai Wajar (_Fair Value_)**: Nilai tercatat disesuaikan ke estimasi pasar terkini melalui **revaluasi aset** oleh penilai independen terakreditasi, yaitu **Kantor Jasa Penilai Publik (KJPP)** — tidak boleh ditentukan sepihak oleh emiten.

@@ -29,31 +29,11 @@ Laporan Arus Kas (_Cash Flow Statement_) mencatat penerimaan (_cash inflow_) dan
   - **Income Statement**: Mencatat pendapatan **Rp450 juta** karena barang telah diserahkan (_accrual basis_).
   - **Cash Flow Statement**: Hanya mencatat penerimaan kas **Rp300 juta** karena Rp150 juta sisanya masih berupa piutang usaha (_accounts receivable_).
 
-```mermaid
-flowchart TD
-    Sales["Total Penjualan Stockbit Chickz<br/>Rp450 Juta"]
-    Sales --> Cash["Penjualan Kas (Rp300 Juta)<br/>Uang riil langsung diterima"]
-    Sales --> Credit["Penjualan Kredit (Rp150 Juta)<br/>Masih berupa piutang usaha"]
-
-    Cash --> IS["Dicatat di Income Statement<br/>Pendapatan = Rp450 Juta"]
-    Credit --> IS
-
-    Cash --> CFS["Dicatat di Cash Flow Statement<br/>Penerimaan Kas = Rp300 Juta"]
-```
+![Perbandingan pencatatan Basis Akrual pada Income Statement versus Basis Kas pada Cash Flow Statement](./attachments/akrual_vs_kas.svg)
 
 ### 2. Tiga pilar arus kas merangkum seluruh perputaran dana perusahaan
 
-```mermaid
-flowchart TD
-    CFS["Cash Flow Statement<br/>(Laporan Arus Kas)"]
-    CFS --> CFO["1. Arus Kas dari Aktivitas Operasi<br/>(Operating Cash Flow / CFO)"]
-    CFS --> CFI["2. Arus Kas dari Aktivitas Investasi<br/>(Investing Cash Flow / CFI)"]
-    CFS --> CFF["3. Arus Kas dari Aktivitas Pendanaan<br/>(Financing Cash Flow / CFF)"]
-
-    CFO --> NetCF["Perubahan Bersih Kas & Setara Kas<br/>(Net Change in Cash)"]
-    CFI --> NetCF
-    CFF --> NetCF
-```
+![Tiga pilar Laporan Arus Kas dan pembentukan Free Cash Flow](./attachments/pilar_arus_kas_fcf.svg)
 
 #### a. Arus kas dari aktivitas operasi (_Operating Cash Flow / CFO_)
 
@@ -107,19 +87,6 @@ Mencatat perubahan struktur permodalan, penarikan/pelunasan pokok utang, dan pem
 
 ### 3. Operating Cash Flow berbeda mendasar dari Income Statement
 
-```mermaid
-flowchart LR
-    subgraph IS["Income Statement (Accrual Basis)"]
-        A1["Penjualan diakui saat transaksi terjadi<br/>(Termasuk penjualan tempo/piutang)"]
-        A2["Beban diakui saat kewajiban timbul<br/>(Termasuk utang & beban penyusutan)"]
-    end
-
-    subgraph CFS["Operating Cash Flow (Cash Basis)"]
-        B1["Kas masuk diakui saat uang fisik diterima<br/>(Hanya uang tunai riil)"]
-        B2["Kas keluar diakui saat uang fisik dibayarkan<br/>(Beban non-kas dieliminasi)"]
-    end
-```
-
 | Parameter                   | Income Statement                                                 | Operating Cash Flow (CFS)                                          |
 | :-------------------------- | :--------------------------------------------------------------- | :----------------------------------------------------------------- |
 | **Basis Pencatatan**        | **Akrual (_Accrual Basis_)**                                     | **Kas (_Cash Basis_)**                                             |
@@ -133,17 +100,6 @@ flowchart LR
 $$
 \text{Free Cash Flow (FCF)} = \text{Operating Cash Flow (CFO)} - \text{Capital Expenditure (Capex)}
 $$
-
-```mermaid
-flowchart LR
-    OCF["Arus Kas Operasional<br/>(Operating Cash Flow)"] -->|Dikurangi| Capex["Belanja Modal Aset Tetap<br/>(Capital Expenditure / Capex)"]
-    Capex --> FCF["Free Cash Flow (FCF)<br/>(Kas Bebas Siap Pakai)"]
-
-    FCF --> Div["Pembayaran Dividen Tunai"]
-    FCF --> Buyback["Buyback Saham Perseroan"]
-    FCF --> Debt["Pelunasan Pokok Utang Bank"]
-    FCF --> Reserve["Cadangan Likuiditas Perusahaan"]
-```
 
 > [!IMPORTANT]
 > Nilai **_Free Cash Flow_ tidak dicantumkan secara eksplisit** di laporan keuangan resmi; investor harus menghitungnya sendiri dari CFO dikurangi pos belanja modal aset tetap (_Capex_) pada CFI.

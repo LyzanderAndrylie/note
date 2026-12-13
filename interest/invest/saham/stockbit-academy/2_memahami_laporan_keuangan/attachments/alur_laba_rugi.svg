@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="Alur lengkap Laporan Laba Rugi dari Top Line Revenue hingga Bottom Line Net Income dan atribusi laba">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 500; fill: #64748B; text-anchor: middle; }
+      .row-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14.5px; font-weight: 700; }
+      .row-detail { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 500; fill: #475569; }
+      .op { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 800; text-anchor: middle; }
+      .tag { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 700; text-anchor: middle; }
+      .attr-t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 700; text-anchor: middle; }
+      .attr-s { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 500; fill: #475569; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="560" fill="#FFFFFF" />
+
+  <text x="560" y="38" class="title">Alur Laporan Laba Rugi: Top Line hingga Bottom Line</text>
+  <text x="560" y="60" class="subtitle">Susunan berurutan perhitungan laba dari pendapatan kotor sampai hak pemegang saham induk</text>
+
+  <!-- Vertical spine -->
+  <line x1="88" y1="96" x2="88" y2="452" stroke="#CBD5E1" stroke-width="2.5" />
+
+  <!-- Row 1: Revenue (Top Line) -->
+  <rect x="64" y="82" width="48" height="34" rx="8" fill="#2563EB" />
+  <text x="88" y="104" class="op" fill="#FFFFFF">(+)</text>
+  <rect x="128" y="80" width="944" height="38" rx="9" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.4" />
+  <text x="148" y="104" class="row-title" fill="#1E3A8A">Pendapatan (Revenue)</text>
+  <text x="365" y="104" class="row-detail">Total penjualan barang/jasa ke pelanggan selama periode berjalan</text>
+  <rect x="944" y="88" width="112" height="22" rx="11" fill="#1D4ED8" />
+  <text x="1000" y="103" class="tag" fill="#FFFFFF">TOP LINE</text>
+
+  <!-- Row 2: HPP -->
+  <rect x="64" y="128" width="48" height="34" rx="8" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1" />
+  <text x="88" y="150" class="op" fill="#DC2626">(−)</text>
+  <rect x="128" y="126" width="944" height="38" rx="9" fill="#FFF5F5" stroke="#FECACA" stroke-width="1.2" />
+  <text x="148" y="150" class="row-title" fill="#991B1B">Harga Pokok Penjualan (HPP / COGS)</text>
+  <text x="455" y="150" class="row-detail">Biaya produksi langsung: bahan baku, tenaga kerja langsung, overhead pabrik</text>
+
+  <!-- Row 3: Gross Profit -->
+  <rect x="64" y="174" width="48" height="34" rx="8" fill="#0F172A" />
+  <text x="88" y="196" class="op" fill="#FFFFFF">(=)</text>
+  <rect x="128" y="172" width="944" height="38" rx="9" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4" />
+  <text x="148" y="196" class="row-title" fill="#0F172A">Laba Kotor (Gross Profit)</text>
+  <text x="390" y="196" class="row-detail">Pendapatan − HPP • Menjadi dasar perhitungan Gross Profit Margin (GPM)</text>
+
+  <!-- Row 4: OPEX + Lain-lain -->
+  <rect x="60" y="220" width="56" height="34" rx="8" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1" />
+  <text x="88" y="242" class="op" fill="#B45309">(−/±)</text>
+  <rect x="128" y="218" width="944" height="38" rx="9" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.2" />
+  <text x="148" y="242" class="row-title" fill="#92400E">OPEX &amp; Pendapatan/(Beban) Lain-lain</text>
+  <text x="468" y="242" class="row-detail">Penjualan/pemasaran, G&amp;A kantor pusat, serta pos non-inti (jual aset, kurs)</text>
+
+  <!-- Row 5: EBIT -->
+  <rect x="64" y="266" width="48" height="34" rx="8" fill="#0F172A" />
+  <text x="88" y="288" class="op" fill="#FFFFFF">(=)</text>
+  <rect x="128" y="264" width="944" height="38" rx="9" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4" />
+  <text x="148" y="288" class="row-title" fill="#0F172A">Laba Operasional (EBIT)</text>
+  <text x="390" y="288" class="row-detail">Laba murni bisnis inti sebelum bunga &amp; pajak • Dasar Interest Coverage Ratio</text>
+
+  <!-- Row 6: Finance -->
+  <rect x="64" y="312" width="48" height="34" rx="8" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1" />
+  <text x="88" y="334" class="op" fill="#B45309">(±)</text>
+  <rect x="128" y="310" width="944" height="38" rx="9" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.2" />
+  <text x="148" y="334" class="row-title" fill="#92400E">Pendapatan &amp; Beban Keuangan</text>
+  <text x="415" y="334" class="row-detail">(+) Bunga simpanan kas/deposito  •  (−) Bunga pinjaman bank &amp; kupon obligasi</text>
+
+  <!-- Row 7: EBT - Tax -->
+  <rect x="64" y="358" width="48" height="34" rx="8" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1" />
+  <text x="88" y="380" class="op" fill="#DC2626">(−)</text>
+  <rect x="128" y="356" width="944" height="38" rx="9" fill="#FFF5F5" stroke="#FECACA" stroke-width="1.2" />
+  <text x="148" y="380" class="row-title" fill="#991B1B">Laba Sebelum Pajak (EBT) − Beban Pajak</text>
+  <text x="480" y="380" class="row-detail">Pajak kini &amp; tangguhan = Tarif Pajak Efektif × EBT (hanya bila EBT positif)</text>
+
+  <!-- Row 8: Net Income (Bottom Line) -->
+  <rect x="64" y="404" width="48" height="38" rx="8" fill="#059669" />
+  <text x="88" y="428" class="op" fill="#FFFFFF">(=)</text>
+  <rect x="128" y="402" width="944" height="42" rx="9" fill="#D1FAE5" stroke="#34D399" stroke-width="1.6" />
+  <text x="148" y="428" class="row-title" fill="#065F46">Laba Bersih Tahun Berjalan (Net Income)</text>
+  <text x="482" y="428" class="row-detail">Sisa keuntungan akhir perusahaan setelah seluruh beban terbayar</text>
+  <rect x="932" y="412" width="124" height="22" rx="11" fill="#047857" />
+  <text x="994" y="427" class="tag" fill="#FFFFFF">BOTTOM LINE</text>
+
+  <!-- Split connectors to attribution -->
+  <path d="M 380 444 L 380 468" stroke="#059669" stroke-width="2" />
+  <path d="M 830 444 L 830 468" stroke="#94A3B8" stroke-width="2" />
+
+  <!-- Attribution Left: Parent -->
+  <rect x="128" y="468" width="500" height="68" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+  <text x="378" y="494" class="attr-t" fill="#065F46">Laba Pemilik Entitas Induk (Contoh: 51% = Rp51 Jt)</text>
+  <text x="378" y="517" class="attr-s">Hak riil pemegang saham induk • Dasar hitung EPS, PER, dan ROE</text>
+
+  <!-- Attribution Right: NCI -->
+  <rect x="648" y="468" width="424" height="68" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4" />
+  <text x="860" y="494" class="attr-t" fill="#334155">Kepentingan Non-Pengendali (Contoh: 49% = Rp49 Jt)</text>
+  <text x="860" y="517" class="attr-s">Porsi hak mitra minoritas anak usaha (konsolidasi)</text>
+</svg>

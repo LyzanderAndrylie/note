@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="1120" height="440" role="img" aria-label="Tiga pilar Laporan Arus Kas dan pembentukan Free Cash Flow">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 500; fill: #64748B; text-anchor: middle; }
+      .sec-lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #475569; }
+      .box-t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; text-anchor: middle; }
+      .box-s { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 500; fill: #475569; text-anchor: middle; }
+      .op { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 22px; font-weight: 800; fill: #64748B; text-anchor: middle; }
+      .pill { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #065F46; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="440" fill="#FFFFFF" />
+
+  <text x="560" y="38" class="title">Tiga Pilar Arus Kas &amp; Pembentukan Free Cash Flow (FCF)</text>
+  <text x="560" y="61" class="subtitle">Ringkasan perputaran kas perusahaan serta cara menghitung kas bebas yang siap dialokasikan</text>
+
+  <!-- Top Section: 3 Pillars -->
+  <text x="48" y="96" class="sec-lbl">1. TIGA PILAR CASH FLOW STATEMENT</text>
+
+  <rect x="48" y="108" width="215" height="92" rx="12" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.5" />
+  <text x="155" y="136" class="box-t" fill="#1E40AF">Operasi (CFO)</text>
+  <text x="155" y="158" class="box-s">Penjualan, gaji, pemasok,</text>
+  <text x="155" y="176" class="box-s">bunga operasional, pajak</text>
+
+  <text x="281" y="160" class="op">+</text>
+
+  <rect x="300" y="108" width="215" height="92" rx="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5" />
+  <text x="407" y="136" class="box-t" fill="#92400E">Investasi (CFI)</text>
+  <text x="407" y="158" class="box-s">Belanja modal (Capex),</text>
+  <text x="407" y="176" class="box-s">jual/beli aset &amp; investasi</text>
+
+  <text x="533" y="160" class="op">+</text>
+
+  <rect x="552" y="108" width="215" height="92" rx="12" fill="#F3E8FF" stroke="#A855F7" stroke-width="1.5" />
+  <text x="659" y="136" class="box-t" fill="#6B21A8">Pendanaan (CFF)</text>
+  <text x="659" y="158" class="box-s">Utang bank/obligasi,</text>
+  <text x="659" y="176" class="box-s">IPO/buyback, dividen tunai</text>
+
+  <text x="786" y="160" class="op">=</text>
+
+  <rect x="806" y="108" width="266" height="92" rx="12" fill="#F1F5F9" stroke="#64748B" stroke-width="1.6" />
+  <text x="939" y="136" class="box-t" fill="#0F172A">Perubahan Bersih Kas</text>
+  <text x="939" y="158" class="box-s">+ Saldo Kas Awal Periode</text>
+  <text x="939" y="178" class="box-s" font-weight="700" fill="#0F172A">= Kas Akhir (sama dgn Neraca)</text>
+
+  <!-- Divider -->
+  <line x1="48" y1="226" x2="1072" y2="226" stroke="#E2E8F0" stroke-width="1.5" />
+
+  <!-- Bottom Section: Free Cash Flow -->
+  <text x="48" y="256" class="sec-lbl">2. FREE CASH FLOW (DIHITUNG MANDIRI DARI CFO &amp; CAPEX)</text>
+
+  <rect x="48" y="270" width="220" height="74" rx="12" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.5" />
+  <text x="158" y="302" class="box-t" fill="#1E3A8A">Operating Cash Flow</text>
+  <text x="158" y="324" class="box-s">(CFO dari bisnis inti)</text>
+
+  <text x="290" y="314" class="op">−</text>
+
+  <rect x="312" y="270" width="220" height="74" rx="12" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5" />
+  <text x="422" y="302" class="box-t" fill="#991B1B">Capital Expenditure</text>
+  <text x="422" y="324" class="box-s">(Capex aset tetap dari CFI)</text>
+
+  <text x="554" y="314" class="op">=</text>
+
+  <rect x="576" y="270" width="496" height="74" rx="12" fill="#D1FAE5" stroke="#10B981" stroke-width="1.8" />
+  <text x="824" y="301" class="box-t" fill="#065F46">Free Cash Flow (FCF)</text>
+  <text x="824" y="323" class="box-s">Uang kas riil tersisa setelah biaya operasional &amp; belanja ekspansi</text>
+
+  <!-- 4 Uses of FCF -->
+  <rect x="48" y="366" width="244" height="44" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2" />
+  <text x="170" y="393" class="pill">1. Pembayaran Dividen Tunai</text>
+
+  <rect x="308" y="366" width="244" height="44" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2" />
+  <text x="430" y="393" class="pill">2. Share Buyback Perseroan</text>
+
+  <rect x="568" y="366" width="244" height="44" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2" />
+  <text x="690" y="393" class="pill">3. Pelunasan Utang Berbunga</text>
+
+  <rect x="828" y="366" width="244" height="44" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2" />
+  <text x="950" y="393" class="pill">4. Cadangan Likuiditas Krisis</text>
+</svg>

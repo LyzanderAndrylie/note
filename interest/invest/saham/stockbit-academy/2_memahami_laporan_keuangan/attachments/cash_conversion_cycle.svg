@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430" role="img" aria-label="Garis waktu Siklus Konversi Kas atau Cash Conversion Cycle: DII ditambah DIR dikurangi DIP">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 500; fill: #64748B; text-anchor: middle; }
+      .bar-main { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; text-anchor: middle; }
+      .bar-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 500; text-anchor: middle; }
+      .pin { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; text-anchor: middle; }
+      .pin-s { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; text-anchor: middle; }
+      .callout { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #065F46; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="430" fill="#FFFFFF" />
+
+  <text x="560" y="40" class="title">Siklus Konversi Kas (Cash Conversion Cycle / CCC)</text>
+  <text x="560" y="64" class="subtitle">CCC = Days in Inventory (DII) + Days in Receivable (DIR) − Days in Payable (DIP)</text>
+
+  <!-- Event Milestones (vertical dashed guide lines) -->
+  <!-- T0: x=90 (Beli Bahan Baku) -->
+  <line x1="90" y1="128" x2="90" y2="322" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 3" />
+  <circle cx="90" cy="136" r="5" fill="#2563EB" />
+  <text x="90" y="104" class="pin" fill="#1E40AF">1. Beli Bahan</text>
+  <text x="90" y="120" class="pin-s">Stok masuk gudang</text>
+
+  <!-- T1: x=410 (Bayar Supplier - akhir DIP) -->
+  <line x1="410" y1="184" x2="410" y2="338" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 3" />
+  <circle cx="410" cy="252" r="5" fill="#DC2626" />
+  <text x="410" y="358" class="pin" fill="#991B1B">3. Kas Keluar (Bayar Supplier)</text>
+
+  <!-- T2: x=560 (Jual Barang Kredit - akhir DII, awal DIR) -->
+  <line x1="560" y1="128" x2="560" y2="232" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 3" />
+  <circle cx="560" cy="136" r="5" fill="#7C3AED" />
+  <text x="560" y="104" class="pin" fill="#5B21B6">2. Jual Barang (Kredit)</text>
+  <text x="560" y="120" class="pin-s">Faktur piutang terbit</text>
+
+  <!-- T3: x=1030 (Terima Kas Pelanggan - akhir DIR) -->
+  <line x1="1030" y1="128" x2="1030" y2="338" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 3" />
+  <circle cx="1030" cy="136" r="5" fill="#059669" />
+  <text x="1030" y="104" class="pin" fill="#065F46">4. Kas Masuk</text>
+  <text x="1030" y="120" class="pin-s">Pelanggan lunasi piutang</text>
+
+  <!-- Top Track: Operating Cycle = DII + DIR -->
+  <rect x="90" y="152" width="470" height="62" rx="10" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.5" />
+  <text x="325" y="180" class="bar-main" fill="#1E3A8A">Days in Inventory (DII)</text>
+  <text x="325" y="200" class="bar-sub" fill="#1E40AF">Masa simpan &amp; proses stok hingga terjual (lebih rendah lebih baik)</text>
+
+  <rect x="560" y="152" width="470" height="62" rx="10" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="1.5" />
+  <text x="795" y="180" class="bar-main" fill="#4C1D95">Days in Receivable (DIR)</text>
+  <text x="795" y="200" class="bar-sub" fill="#5B21B6">Masa tunggu tagih piutang pelanggan (lebih rendah lebih baik)</text>
+
+  <!-- Bottom Track: DIP + CCC -->
+  <rect x="90" y="256" width="320" height="62" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5" />
+  <text x="250" y="284" class="bar-main" fill="#92400E">Days in Payable (DIP)</text>
+  <text x="250" y="304" class="bar-sub" fill="#B45309">Tempo pembayaran ke pemasok (tanpa bunga)</text>
+
+  <rect x="410" y="256" width="620" height="62" rx="10" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.8" />
+  <text x="720" y="284" class="bar-main" fill="#991B1B">Cash Conversion Cycle (CCC) = DII + DIR − DIP</text>
+  <text x="720" y="304" class="bar-sub" fill="#B91C1C">Periode kas tertahan di modal kerja (antara bayar supplier hingga terima kas pelanggan)</text>
+
+  <!-- Bottom summary callout -->
+  <rect x="110" y="374" width="900" height="40" rx="10" fill="#D1FAE5" stroke="#6EE7B7" stroke-width="1.3" />
+  <text x="560" y="399" class="callout">Target Operasional Unggul: DII rendah + DIR rendah + DIP optimal → CCC makin singkat (modal kerja sangat efisien)</text>
+</svg>

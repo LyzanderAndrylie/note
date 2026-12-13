@@ -35,25 +35,15 @@ Berbeda dari _Balance Sheet_ yang bersifat _snapshot_ satu tanggal, _Income Stat
 
 ![Sorotan baris Bottom Line pada laporan laba rugi](./attachments/bottom-line.png)
 
-```mermaid
-flowchart LR
-    A["Top Line<br/>(Pendapatan / Revenue)"] -->|Dikurangi HPP| B["Laba Kotor<br/>(Gross Profit)"]
-    B -->|Dikurangi Beban Usaha| C["Laba Operasional<br/>(Operating Profit)"]
-    C -->|Disesuaikan Keuangan & Pajak| D["Bottom Line<br/>(Laba Bersih / Net Income)"]
-```
+![Alur lengkap Laporan Laba Rugi dari Top Line hingga Bottom Line dan atribusi laba](./attachments/alur_laba_rugi.svg)
 
 ### 2. Pendapatan dikurangi HPP menghasilkan Laba Kotor
 
 - **Pendapatan (_Revenue / Sales_)**: Total nilai moneter yang diakui dari penjualan barang atau jasa dalam satu periode; motor utama pertumbuhan laba bersih jangka panjang (contoh _Stockbit Chickz_: penjualan paket menu ayam goreng).
 - **Harga Pokok Penjualan (_HPP / COGS_)**: Seluruh biaya langsung (_direct costs_) dalam proses produksi barang atau penyediaan jasa:
-
-```mermaid
-flowchart TD
-    HPP["Harga Pokok Penjualan (HPP / COGS)"]
-    HPP --> Raw["1. Biaya Bahan Baku (Raw Materials)<br/>Contoh: Daging ayam, bumbu, tepung, minyak"]
-    HPP --> Labor["2. Biaya Tenaga Kerja Langsung (Direct Labor)<br/>Contoh: Upah juru masak / koki penggorengan"]
-    HPP --> Overhead["3. Biaya Pabrikasi Lainnya (Factory Overhead)<br/>Contoh: Gas dapur, listrik dapur, kemasan makanan"]
-```
+  - **Biaya Bahan Baku (_Raw Materials_)**: Daging ayam, bumbu, tepung, minyak.
+  - **Biaya Tenaga Kerja Langsung (_Direct Labor_)**: Upah juru masak / koki penggorengan.
+  - **Biaya Pabrikasi / Overhead (_Manufacturing Overhead_)**: Kemasan makanan (_packaging_), gas penggorengan, dan listrik dapur produksi.
 
 - **Laba Kotor (_Gross Profit_)**: Keuntungan awal sebelum beban operasional, keuangan, dan pajak:
 
@@ -72,45 +62,15 @@ $$
 
 Biaya rutin harian di luar produksi langsung:
 
-```mermaid
-flowchart TD
-    Opex["Beban Operasional (OPEX)"]
-    Opex --> Selling["1. Beban Penjualan & Pemasaran (Selling & Marketing Expenses)"]
-    Opex --> GA["2. Beban Umum & Administrasi (General & Administrative Expenses)"]
-
-    Selling --> S1["Iklan digital (YouTube, Instagram)"]
-    Selling --> S2["Promosi, diskon, endorsement"]
-    Selling --> S3["Biaya logistik & armada distribusi"]
-
-    GA --> G1["Gaji manajemen & staf kantor pusat"]
-    GA --> G2["Sewa gedung kantor administrasi"]
-    GA --> G3["Biaya IT & sistem informasi"]
-    GA --> G4["Jasa konsultan hukum, pajak, & audit"]
-```
-
-- **Beban Penjualan & Pemasaran**: Iklan (cetak, TV, YouTube, Instagram), promosi, event, _endorsement_, distribusi/kurir ke gerai (contoh: kampanye media sosial menu ayam krispi pedas _Stockbit Chickz_).
-- **Beban Umum & Administrasi (_G&A_)**: Gaji direksi, akuntansi, HRD, legal, lisensi merek & software kantor, audit independen, _training_, perlengkapan kantor, dan IT (contoh: gaji bulanan divisi keuangan dan HRD).
+- **Beban Penjualan & Pemasaran**: Iklan (cetak, TV, YouTube, Instagram), promosi, diskon, event, _endorsement_, distribusi/kurir ke gerai (contoh: kampanye media sosial menu ayam krispi pedas _Stockbit Chickz_).
+- **Beban Umum & Administrasi (_G&A_)**: Gaji direksi, akuntansi, HRD, legal, sewa gedung kantor administrasi, lisensi merek & software kantor, jasa konsultan hukum/pajak/audit independen, _training_, perlengkapan kantor, dan IT (contoh: gaji bulanan divisi keuangan dan HRD).
 
 #### b. Pendapatan dan beban lain-lain (_Other Income & Expenses_)
 
 Mencatat transaksi **non-inti (_non-core_)** yang bersifat **insidental / tidak rutin** dan dipisahkan dari operasi utama:
 
-```mermaid
-flowchart LR
-    subgraph PosLain["Akun Lain-Lain (Non-Core)"]
-        Income["Pendapatan Lain-lain (Other Income)"]
-        Expense["Beban Lain-lain (Other Expense)"]
-    end
-
-    Income --> I1["Laba penjualan aset tetap (Gain on sale)"]
-    Income --> I2["Pendapatan sewa aset menganggur"]
-    Income --> I3["Keuntungan selisih kurs valas"]
-
-    Expense --> E1["Rugi penjualan aset tetap (Loss on sale)"]
-    Expense --> E2["Rugi penjualan surat berharga"]
-    Expense --> E3["Kerugian selisih kurs valas"]
-```
-
+- **Pendapatan Lain-lain (_Other Income_)**: Laba penjualan aset tetap (_gain on sale_), pendapatan sewa aset menganggur, keuntungan selisih kurs valas.
+- **Beban Lain-lain (_Other Expense_)**: Rugi penjualan aset tetap (_loss on sale_), rugi penjualan surat berharga, kerugian selisih kurs valas.
 - **Contoh pelepasan aset**: Truk operasional _Stockbit Chickz_ bernilai buku **Rp80 juta**; jika dijual **Rp70 juta** timbul rugi **-Rp10 juta** (**Beban Lain-lain**), sedangkan jika dijual **Rp100 juta** timbul untung **+Rp20 juta** (**Pendapatan Lain-lain**).
 
 #### c. Laba operasional (_Operating Profit / EBIT_)
@@ -124,16 +84,6 @@ $$
 - **Contoh (Q4 2020)**: Laba Kotor **Rp4.200 miliar** dikurangi Beban Operasional **Rp3.904,5 miliar** = **Rp295,5 miliar**.
 
 ### 4. Aktivitas keuangan dan pajak membawa EBIT ke Laba Bersih
-
-```mermaid
-flowchart TD
-    Finance["Aktivitas Keuangan (Financing)"]
-    Finance --> Positif["Pendapatan Keuangan (Finance Income)<br/>Berasal dari simpanan kas & investasi likuid"]
-    Finance --> Negatif["Beban Keuangan (Finance Costs)<br/>Berasal dari kewajiban bunga utang pinjaman"]
-
-    Positif --> ExPos["Contoh: Bunga tabungan giro, bunga deposito"]
-    Negatif --> ExNeg["Contoh: Bunga pinjaman bank, kupon obligasi"]
-```
 
 - **Pendapatan Keuangan (_Finance Income_)**: Bunga simpanan giro/deposito (contoh: kas menganggur **Rp10 miliar** $\times$ bunga **4%/tahun** = **Rp400 juta/tahun**).
 - **Beban Keuangan (_Finance Costs / Interest Expense_)**: Bunga pinjaman bank atau kupon obligasi (contoh: pinjaman bank **Rp10 miliar** $\times$ bunga **12%/tahun** = **Rp1,2 miliar/tahun**).
@@ -149,16 +99,6 @@ $$
 ### 5. Laporan konsolidasian memisahkan laba pemilik induk dan kepentingan non-pengendali
 
 Pada emiten yang memiliki anak usaha tidak 100%, total laba bersih konsolidasian dialokasikan berdasarkan porsi kepemilikan:
-
-```mermaid
-flowchart TD
-    TotalNet["Total Laba Bersih Konsolidasian"]
-    TotalNet --> Induk["1. Laba Bersih yang Diatribusikan kepada Pemilik Entitas Induk<br/>(Net Income Attributable to Owners of the Parent)"]
-    TotalNet --> Minoritas["2. Kepentingan Non-Pengendali<br/>(Non-Controlling Interest / Minority Interest)"]
-
-    Induk --> Saham["Hak sah milik investor pemegang saham induk perusahaan<br/>(Digunakan untuk hitung EPS, PER, ROE)"]
-    Minoritas --> Luar["Hak pihak ketiga / mitra pemilik porsi minoritas di anak usaha"]
-```
 
 $$
 \text{Laba Pemilik Entitas Induk} = \text{Laba Bersih Konsolidasian} - \text{Kepentingan Non-Pengendali}
