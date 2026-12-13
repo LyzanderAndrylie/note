@@ -44,20 +44,18 @@ PostgreSQL embeds MVCC metadata directly inside every tuple's **23-byte fixed he
 
 ![mvcc_tuple_and_snapshot.svg](./attachments/mvcc_tuple_and_snapshot.svg)
 
-#### a. Heap Tuple Header Fields (`HeapTupleHeaderData`)
+#### a. Key MVCC Tuple Header Fields (`HeapTupleHeaderData`)
 
-| Header Field      | Size                           | Purpose                                                                                                                                                                                                                             |
-| :---------------- | :----------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`t_xmin`**      | 4 bytes (32-bit `xid`)         | Transaction ID that **inserted/created** this tuple version.                                                                                                                                                                        |
-| **`t_xmax`**      | 4 bytes (32-bit `xid`)         | Transaction ID that **deleted, updated, or row-locked** this tuple (`0` / `InvalidXid` if untouched). Holds a `MultiXactId` (`HEAP_XMAX_IS_MULTI`) for shared row locks.                                                            |
-| **`t_cid`**       | 4 bytes                        | Command ID (`0, 1, 2...`) tracking which statement inside a single transaction created (`cmin`) or deleted (`cmax`) the tuple; uses a backend-local **Combo CID** if both occur in one transaction. Overlays `t_xvac` in a C union. |
-| **`t_ctid`**      | 6 bytes (`BlockId` + `Offset`) | Physical address `(page_number, item_offset)`. Points to itself for the latest version, or forward to the next tuple version after an `UPDATE`.                                                                                     |
-| **`t_infomask2`** | 2 bytes                        | Column (attribute) count plus HOT flags (`HEAP_HOT_UPDATED`, `HEAP_ONLY_TUPLE`).                                                                                                                                                    |
-| **`t_infomask`**  | 2 bytes                        | **Hint bits** caching commit/abort/lock/freeze states (`HEAP_XMIN_COMMITTED`, `HEAP_XMIN_INVALID`, `HEAP_XMAX_COMMITTED`, `HEAP_XMAX_LOCK_ONLY`, `HEAP_XMIN_FROZEN`) to avoid repeated Commit Log (`pg_xact`) lookups.              |
-| **`t_hoff`**      | 1 byte                         | Byte offset from header start to user column data (always a multiple of `MAXALIGN`).                                                                                                                                                |
+| Header Field     | Size    | MVCC Purpose                                                                                                                                                                               |
+| :--------------- | :------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`t_xmin`**     | 4 bytes | Transaction ID (`xid`) that **created/inserted** this tuple version.                                                                                                                       |
+| **`t_xmax`**     | 4 bytes | Transaction ID that **deleted, updated, or row-locked** this tuple (`0` if alive; holds a `MultiXactId` when multiple transactions concurrently hold `FOR SHARE` / `FOR KEY SHARE` locks). |
+| **`t_cid`**      | 4 bytes | Command ID (`cmin` / `cmax`) ordering statements within the same transaction (enables self-visibility and prevents a statement from seeing its own writes).                                |
+| **`t_ctid`**     | 6 bytes | Physical `(page, offset)` pointer linking an old tuple forward to its newer version after an `UPDATE` (points to itself if latest).                                                        |
+| **`t_infomask`** | 2 bytes | **Hint bits** caching commit/abort/lock/freeze states (`HEAP_XMIN_COMMITTED`, `HEAP_XMAX_LOCK_ONLY`, `HEAP_XMIN_FROZEN`) to avoid repeated Commit Log (`pg_xact`) lookups.                 |
 
 > [!NOTE]
-> **Read Queries Can Dirty Pages**: The first reader that verifies a tuple's `pg_xact` commit status writes the result back into `t_infomask` hint bits. Setting hint bits dirties the 8 KB page in `shared_buffers`—and generates WAL if `wal_log_hints = on` or data checksums are enabled—so even pure `SELECT` queries after a bulk load can trigger disk writes.
+> **Read Queries Can Dirty Pages**: When rows are inserted (especially during a **bulk load** like `COPY ... FROM`, `INSERT ... SELECT`, or `pg_restore`), `HEAP_XMIN_COMMITTED` starts unset, and `COMMIT` only marks the transaction in `pg_xact` without revisiting the heap pages. The first `SELECT` that scans those pages caches the commit status by setting `t_infomask` hint bits—dirtying the 8 KB pages in `shared_buffers` and triggering disk writes (plus WAL if `wal_log_hints = on` or data checksums are enabled). Run `VACUUM` after a bulk load (or use `COPY ... FREEZE`) to set hint bits upfront.
 
 #### b. Transaction Snapshots (`SnapshotData`)
 
@@ -100,7 +98,7 @@ During a heap scan, PostgreSQL decides whether a tuple version is **visible** to
 Three edge cases refine those two checks:
 
 - **Your own uncommitted changes (`cmin`/`cmax`)**: A transaction sees rows inserted by its own **earlier** statements (`cmin < curcid`) and hides rows deleted by its own earlier statements (`cmax < curcid`), while ignoring rows created by the _currently running_ statement (preventing an `UPDATE` from re-scanning tuples it just wrote — **Halloween protection**).
-- **Row locks reuse `t_xmax`**: `SELECT ... FOR UPDATE` / `FOR SHARE` also writes the locker's XID into `t_xmax` with `HEAP_XMAX_LOCK_ONLY` (or `HEAP_XMAX_INVALID`), so visibility ignores lock-only and aborted `t_xmax` values just like `xmax = 0`.
+- **Row locks reuse `t_xmax` (no in-memory lock table)**: To avoid per-row lock memory overhead and lock escalation, `SELECT ... FOR UPDATE` / `FOR SHARE` stores the locker's XID directly in `t_xmax` and sets `HEAP_XMAX_LOCK_ONLY` in `t_infomask`. Concurrent writers block on `t_xmax`, while readers ignore `HEAP_XMAX_LOCK_ONLY` (and `HEAP_XMAX_INVALID` from aborted deletes) just like `xmax = 0`, keeping the row visible.
 - **Frozen fast-path (`HEAP_XMIN_FROZEN`)**: Old tuples frozen by `VACUUM` skip `pg_xact` commit-log lookups and automatically pass the "born before snapshot" check for every snapshot.
 
 ---
