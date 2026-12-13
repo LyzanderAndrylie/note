@@ -1,32 +1,33 @@
 # Cash Flow Statement (Laporan Arus Kas)
 
-Sumber: [Stockbit Academy - Cash Flow Statement](https://stockbit.com/academy/modules/2/chapters/12)
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Oct 4, 2026                |
+| Last Updated  | Dec 13, 2026               |
 
----
+## References
 
-## 1. Pengantar Cash Flow Statement
+- [Stockbit Academy - Cash Flow Statement](https://stockbit.com/academy/modules/2/chapters/12): Tiga pilar arus kas (operasi, investasi, pendanaan), perbandingan basis kas vs akrual, dan _Free Cash Flow_
+- [1_laporan_keuangan.md](./1_laporan_keuangan.md): Posisi _Cash Flow Statement_ di antara empat komponen utama laporan keuangan
+- [2_balance_sheet.md](./2_balance_sheet.md): Saldo kas akhir periode di arus kas harus sama dengan pos Kas di neraca
+- [3_income_statement.md](./3_income_statement.md): Perbedaan pengakuan pendapatan/beban berbasis akrual di laporan laba rugi
+- [5_rasio_laporan_keuangan.md](./5_rasio_laporan_keuangan.md): Rasio efisiensi modal kerja dan solvabilitas yang memengaruhi arus kas
 
-### Apa Itu Cash Flow Statement?
+## Description
 
-> [!QUOTE]
+Laporan Arus Kas (_Cash Flow Statement_) mencatat penerimaan (_cash inflow_) dan pengeluaran (_cash outflow_) uang kas riil perusahaan selama satu periode melalui tiga pilar: operasi (CFO), investasi (CFI), dan pendanaan (CFF). Karena bebas dari distorsi pencatatan akrual, laporan ini mengungkap kesehatan likuiditas sesungguhnya serta _Free Cash Flow_ ($\text{FCF} = \text{CFO} - \text{Capex}$).
+
+## Concepts
+
+### 1. Laporan arus kas mencatat pergerakan kas riil tanpa distorsi akrual
+
 > _"Income Statement is an opinion, Cash Flow Statement is a fact."_
 
-Berbeda dengan _income statement_, laporan arus kas atau **Cash Flow Statement** dapat memberikan gambaran objektif mengenai apa yang terjadi di perusahaan tanpa dipengaruhi oleh distorsi peraturan akuntansi (_accrual accounting_).
-
-Berdasarkan definisinya, **Cash Flow Statement** adalah laporan keuangan yang menyajikan informasi mengenai jumlah kas yang diterima (_cash inflow_) dan dikeluarkan (_cash outflow_) oleh sebuah perusahaan selama periode tertentu.
-
-### Studi Kasus: Mengapa Kas Berbeda dengan Laba? (Stockbit Chickz)
-
-> **Contoh Ilustrasi (Stockbit Chickz):**  
-> Selama bulan Januari 2021, _Stockbit Chickz_ menjual ayam secara kas sebesar **Rp300 juta** dan secara kredit (tempo) sebesar **Rp150 juta**. Maka, uang riil yang diterima _Stockbit Chickz_ hanya sebesar **Rp300 juta**.
->
-> 1. **Pencatatan di Income Statement:**  
->    Pendapatan bulan tersebut akan dicatat sebesar **Rp450 juta** ($\text{Rp300 Juta} + \text{Rp150 Juta}$).  
->    _Alasan:_ Pendapatan di _income statement_ diakui saat penyerahan barang/jasa sudah dilakukan (_accrual basis_), meskipun uang kas fisik belum diterima oleh perusahaan.
->
-> 2. **Pencatatan di Cash Flow Statement:**  
->    Penerimaan dari pelanggan bulan Januari 2021 akan dicatat sebesar **Rp300 juta**.  
->    _Alasan:_ _Stockbit Chickz_ baru menerima uang kas fisik sebesar Rp300 juta. Sisa Rp150 juta masih berupa piutang usaha (_accounts receivable_).
+- **Tujuan**: Memberikan gambaran objektif mengenai uang kas yang benar-benar masuk dan keluar selama periode pelaporan, terlepas dari aturan pengakuan akrual (_accrual accounting_).
+- **Ilustrasi (_Stockbit Chickz_ Januari 2021)**: Menjual ayam secara tunai **Rp300 juta** dan secara kredit (tempo) **Rp150 juta**:
+  - **Income Statement**: Mencatat pendapatan **Rp450 juta** karena barang telah diserahkan (_accrual basis_).
+  - **Cash Flow Statement**: Hanya mencatat penerimaan kas **Rp300 juta** karena Rp150 juta sisanya masih berupa piutang usaha (_accounts receivable_).
 
 ```mermaid
 flowchart TD
@@ -40,11 +41,7 @@ flowchart TD
     Cash --> CFS["Dicatat di Cash Flow Statement<br/>Penerimaan Kas = Rp300 Juta"]
 ```
 
----
-
-## 2. Tiga Pilar Aktivitas Cash Flow Statement
-
-Cash Flow Statement disusun dari tiga aktivitas bisnis utama yang mencerminkan perputaran dana perusahaan:
+### 2. Tiga pilar arus kas merangkum seluruh perputaran dana perusahaan
 
 ```mermaid
 flowchart TD
@@ -58,49 +55,57 @@ flowchart TD
     CFF --> NetCF
 ```
 
-1. **Arus Kas dari Aktivitas Operasi (_Cash Flow from Operating Activities / CFO_)**
-2. **Arus Kas dari Aktivitas Investasi (_Cash Flow from Investing Activities / CFI_)**
-3. **Arus Kas dari Aktivitas Pendanaan (_Cash Flow from Financing Activities / CFF_)**
+#### a. Arus kas dari aktivitas operasi (_Operating Cash Flow / CFO_)
 
----
+Mencatat pemasukan dan pengeluaran kas rutin dari bisnis inti perusahaan (penjualan, biaya produksi & pemasaran, gaji karyawan, bunga operasional, dan pajak).
 
-## 3. Mengenal Arus Kas dari Aktivitas Operasi (Operating Cash Flow)
+![Komponen inflow dan outflow arus kas aktivitas operasi](./attachments/arus-kas-aktivitas-operasi.png)
 
-### Pengertian Arus Kas Operasi
-
-**Arus kas dari aktivitas operasi** (_cash flow from operating activities_) adalah arus kas yang berasal dari aktivitas yang berhubungan langsung dengan operasi bisnis utama yang dijalankan perusahaan.
-
-Transaksi ini berupa pos pemasukan atau pengeluaran rutin operasional perusahaan, seperti:
-
-- Penjualan produk/jasa ke pelanggan
-- Pembayaran biaya pemasaran dan produksi
-- Pembayaran upah dan gaji karyawan
-- Pelunasan beban pajak penghasilan
-- Pembayaran bunga utang usaha/operasional
+| Kategori        | Pos Transaksi                        | Keterangan                                                           |
+| :-------------- | :----------------------------------- | :------------------------------------------------------------------- |
+| **Inflow (+)**  | **Penerimaan dari pelanggan**        | Kas tunai hasil penjualan barang/jasa serta pelunasan piutang        |
+| **Inflow (+)**  | **Penerimaan bunga dan dividen**     | Kas dari bunga deposito/rekening atau dividen investasi operasional  |
+| **Outflow (-)** | **Pembayaran ke pegawai & supplier** | Gaji/tunjangan karyawan dan pembelian bahan baku ke pemasok          |
+| **Outflow (-)** | **Pembayaran biaya lainnya**         | Biaya operasional harian, pemasaran, listrik, sewa, dan administrasi |
+| **Outflow (-)** | **Pembayaran biaya keuangan**        | Beban bunga pinjaman atau fasilitas kredit operasional               |
+| **Outflow (-)** | **Pembayaran pajak**                 | Pembayaran pajak penghasilan badan (PPh) ke kas negara               |
 
 > [!NOTE]
-> **Makna Finansial Aktivitas Operasi:**  
-> Sederhananya, arus kas dari aktivitas operasi menunjukkan kemampuan perusahaan untuk menghasilkan dan meningkatkan kas dari bisnis intinya.  
-> Apabila sebuah perusahaan tidak dapat menghasilkan arus kas operasi positif secara konsisten, maka dapat dikatakan bahwa perusahaan hanya bergantung pada pendanaan baru (utang atau modal baru) untuk melanjutkan usahanya.
+> Perusahaan yang gagal mencetak CFO positif secara konsisten berarti bergantung pada pendanaan luar (utang atau modal baru) untuk bertahan.
 
-### Komponen Inflow & Outflow Aktivitas Operasi
+#### b. Arus kas dari aktivitas investasi (_Investing Cash Flow / CFI_)
 
-![arus-kas-aktivitas-operasi.png](attachments/arus-kas-aktivitas-operasi.png)
+Mencatat pergerakan kas dari pembelian atau penjualan aset jangka panjang dan instrumen investasi; pengeluaran kas utamanya berupa belanja modal ekspansi (**_Capital Expenditure / Capex_**) seperti mesin pabrik, gedung, atau outlet baru.
 
-| Kategori        | Pos Transaksi                              | Keterangan                                                                           |
-| :-------------- | :----------------------------------------- | :----------------------------------------------------------------------------------- |
-| **Inflow (+)**  | **Penerimaan dari pelanggan**              | Kas tunai hasil penjualan barang/jasa serta pelunasan piutang pelanggan              |
-|                 | **Penerimaan bunga dan dividen**           | Kas masuk dari hasil bunga deposito/rekening atau dividen dari investasi operasional |
-| **Outflow (-)** | **Pembayaran kepada pegawai dan supplier** | Gaji/tunjangan karyawan serta pembayaran pembelian bahan baku ke pemasok             |
-|                 | **Pembayaran biaya lainnya**               | Biaya operasional harian, pemasaran, listrik, sewa, dan beban administrasi           |
-|                 | **Pembayaran biaya keuangan**              | Beban bunga atas pinjaman dana atau fasilitas kredit operasional                     |
-|                 | **Pembayaran pajak**                       | Pembayaran pajak penghasilan badan (PPh) ke kas negara                               |
+![Komponen inflow dan outflow arus kas aktivitas investasi](./attachments/arus-kas-aktivitas-investasi.png)
 
----
+| Kategori        | Pos Transaksi                      | Keterangan                                                                |
+| :-------------- | :--------------------------------- | :------------------------------------------------------------------------ |
+| **Inflow (+)**  | **Penjualan aset tetap**           | Pelepasan properti, tanah, mesin, peralatan, atau kendaraan bekas         |
+| **Inflow (+)**  | **Penjualan instrumen investasi**  | Hasil jual surat berharga, saham anak usaha, obligasi, atau reksa dana    |
+| **Inflow (+)**  | **Penerimaan pokok piutang**       | Pelunasan pokok pinjaman yang pernah diberikan ke pihak ketiga            |
+| **Outflow (-)** | **Pembelian aset tetap (_Capex_)** | Belanja mesin pabrik, _kitchen set_, renovasi, atau pembukaan cabang baru |
+| **Outflow (-)** | **Pembelian instrumen investasi**  | Penempatan dana di instrumen jangka panjang atau akuisisi bisnis          |
+| **Outflow (-)** | **Pinjaman kepada pihak lain**     | Penyaluran pinjaman modal ke pihak ketiga atau entitas asosiasi           |
 
-## 4. Operating Cash Flow vs. Income Statement
+> [!TIP]
+> CFI bernilai **negatif** (_net outflow_) bukan selalu sinyal buruk — pada _growth company_, ini sering menandakan manajemen aktif berinvestasi (_capex_) untuk memperbesar kapasitas laba masa depan.
 
-Meskipun terlihat serupa, arus kas dari aktivitas operasi (_operating cash flow_) dan laporan laba rugi (_income statement_) memiliki beberapa perbedaan mendasar:
+#### c. Arus kas dari aktivitas pendanaan (_Financing Cash Flow / CFF_)
+
+Mencatat perubahan struktur permodalan, penarikan/pelunasan pokok utang, dan pembayaran imbal hasil ke pemegang saham. Perusahaan umumnya menarik pendanaan luar saat kas operasional belum cukup atau untuk membiayai ekspansi besar maupun pelunasan utang jatuh tempo.
+
+![Komponen inflow dan outflow arus kas aktivitas pendanaan](./attachments/arus-kas-aktivitas-pendanaan.png)
+
+| Kategori        | Pos Transaksi                   | Keterangan                                                                                                      |
+| :-------------- | :------------------------------ | :-------------------------------------------------------------------------------------------------------------- |
+| **Inflow (+)**  | **Penerimaan pokok utang**      | Pencairan pinjaman bank/kreditur atau penerbitan obligasi (contoh: _Stockbit Chickz_ meminjam bank Rp20 miliar) |
+| **Inflow (+)**  | **Penerimaan penerbitan saham** | Kas masuk dari IPO, _rights issue_, atau _private placement_                                                    |
+| **Outflow (-)** | **Pembayaran pokok utang**      | Cicilan pokok utang bank atau pelunasan obligasi jatuh tempo                                                    |
+| **Outflow (-)** | **Pembelian kembali saham**     | Pengeluaran kas untuk _share buyback_ di bursa                                                                  |
+| **Outflow (-)** | **Pembayaran dividen**          | Pembagian dividen tunai dari laba ditahan kepada pemegang saham                                                 |
+
+### 3. Operating Cash Flow berbeda mendasar dari Income Statement
 
 ```mermaid
 flowchart LR
@@ -115,112 +120,18 @@ flowchart LR
     end
 ```
 
-### Perbedaan Mendasar:
+| Parameter                   | Income Statement                                                 | Operating Cash Flow (CFS)                                          |
+| :-------------------------- | :--------------------------------------------------------------- | :----------------------------------------------------------------- |
+| **Basis Pencatatan**        | **Akrual (_Accrual Basis_)**                                     | **Kas (_Cash Basis_)**                                             |
+| **Pengakuan Pendapatan**    | Saat barang/jasa diserahkan (termasuk piutang tempo)             | Saat uang kas riil masuk ke rekening perusahaan                    |
+| **Pengakuan Beban**         | Saat kewajiban biaya timbul (termasuk utang usaha belum dibayar) | Saat uang kas riil dibayarkan ke luar                              |
+| **Depresiasi & Amortisasi** | Diakui sebagai pengurang laba bersih                             | Ditambahkan kembali (_add back_) karena tidak ada kas fisik keluar |
+| **Fokus Penilaian**         | Profitabilitas kinerja operasional                               | Likuiditas dan daya tahan kas bisnis                               |
 
-1. **Penjualan (_Revenue_ vs _Cash Inflow_):**
-   - Transaksi yang telah diakui sebagai penjualan di _income statement_ belum tentu sudah menghasilkan kas bagi perusahaan.
-   - Oleh karena itu, penjualan tempo/kredit masih berupa **piutang usaha** dan belum dihitung sebagai penambah kas di _cash flow statement_ sampai uangnya benar-benar dilunasi oleh pelanggan.
-
-2. **Pembelian dan Penyusutan (_Expense_ vs _Cash Outflow_):**
-   - Transaksi berupa pembelian barang atau jasa yang diakui sebagai beban di _income statement_ belum tentu sudah dilunasi oleh perusahaan (masih berupa **utang usaha**).
-   - Beban non-kas seperti **penyusutan (depresiasi) dan amortisasi** memotong laba di _income statement_, padahal tidak ada uang kas fisik yang keluar pada periode tersebut. Di _cash flow statement_, biaya penyusutan ditambahkan kembali (_add back_).
-
-| Parameter                | Income Statement                            | Operating Cash Flow (CFS)                              |
-| :----------------------- | :------------------------------------------ | :----------------------------------------------------- |
-| **Basis Pencatatan**     | **Akrual (_Accrual Basis_)**                | **Kas (_Cash Basis_)**                                 |
-| **Pengakuan Pendapatan** | Saat barang/jasa diserahkan ke pembeli      | Saat uang kas riil masuk ke rekening perusahaan        |
-| **Pengakuan Beban**      | Saat timbul kewajiban biaya                 | Saat uang kas riil dibayarkan ke luar                  |
-| **Beban Depresiasi**     | Diakui sebagai pengurang laba bersih        | Diabaikan / ditambahkan kembali (tidak ada kas keluar) |
-| **Fokus Penilaian**      | Mengukur profitabilitas kinerja operasional | Mengukur kemampuan likuiditas dan daya tahan kas       |
-
----
-
-## 5. Mengenal Arus Kas dari Aktivitas Investasi (Investing Cash Flow)
-
-### Pengertian Arus Kas Investasi
-
-**Arus kas dari aktivitas investasi** (_cash flow from investing activities_) adalah arus kas yang berasal dari aktivitas berkaitan dengan investasi serta penjualan atau pembelian dari aset jangka panjang perusahaan.
-
-Pengeluaran kas dari aktivitas investasi biasanya digunakan untuk kegiatan ekspansi perusahaan (_Capital Expenditure / Capex_), seperti:
-
-- Pembelian mesin-mesin pabrik baru
-- Pembangunan pabrik atau gedung kantor baru
-- Pembukaan cabang atau outlet gerai baru
-
-> **Contoh Kasus (Stockbit Chickz):**
->
-> - Ketika _Stockbit Chickz_ membeli _kitchen set_ baru atau membuka outlet baru, pengeluaran uang tersebut akan tercatat dalam **arus kas investasi keluar (_investing outflow_)**.
-> - Sebaliknya, jika _Stockbit Chickz_ menjual aset tetap (seperti menjual kendaraan operasional bekas) atau menjual instrumen investasi (deposito/obligasi), kas yang masuk akan tercatat dalam **arus kas investasi masuk (_investing inflow_)**.
-
-### Komponen Inflow & Outflow Aktivitas Investasi
-
-![arus-kas-aktivitas-investasi.png](attachments/arus-kas-aktivitas-investasi.png)
-
-| Kategori        | Pos Transaksi                                     | Keterangan                                                                       |
-| :-------------- | :------------------------------------------------ | :------------------------------------------------------------------------------- |
-| **Inflow (+)**  | **Penerimaan dari penjualan aset tetap**          | Kas dari pelepasan/penjualan properti, tanah, mesin, peralatan, atau kendaraan   |
-|                 | **Penerimaan dari penjualan instrumen investasi** | Hasil penjualan surat berharga, saham anak usaha, obligasi, atau reksa dana      |
-|                 | **Penerimaan pokok piutang**                      | Pelunasan pokok pinjaman yang pernah diberikan perusahaan kepada pihak ketiga    |
-| **Outflow (-)** | **Pembelian aset tetap (_Capex_)**                | Belanja modal untuk membeli aset tetap, mesin pabrik, renovasi, atau buka cabang |
-|                 | **Pembelian instrument investasi**                | Penempatan dana kas pada instrumen keuangan jangka panjang atau akuisisi bisnis  |
-|                 | **Pinjaman kepada pihak lain**                    | Penyaluran pinjaman modal kepada pihak ketiga atau entitas asosiasi              |
-
-> [!TIP]
-> **Catatan Analisis untuk Investor:**  
-> Arus kas investasi yang bernilai **negatif** (_net outflow_) tidak selalu berarti buruk. Bagi perusahaan yang sedang bertumbuh (_growth company_), arus kas investasi negatif justru merupakan tanda positif bahwa manajemen aktif menanamkan modal (_capex_) untuk memperluas skala bisnis demi meningkatkan laba di masa depan.
-
----
-
-## 6. Mengenal Arus Kas dari Aktivitas Pendanaan (Financing Cash Flow)
-
-### Pengertian Arus Kas Pendanaan
-
-**Arus kas dari aktivitas pendanaan** (_cash flow from financing activities_) adalah arus kas yang berasal dari aktivitas yang berhubungan dengan struktur permodalan perusahaan, penarikan utang, dan pembayaran imbal hasil kepada pemegang saham (dividen).
-
-Pemasukan kas dari aktivitas pendanaan biasanya dilakukan melalui penarikan utang baru (pinjaman bank atau obligasi) ataupun penjualan/penerbitan saham baru (_rights issue / private placement_).
-
-Perusahaan umumnya mencari pendanaan dari luar saat:
-
-- Kerap mengalami kerugian atau gagal menghasilkan arus kas yang cukup dari operasional bisnisnya.
-- Memerlukan modal segar untuk membantu menjalankan bisnis, melunasi utang jatuh tempo, atau membiayai ekspansi skala besar.
-
-Sebaliknya, pengeluaran kas dari aktivitas pendanaan dilakukan melalui pembayaran dividen kas, pembayaran cicilan pokok pinjaman utang, ataupun pembelian kembali (_buyback_) saham perusahaan.
-
-> **Contoh Kasus (Stockbit Chickz):**
->
-> 1. _Stockbit Chickz_ mengajukan pinjaman kepada bank senilai **Rp20 miliar**. Ketika pinjaman tersebut disetujui dan dananya diterima, transaksi akan tercatat sebagai **_Financing Inflow_**.
-> 2. Jika pada akhir tahun manajemen dan RUPS memutuskan untuk membagikan dividen kas kepada pemegang saham, maka nominal yang dibayarkan akan tercatat sebagai **_Financing Outflow_**.
-
-### Komponen Inflow & Outflow Aktivitas Pendanaan
-
-![arus-kas-aktivitas-pendanaan.png](attachments/arus-kas-aktivitas-pendanaan.png)
-
-| Kategori        | Pos Transaksi                                 | Keterangan                                                                                 |
-| :-------------- | :-------------------------------------------- | :----------------------------------------------------------------------------------------- |
-| **Inflow (+)**  | **Penerimaan atas pokok utang yang diajukan** | Pencairan fasilitas pinjaman bank, kreditur, atau penerbitan surat utang (obligasi)        |
-|                 | **Penerimaan dari hasil penerbitan saham**    | Kas masuk dari penerbitan saham baru melalui IPO, _rights issue_, atau _private placement_ |
-| **Outflow (-)** | **Pembayaran pokok utang**                    | Pelunasan cicilan pokok utang bank atau penarikan obligasi yang jatuh tempo                |
-|                 | **Pembayaran atas pembelian kembali saham**   | Pengeluaran kas untuk melakukan aksi korporasi pembelian saham di bursa (_share buyback_)  |
-|                 | **Pembayaran dividen kepada pemegang saham**  | Pembagian dividen tunai dari laba ditahan kepada para pemegang saham                       |
-
----
-
-## 7. Mengenal Free Cash Flow (FCF)
-
-### Pengertian Free Cash Flow
-
-Selain ketiga arus kas di atas, _cash flow statement_ juga dapat membantu investor mengetahui jumlah **Free Cash Flow** yang dihasilkan perusahaan.
-
-> [!IMPORTANT]
-> **Karakteristik Free Cash Flow:**  
-> Berbeda dengan tiga arus kas sebelumnya, nilai **_Free Cash Flow_ tidak dicantumkan secara eksplisit** dalam laporan keuangan resmi. Investor perlu menghitungnya secara mandiri menggunakan data dari _Operating Cash Flow_ dan pos belanja modal pada _Investing Cash Flow_.
-
-**Free Cash Flow** adalah jumlah kas bersih yang tersisa dari aktivitas operasional perusahaan setelah dikurangi pengeluaran pembelian aset tetap atau belanja modal (_capital expenditure / capex_).
-
-### Rumus Free Cash Flow
+### 4. Free Cash Flow (FCF) menunjukkan kas bebas setelah belanja modal
 
 $$
-\text{Free Cash Flow} = \text{Operating Cash Flow} - \text{Capital Expenditure (Capex)}
+\text{Free Cash Flow (FCF)} = \text{Operating Cash Flow (CFO)} - \text{Capital Expenditure (Capex)}
 $$
 
 ```mermaid
@@ -234,29 +145,21 @@ flowchart LR
     FCF --> Reserve["Cadangan Likuiditas Perusahaan"]
 ```
 
-### Mengapa Free Cash Flow Sangat Penting bagi Investor?
+> [!IMPORTANT]
+> Nilai **_Free Cash Flow_ tidak dicantumkan secara eksplisit** di laporan keuangan resmi; investor harus menghitungnya sendiri dari CFO dikurangi pos belanja modal aset tetap (_Capex_) pada CFI.
 
-_Free cash flow_ sangat penting karena menunjukkan **uang kas riil yang benar-benar tersisa** dan dimiliki perusahaan setelah membayar seluruh biaya operasional serta membeli aset untuk investasi dan ekspansi.
+- **Kegunaan FCF positif yang konsisten**: Memberi fleksibilitas perusahaan untuk membagikan dividen tunai bertumbuh, melakukan _share buyback_, melunasi utang berbunga, serta menghadapi krisis tanpa menambah utang baru atau mendilusi pemegang saham.
 
-Perusahaan yang secara konsisten menghasilkan _Free Cash Flow_ positif yang tinggi memiliki fleksibilitas finansial yang luar biasa untuk:
+## Applications
 
-1. Membagikan dividen kas secara teratur dan bertumbuh kepada pemegang saham.
-2. Melakukan _share buyback_ yang mendongkrak nilai intrinsik per lembar saham.
-3. Melunasi kewajiban utang berbunga untuk memperkuat posisi neraca keuangan.
-4. Menghadapi masa krisis ekonomi tanpa perlu berutang baru atau mendilusi kepemilikan investor.
+### Ringkasan format komprehensif Cash Flow Statement
 
----
-
-## 8. Ringkasan Format Komprehensif Cash Flow Statement
-
-Berikut ringkasan keterkaitan antar komponen dalam _Cash Flow Statement_:
-
-|   No    | Pos Laporan Arus Kas                                 | Formula / Sumber Perhitungan                         | Makna bagi Investor                                |
-| :-----: | :--------------------------------------------------- | :--------------------------------------------------- | :------------------------------------------------- |
-|  **1**  | **Arus Kas Bersih dari Aktivitas Operasi (_CFO_)**   | $\text{Inflow Operasi} - \text{Outflow Operasi}$     | Mengukur kesehatan dan kemandirian bisnis inti     |
-|  **2**  | **Arus Kas Bersih dari Aktivitas Investasi (_CFI_)** | $\text{Inflow Investasi} - \text{Outflow Investasi}$ | Mengukur laju dan komitmen ekspansi jangka panjang |
-|  **3**  | **Arus Kas Bersih dari Aktivitas Pendanaan (_CFF_)** | $\text{Inflow Pendanaan} - \text{Outflow Pendanaan}$ | Mengukur kebijakan permodalan, utang, dan dividen  |
-| **(=)** | **Kenaikan / (Penurunan) Bersih Kas & Setara Kas**   | $\text{CFO} + \text{CFI} + \text{CFF}$               | Perubahan riil saldo kas perusahaan selama periode |
-| **(+)** | **Kas dan Setara Kas pada Awal Periode**             | Saldo kas penutup periode sebelumnya                 | Saldo kas pembuka di awal tahun/kuartal            |
-| **(=)** | **Kas dan Setara Kas pada Akhir Periode**            | $\text{Saldo Awal} + \text{Perubahan Kas Bersih}$    | **Harus sama dengan pos Kas di Balance Sheet**     |
-| **⭐**  | **Free Cash Flow (_FCF_)**                           | $\text{CFO} - \text{Belanja Modal (Capex)}$          | Arus kas murni yang bebas dialokasikan             |
+|   No    | Pos Laporan Arus Kas                            | Formula / Sumber Perhitungan                         | Makna bagi Investor                            |
+| :-----: | :---------------------------------------------- | :--------------------------------------------------- | :--------------------------------------------- |
+|  **1**  | **Arus Kas Bersih Aktivitas Operasi (_CFO_)**   | $\text{Inflow Operasi} - \text{Outflow Operasi}$     | Kesehatan dan kemandirian bisnis inti          |
+|  **2**  | **Arus Kas Bersih Aktivitas Investasi (_CFI_)** | $\text{Inflow Investasi} - \text{Outflow Investasi}$ | Laju dan komitmen ekspansi jangka panjang      |
+|  **3**  | **Arus Kas Bersih Aktivitas Pendanaan (_CFF_)** | $\text{Inflow Pendanaan} - \text{Outflow Pendanaan}$ | Kebijakan permodalan, utang, dan dividen       |
+| **(=)** | **Kenaikan / (Penurunan) Bersih Kas**           | $\text{CFO} + \text{CFI} + \text{CFF}$               | Perubahan riil saldo kas selama periode        |
+| **(+)** | **Kas & Setara Kas Awal Periode**               | Saldo penutup periode sebelumnya                     | Saldo kas pembuka tahun/kuartal                |
+| **(=)** | **Kas & Setara Kas Akhir Periode**              | $\text{Saldo Awal} + \text{Perubahan Kas Bersih}$    | **Harus sama dengan pos Kas di Balance Sheet** |
+| **FCF** | **Free Cash Flow**                              | $\text{CFO} - \text{Capex}$                          | Kas murni yang bebas dialokasikan              |

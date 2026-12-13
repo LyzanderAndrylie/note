@@ -1,81 +1,73 @@
-# Platform
+# Platform Investasi Saham Indonesia
 
-## Stockbit
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 6, 2026                |
+| Last Updated  | Dec 13, 2026               |
 
-### Biaya Transaksi Saham
+## References
 
-#### Komponen Utama Biaya
+- [1_basic_pasar_modal.md](./stockbit-academy/1_basic_pasar_modal/1_basic_pasar_modal.md): Mekanisme transaksi saham, peran perusahaan sekuritas (broker), RDN, dan komponen biaya transaksi
+- [5_rasio_laporan_keuangan.md](./stockbit-academy/2_memahami_laporan_keuangan/5_rasio_laporan_keuangan.md): Praktik analisis rasio keuangan emiten menggunakan fitur Stockbit Pro
+- [certification.md](../certification.md): Sertifikasi WPPE, WAPERD, dan WMI bagi profesional sekuritas dan fintech
 
-Stockbit menerapkan dua jenis biaya utama untuk setiap transaksi saham:
+## Description
 
-- **Fee Beli:** 0,15% dari total nilai pembelian.
-- **Fee Jual:** 0,25% dari total nilai penjualan.
+Platform sekuritas saham di Indonesia bertindak sebagai perantara transaksi efek antara investor ritel dan BEI dengan struktur biaya _all-in_ (komisi broker, levy bursa, PPN komisi, dan PPh final saat jual). Memahami rincian biaya transaksi dan kategori kompetitor membantu investor memilih platform sesuai kebutuhan fitur, modal awal, dan ekosistem perbankan.
 
-#### Rincian di Balik Persentase Tersebut
+## Concepts
 
-Angka 0,15% dan 0,25% tersebut sebenarnya adalah biaya **"all-in"** yang sudah mencakup beberapa komponen pajak dan biaya bursa berikut ini:
+### 1. Struktur biaya transaksi saham Stockbit bersifat all-in
 
-- **Biaya Broker:** Komisi untuk pihak Stockbit Sekuritas sebagai perantara.
-- **Biaya Levy (0,043%):** Biaya jasa penggunaan fasilitas bursa yang dibayarkan ke BEI, KPEI, dan KSEI.
-- **PPN Biaya Broker (10%–11%):** Pajak Pertambahan Nilai yang dikenakan hanya pada bagian komisi brokernya saja (bukan dari total nilai transaksi).
-- **PPh Final (0,1%):** Hanya dikenakan saat **menjual** saham. Inilah alasan mengapa biaya jual (0,25%) lebih besar daripada biaya beli (0,15%).
+Stockbit menerapkan tarif transaksi **0,15% untuk beli** dan **0,25% untuk jual** yang bersifat _all-in_, sehingga investor tidak membayar pungutan tambahan di luar persentase tersebut:
 
-#### Ilustrasi Perhitungan Biaya ("All-in")
+- **Biaya Broker**: Komisi untuk Stockbit Sekuritas sebagai perantara transaksi.
+- **Biaya Levy (0,043%)**: Biaya penggunaan fasilitas bursa yang disetor ke BEI, KPEI, dan KSEI.
+- **PPN Biaya Broker (11%)**: Pajak Pertambahan Nilai yang dikenakan hanya pada porsi komisi broker (bukan dari total nilai transaksi).
+- **PPh Final (0,1%)**: Pajak penjualan yang hanya dikenakan saat **menjual** saham; menjadi penyebab fee jual (0,25%) lebih besar daripada fee beli (0,15%).
 
-Biaya 0,15% (beli) dan 0,25% (jual) bersifat **all-in**. Artinya, investor **tidak membayar biaya tambahan di luar persentase tersebut** — seluruh komponen pajak dan pungutan bursa sudah termasuk di dalamnya.
+#### a. Ilustrasi perhitungan fee beli Rp10.000.000
 
-Contoh Pembelian Saham senilai Rp 10.000.000:
+| Komponen                   | Perhitungan             | Nominal      | Keterangan                            |
+| :------------------------- | :---------------------- | :----------- | :------------------------------------ |
+| **Total Fee Beli (0,15%)** | `Rp10.000.000 × 0,15%`  | **Rp15.000** | **Total akhir yang dibayar investor** |
+| Biaya Levy (0,043%)        | `Rp10.000.000 × 0,043%` | Rp4.300      | Disetor ke BEI, KPEI, KSEI            |
+| Komisi Broker + PPN 11%    | `Rp15.000 − Rp4.300`    | Rp10.700     | Porsi Stockbit & pajak komisi         |
+| _— Porsi Komisi Broker_    | `Rp10.700 ÷ 1,11`       | ± Rp9.640    | Pendapatan bersih broker              |
+| _— Porsi PPN 11%_          | `± Rp9.640 × 11%`       | ± Rp1.060    | Disetor oleh broker ke kas negara     |
 
-| Komponen                   | Perhitungan              | Nominal       | Keterangan                            |
-| -------------------------- | ------------------------ | ------------- | ------------------------------------- |
-| **Total Fee Beli (0,15%)** | `Rp 10.000.000 × 0,15%`  | **Rp 15.000** | **Total akhir yang dibayar investor** |
-| Biaya Levy (0,043%)        | `Rp 10.000.000 × 0,043%` | Rp 4.300      | Disetor ke BEI, KPEI, KSEI            |
-| Komisi Broker + PPN 11%    | `Rp 15.000 − Rp 4.300`   | Rp 10.700     | Porsi Stockbit & pajak komisi         |
-| _— Porsi Komisi Broker_    | `Rp 10.700 ÷ 1,11`       | ± Rp 9.640    | Pendapatan bersih broker              |
-| _— Porsi PPN 11%_          | `± Rp 9.640 × 11%`       | ± Rp 1.060    | Disetor oleh broker ke kas negara     |
+> [!NOTE]
+> Investor **tetap hanya membayar Rp15.000**, bukan Rp15.000 + PPN. PPN dibebankan kepada investor sebagai pengguna jasa, tetapi pemotongannya sudah otomatis tercakup di dalam total fee 0,15%.
 
-> **Catatan:**
-> Investor **tetap hanya membayar Rp 15.000**, **bukan** Rp 15.000 + PPN. PPN memang dibebankan kepada investor sebagai pengguna jasa, tetapi pemotongannya sudah otomatis tercakup di dalam total fee 0,15%.
+### 2. Kompetitor platform saham terbagi menjadi tiga kategori ekosistem
 
-## Kompetitor Lain (Other Apps)
+Kompetitor Stockbit di pasar modal Indonesia dikelompokkan berdasarkan fokus pengguna, kelengkapan fitur trading, dan afiliasi perbankan:
 
-Stockbit memiliki beberapa kompetitor kuat di pasar modal Indonesia yang secara umum dapat dibagi menjadi tiga kategori berdasarkan fokus pengguna dan ekosistemnya:
+#### a. Kompetitor langsung (fokus digital & milenial)
 
-### 1. Kompetitor Langsung (Fokus Digital & Milenial)
+Antarmuka (_UI_) modern, pendaftaran 100% online, dan umumnya tanpa minimum deposit awal:
 
-Aplikasi dalam kategori ini memiliki gaya yang sangat mirip dengan Stockbit: antarmuka (_UI_) modern, proses pendaftaran 100% online, dan tanpa kewajiban minimum deposit awal.
+| Platform                           | Cakupan Instrumen                                                                                     | Fee & Keunggulan Utama                                                                                                                                          |
+| :--------------------------------- | :---------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ajaib**                          | Saham IDX, reksa dana, kripto (Ajaib Kripto)                                                          | Kompetitor terdekat Stockbit di segmen pemula; UI simpel; fee mirip Stockbit (Beli 0,15%, Jual 0,25%) dengan _tiering_ lebih murah untuk volume transaksi besar |
+| **Pluang**                         | Multi-aset: saham IDX (via mitra sekuritas berizin OJK), saham AS (Nasdaq/NYSE), kripto, emas digital | Cocok untuk investor yang menginginkan satu aplikasi lintas kelas aset                                                                                          |
+| **Reku**                           | Saham AS (_US Stocks & ETF_) dan kripto (berizin Bappebti / mekanisme PALN)                           | **Bukan** saham lokal IDX; relevan untuk diversifikasi ke bursa global                                                                                          |
+| **SimInvest** (Sinarmas Sekuritas) | Saham lokal IDX                                                                                       | Platform digital murni tanpa minimum deposit dengan sistem poin loyalitas (StarPoin)                                                                            |
 
-- **Ajaib:**
-  - Kompetitor terdekat Stockbit di segmen ritel pemula.
-  - **Keunggulan:** Tampilan sangat simpel dan terintegrasi dengan aset kripto (Ajaib Kripto) serta reksa dana dalam satu aplikasi.
-  - **Fee:** Mirip dengan Stockbit (Beli: 0,15%, Jual: 0,25%), dan persentase komisi bisa lebih murah jika volume transaksi bertambah besar (_tiering_).
-- **Pluang:**
-  - Aplikasi multi-aset yang menyediakan akses ke saham lokal Indonesia (IDX) bekerja sama dengan mitra sekuritas berizin OJK, melengkapi produk sebelumnya seperti saham AS (Nasdaq/NYSE), kripto, dan emas digital. Cocok bagi investor yang menginginkan satu aplikasi untuk semua instrumen.
-- **Reku:**
-  - Reku meluncurkan fitur **Saham AS (US Stocks & ETF)** dan kripto (berizin Bappebti / mekanisme PALN), **bukan** saham lokal Indonesia (IDX). Cocok sebagai pertimbangan jika ingin diversifikasi ke bursa global.
-- **SimInvest (Sinarmas Sekuritas):** _(Alternatif Saham IDX)_
-  - Platform digital murni saham Indonesia dari Sinarmas Sekuritas yang menyasar pemula/milenial tanpa minimum deposit dan dilengkapi sistem poin loyalitas (StarPoin).
+#### b. Kompetitor tradisional (pemain besar & institusi)
 
-### 2. Kompetitor Tradisional (Pemain Besar / Institusi)
+Sekuritas senior dengan riset mendalam dan stabilitas sistem tinggi; populer di kalangan _trader_ aktif dan institusi:
 
-Perusahaan sekuritas berpengalaman (_senior_) yang memiliki basis riset mendalam, stabilitas sistem yang tinggi, dan sering menjadi pilihan utama bagi _trader_ aktif maupun institusi.
+| Platform                                              | Minimum Deposit                                 | Fee Transaksi                     | Karakteristik Utama                                                                                                    |
+| :---------------------------------------------------- | :---------------------------------------------- | :-------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
+| **Mirae Asset Sekuritas** (HOTS / Neo HOTS / M-STOCK) | Umumnya Rp1 juta – Rp10 juta (sesuai tipe akun) | Beli 0,15%, Jual 0,25%            | Frekuensi & nilai transaksi salah satu terbesar di BEI; fitur _charting_, _screening_, dan _order book_ sangat lengkap |
+| **Indo Premier Sekuritas** (IPOT)                     | Rp0 (tanpa minimum)                             | Beli 0,19%, Jual 0,29% (_all-in_) | Pionir reksa dana (IPOTFund) dan saham online; fitur analitik mendalam meski antarmuka lebih padat bagi pemula         |
 
-- **Mirae Asset Sekuritas (HOTS / Neo HOTS / M-STOCK):**
-  - Broker dengan frekuensi dan nilai transaksi saham salah satu yang terbesar di BEI.
-  - **Karakteristik:** Fitur charting, screening, dan order book sangat lengkap. Umumnya membutuhkan deposit awal (mulai dari Rp1 juta hingga Rp10 juta tergantung tipe akun) sebelum bisa mulai bertransaksi.
-  - **Fee:** Beli: 0,15%, Jual: 0,25%.
-- **Indo Premier Sekuritas (IPOT):**
-  - Pionir reksa dana (IPOTFund) dan saham online di Indonesia.
-  - **Karakteristik:** Fitur charting dan analitik sangat mendalam dan lengkap, namun bagi sebagian pemula antarmukanya terasa lebih padat dan kompleks dibanding Stockbit. Tidak ada minimum deposit awal (Rp0).
-  - **Fee:** Sedikit lebih tinggi dari Stockbit, yaitu Beli: 0,19% dan Jual: 0,29% (_all-in_).
+#### c. Kompetitor milik bank (ekosistem perbankan)
 
-### 3. Kompetitor Milik Bank (Ekosistem Perbankan)
+Ideal bagi investor yang memprioritaskan integrasi langsung rekening bank utama dan keamanan konglomerasi perbankan:
 
-Pilihan ideal untuk investor yang menginginkan rasa aman dari konglomerasi perbankan besar serta integrasi langsung dengan rekening bank utama.
-
-- **Mandiri Sekuritas (Growin' / MOST):**
-  - Bagian dari Bank Mandiri. Sangat tepercaya untuk investasi jangka panjang, terhubung erat dengan ekosistem Livin' by Mandiri, serta memiliki akses pemesanan obligasi/SBN ritel yang sangat mudah.
-- **BCA Sekuritas (BEST / BCAS Mobile):**
-  - Terintegrasi langsung dengan ekosistem BCA; proses pembukaan akun dan pemindahan dana sangat cepat jika sudah memiliki rekening BCA.
-- **BNI Sekuritas (BIONS):**
-  - Platform dari BNI Sekuritas (_BNI Sekuritas Innovative Online Trading Systems_) yang menawarkan sistem trading stabil, produk multi-investasi (saham, reksa dana, SBN, EBA), dan program edukasi yang masif.
+- **Mandiri Sekuritas (Growin' / MOST)**: Bagian dari Bank Mandiri; terhubung erat dengan ekosistem Livin' by Mandiri dengan akses mudah ke pemesanan obligasi/SBN ritel.
+- **BCA Sekuritas (BEST / BCAS Mobile)**: Terintegrasi langsung dengan ekosistem BCA sehingga pembukaan akun dan pemindahan dana sangat cepat bagi nasabah BCA.
+- **BNI Sekuritas (BIONS)**: _BNI Sekuritas Innovative Online Trading Systems_; sistem trading stabil dengan produk multi-investasi (saham, reksa dana, SBN, EBA) dan edukasi masif.

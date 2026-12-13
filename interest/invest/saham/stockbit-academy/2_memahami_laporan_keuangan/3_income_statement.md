@@ -1,61 +1,39 @@
 # Income Statement (Laporan Laba Rugi)
 
-Sumber: [Stockbit Academy - Mengenal Income Statement](https://stockbit.com/academy/modules/2)
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Oct 3, 2026                |
+| Last Updated  | Dec 13, 2026               |
 
----
+## References
 
-## 1. Pengantar Income Statement
+- [Stockbit Academy - Memahami Laporan Keuangan](https://stockbit.com/academy/modules/2): Struktur laporan laba rugi (_Profit and Loss Statement_) dari _Top Line_ hingga _Bottom Line_
+- [1_laporan_keuangan.md](./1_laporan_keuangan.md): Posisi _Income Statement_ di antara empat komponen utama laporan keuangan
+- [2_balance_sheet.md](./2_balance_sheet.md): Keterkaitan saldo neraca (depresiasi aset tetap, utang berbunga, laba ditahan) dengan laba rugi
+- [4_cash_flow_statement.md](./4_cash_flow_statement.md): Perbedaan basis akrual di _Income Statement_ vs basis kas di _Operating Cash Flow_
+- [5_rasio_laporan_keuangan.md](./5_rasio_laporan_keuangan.md): Rasio profitabilitas (GPM, NPM, ROA, ROE) dan Interest Coverage Ratio
+- [preorder.md](../../../usaha/preorder.md): Penerapan prinsip dasar laporan laba rugi pada usaha _Pre-Order_ rumahan
 
-![laporan-laba-rugi-stockbit-chickz.png](attachments/laporan-laba-rugi-stockbit-chickz.png)
+## Description
 
-### Apa Itu Income Statement?
+Laporan Laba Rugi (_Income Statement_ / P&L) merangkum akumulasi pendapatan, biaya produksi, beban usaha, beban keuangan, dan pajak selama satu rentang periode akuntansi dari _Top Line_ (_Revenue_) hingga _Bottom Line_ (_Net Income_). Analisis lapis demi lapis membantu investor menilai skala bisnis, efisiensi struktur biaya, dan kualitas laba dari operasi inti.
 
-**Laporan Laba Rugi** (_Income Statement_), atau dikenal juga sebagai _Profit and Loss Statement_ (P&L), adalah laporan keuangan yang menggambarkan performa dan hasil kinerja operasional perusahaan selama **satu rentang periode akuntansi tertentu** (misalnya kuartalan, semesteran, atau satu tahun buku penuh).
+## Concepts
 
-Berbeda dengan _Balance Sheet_ yang memotret saldo kekayaan pada satu titik tanggal tertentu (_snapshot_), _Income Statement_ merekam akumulasi perputaran aktivitas bisnis selama kurun waktu berjalan.
+### 1. Laporan laba rugi mengalir berurutan dari Top Line ke Bottom Line
 
-> [!NOTE]
-> **Makna Simbol Operasi Perhitungan:**
->
-> - **`(+)` Penambah:** Pos pemasukan/pendapatan yang menambah nilai keuntungan.
-> - **`(-)` Pengurang:** Pos biaya, beban, atau pengeluaran yang memotong nilai pendapatan.
-> - **`(=)` Hasil / Subtotal:** Tingkat laba yang diperoleh setelah kalkulasi pada tahapan tersebut.
-> - **`(+/-)` Penyesuaian Fleksibel:** Pos yang bisa menambah (jika untung/pendapatan) atau mengurangi (jika rugi/beban).
+Berbeda dari _Balance Sheet_ yang bersifat _snapshot_ satu tanggal, _Income Statement_ merekam aktivitas bisnis selama periode berjalan (kuartal, semester, atau tahunan) untuk mengevaluasi **skala bisnis**, **struktur biaya**, **efisiensi & profitabilitas**, serta **kualitas laba**.
 
-- **(+) Pendapatan (_Revenue / Top Line_):** Total penjualan produk atau jasa kepada pelanggan dalam satu periode.
-- **(-) Harga Pokok Penjualan (_HPP / COGS_):** Biaya produksi langsung (bahan baku, upah tenaga kerja langsung, dan overhead pabrik).
-- **(=) Laba Kotor (_Gross Profit_):** Keuntungan kotor awal setelah pendapatan dikurangi HPP.
-- **(-) Beban Operasional (_OPEX_):** Biaya operasional rutin di luar produksi, seperti beban penjualan, pemasaran, umum, dan administrasi (G&A).
-- **(+/-) Pendapatan / Beban Lain-lain:** Transaksi non-operasional yang bersifat insidental atau jarang terjadi (misal: laba/rugi pelepasan aset tetap, selisih kurs).
-- **(=) Laba Operasional (_Operating Profit / EBIT_):** Laba murni dari aktivitas bisnis inti sebelum memperhitungkan beban bunga dan pajak.
-- **(+/-) Pendapatan / Beban Keuangan:** Pendapatan dari bunga simpanan kas atau beban bunga utang pinjaman/obligasi.
-- **(=) Laba Sebelum Pajak (_EBT_):** Laba operasional setelah memperhitungkan hasil keuangan; menjadi dasar perhitungan pajak penghasilan.
-- **(-) Beban Pajak Penghasilan (_Tax_):** Kewajiban pajak atas laba kena pajak yang disetorkan ke kas negara.
-- **(=) Laba Bersih (_Net Income / Bottom Line_):** Sisa keuntungan akhir perusahaan setelah seluruh pos beban dikurangkan.
-- **Pembagian Atribusi Laba:** Alokasi laba bersih untuk pemilik entitas induk (pemegang saham) vs kepentingan non-pengendali (mitra minoritas).
+![Contoh tampilan Laporan Laba Rugi Stockbit Chickz](./attachments/laporan-laba-rugi-stockbit-chickz.png)
 
-### Fungsi Utama bagi Investor
+- **Top Line (_Revenue_)**: Baris paling atas yang menunjukkan total penjualan kotor.
 
-Dari _Income Statement_, investor dapat mengevaluasi kesehatan operasional perusahaan melalui:
+![Sorotan baris Top Line pada laporan laba rugi](./attachments/top-line.png)
 
-1. **Skala Bisnis:** Mengetahui seberapa besar pendapatan kotor (_revenue_) yang berhasil dibukukan.
-2. **Struktur Biaya:** Mengamati besaran biaya produksi, biaya promosi, gaji, hingga beban utang bunga.
-3. **Efisiensi & Profitabilitas:** Mengukur apakah kegiatan operasional menghasilkan laba (_profit_) yang bertumbuh atau justru mengalami kerugian (_loss_).
-4. **Kualitas Laba:** Menilai apakah laba murni berasal dari bisnis inti atau sekadar ditopang pendapatan sampingan insidental.
+- **Bottom Line (_Net Income_)**: Baris akhir yang mencerminkan keuntungan murni tersisa setelah seluruh biaya dipotong.
 
----
-
-## 2. Struktur Alur Laba Rugi: Dari Top Line ke Bottom Line
-
-Dalam dunia pasar modal dan analisis fundamental, dikenal dua istilah penting:
-
-- **Top Line:** Mengacu pada **Pendapatan (_Revenue_)**, yaitu pos teratas yang mencerminkan total penjualan kotor.
-
-![top-line.png](attachments/top-line.png)
-
-- **Bottom Line:** Mengacu pada **Laba Bersih (_Net Income_)**, yaitu baris paling bawah yang mencerminkan keuntungan murni yang tersisa bagi pemegang saham setelah dikurangi seluruh biaya.
-
-![bottom-line.png](attachments/bottom-line.png)
+![Sorotan baris Bottom Line pada laporan laba rugi](./attachments/bottom-line.png)
 
 ```mermaid
 flowchart LR
@@ -64,27 +42,10 @@ flowchart LR
     C -->|Disesuaikan Keuangan & Pajak| D["Bottom Line<br/>(Laba Bersih / Net Income)"]
 ```
 
----
+### 2. Pendapatan dikurangi HPP menghasilkan Laba Kotor
 
-## 3. Pendapatan (Revenue / Top Line)
-
-### Pengertian Pendapatan
-
-**Pendapatan** (_Revenue_ atau _Sales_) adalah total nilai moneter yang diterima atau diakui perusahaan dari hasil penjualan barang dagangan ataupun jasa kepada para pelanggan dalam satu periode berjalan.
-
-- **Posisi:** Akun pertama yang dicantumkan di urutan teratas _income statement_ (**_Top Line_**).
-- **Karakteristik:** Menjadi motor utama pertumbuhan bisnis. Pertumbuhan laba bersih yang berkelanjutan jangka panjang hampir selalu didahului oleh kenaikan pendapatan (_revenue growth_).
-
-> **Contoh Kasus (Stockbit Chickz):**  
-> Sebagai jaringan restoran ayam goreng, _Stockbit Chickz_ memperoleh pendapatan utama dari penjualan paket menu ayam goreng ke pelanggan. Semakin banyak porsi ayam goreng yang terjual dan semakin optimal harga jual per porsi, semakin besar total pendapatan yang dibukukan.
-
----
-
-## 4. Harga Pokok Penjualan (HPP / COGS)
-
-### Pengertian HPP
-
-**Harga Pokok Penjualan** (HPP) atau _Cost of Goods Sold_ (COGS) adalah seluruh komponen biaya yang berkaitan langsung (_direct costs_) dengan proses produksi barang atau penyediaan jasa yang dijual perusahaan.
+- **Pendapatan (_Revenue / Sales_)**: Total nilai moneter yang diakui dari penjualan barang atau jasa dalam satu periode; motor utama pertumbuhan laba bersih jangka panjang (contoh _Stockbit Chickz_: penjualan paket menu ayam goreng).
+- **Harga Pokok Penjualan (_HPP / COGS_)**: Seluruh biaya langsung (_direct costs_) dalam proses produksi barang atau penyediaan jasa:
 
 ```mermaid
 flowchart TD
@@ -94,51 +55,22 @@ flowchart TD
     HPP --> Overhead["3. Biaya Pabrikasi Lainnya (Factory Overhead)<br/>Contoh: Gas dapur, listrik dapur, kemasan makanan"]
 ```
 
-### 3 Komponen Utama HPP:
-
-1. **Biaya Bahan Baku (_Raw Materials_):** Bahan mentah yang diolah menjadi produk jadi (misal: ayam segar, minyak goreng, tepung, bumbu).
-2. **Biaya Tenaga Kerja Langsung (_Direct Labor_):** Upah pekerja yang terlibat langsung dalam proses pengolahan barang (misal: pekerja dapur pembuat ayam goreng).
-3. **Biaya Pabrikasi / Overhead (_Manufacturing Overhead_):** Biaya penunjang produksi langsung lainnya seperti kemasan makanan (_packaging_), gas penggorengan, dan listrik dapur produksi.
-
----
-
-## 5. Laba Kotor (Gross Profit)
-
-### Pengertian Laba Kotor
-
-**Laba Kotor** (_Gross Profit_) atau laba bruto adalah laba yang diperoleh setelah pendapatan penjualan dikurangi seluruh biaya produksi langsung (HPP).
-
-### Rumus Laba Kotor:
+- **Laba Kotor (_Gross Profit_)**: Keuntungan awal sebelum beban operasional, keuangan, dan pajak:
 
 $$
-\text{Laba Kotor} = \text{Pendapatan} - \text{Harga Pokok Penjualan (HPP)}
+\text{Laba Kotor} = \text{Pendapatan} - \text{HPP}, \qquad \text{GPM} = \frac{\text{Laba Kotor}}{\text{Pendapatan}} \times 100\%
 $$
 
-$$
-\text{Gross Profit Margin (GPM)} = \frac{\text{Laba Kotor}}{\text{Pendapatan}} \times 100\%
-$$
+- **Contoh (_Stockbit Chickz_ Q4 2020)**: Pendapatan **Rp150 miliar** dikurangi HPP **Rp50 miliar** menghasilkan Laba Kotor **Rp100 miliar** (GPM **66,7%**).
 
 > [!TIP]
-> **Pentingnya Efisiensi HPP:**  
-> Semakin hemat dan efisien perusahaan dalam mengendalikan biaya bahan baku dan proses produksi langsung, semakin besar margin laba kotor (_Gross Profit Margin_) yang didapatkan. Hal ini memberikan bantalan yang lebih tebal untuk menutup beban-beban operasional berikutnya.
+> Semakin efisien pengendalian HPP, semakin tebal _Gross Profit Margin_ sebagai bantalan untuk menutup beban operasional berikutnya.
 
-> **Contoh Kasus (Stockbit Chickz - Q4 2020):**  
-> Pada kuartal IV tahun 2020, _Stockbit Chickz_ mencatatkan pendapatan sebesar **Rp150 miliar**.  
-> Biaya produksi (HPP) yang dihabiskan untuk membeli ayam, minyak, kemasan, dan upah koki adalah sebesar **Rp50 miliar**.
->
-> $$
-> \text{Laba Kotor} = \text{Rp150 Miliar} - \text{Rp50 Miliar} = \text{Rp100 Miliar}
-> $$
->
-> Maka, laba kotor _Stockbit Chickz_ pada periode tersebut adalah **Rp100 miliar** (dengan margin laba kotor sebesar 66,7%).
+### 3. Beban operasional dan pos lain-lain menentukan Laba Operasional (EBIT)
 
----
+#### a. Beban operasional (_Operating Expenses / OPEX_)
 
-## 6. Beban Operasional (Operating Expenses / OPEX)
-
-### Pengertian Beban Operasional
-
-**Beban Operasional** atau beban usaha (_Operating Expenses_ / OPEX) adalah biaya-biaya rutin yang dikeluarkan perusahaan untuk menjalankan seluruh kegiatan bisnis harian di luar proses manufaktur/produksi langsung.
+Biaya rutin harian di luar produksi langsung:
 
 ```mermaid
 flowchart TD
@@ -156,41 +88,12 @@ flowchart TD
     GA --> G4["Jasa konsultan hukum, pajak, & audit"]
 ```
 
-### Klasifikasi Beban Operasional:
+- **Beban Penjualan & Pemasaran**: Iklan (cetak, TV, YouTube, Instagram), promosi, event, _endorsement_, distribusi/kurir ke gerai (contoh: kampanye media sosial menu ayam krispi pedas _Stockbit Chickz_).
+- **Beban Umum & Administrasi (_G&A_)**: Gaji direksi, akuntansi, HRD, legal, lisensi merek & software kantor, audit independen, _training_, perlengkapan kantor, dan IT (contoh: gaji bulanan divisi keuangan dan HRD).
 
-#### 1. Beban Penjualan dan Pemasaran (_Selling and Marketing Expenses_)
+#### b. Pendapatan dan beban lain-lain (_Other Income & Expenses_)
 
-Pengeluaran yang dialokasikan untuk aktivitas pemasaran dan penjualan setelah produk selesai diproduksi dan siap disalurkan ke konsumen:
-
-- Belanja iklan media cetak, televisi, YouTube, dan Instagram.
-- Biaya promosi, event, dan endorsement.
-- Biaya distribusi, kurir, dan pengangkutan barang ke gerai-gerai.
-
-> _Contoh:_ Untuk mempromosikan varian ayam krispi pedas terbarunya, _Stockbit Chickz_ memasang kampanye iklan di media sosial. Biaya pembuatan konten dan penayangan iklan tersebut dicatat ke pos **Beban Penjualan dan Pemasaran**.
-
-#### 2. Beban Umum dan Administrasi (_General and Administrative Expenses / G&A_)
-
-Biaya kantor pusat dan fasilitas penunjang manajemen perusahaan:
-
-- Gaji dan tunjangan direksi, staf akuntansi, HRD, dan legal.
-- Biaya lisensi merek dagang dan software kantor.
-- Jasa audit akuntan independen dan penasihat hukum.
-- Program pelatihan dan pengembangan karyawan (_training_).
-- Perlengkapan kantor dan infrastruktur teknologi informasi (IT).
-
-> _Contoh:_ Pembayaran gaji bulanan bagi karyawan divisi keuangan dan HRD _Stockbit Chickz_ dicatat pada pos **Beban Umum dan Administrasi**.
-
----
-
-## 7. Pendapatan dan Beban Lain-Lain (Other Income & Expenses)
-
-### Karakteristik Akun Lain-Lain
-
-Pos pendapatan dan beban lain-lain (_Other Income / Expenses_) mencatat transaksi yang:
-
-1. **Bukan berasal dari kegiatan bisnis inti** (_non-core business_).
-2. Bersifat **tidak rutin / insidental / jarang terjadi**.
-3. Memiliki transaksi nominal yang terpisah dari kategori operasional utama.
+Mencatat transaksi **non-inti (_non-core_)** yang bersifat **insidental / tidak rutin** dan dipisahkan dari operasi utama:
 
 ```mermaid
 flowchart LR
@@ -208,67 +111,19 @@ flowchart LR
     Expense --> E3["Kerugian selisih kurs valas"]
 ```
 
-### Studi Kasus: Pelepasan Aset Truk Distribusi (_Stockbit Chickz_)
+- **Contoh pelepasan aset**: Truk operasional _Stockbit Chickz_ bernilai buku **Rp80 juta**; jika dijual **Rp70 juta** timbul rugi **-Rp10 juta** (**Beban Lain-lain**), sedangkan jika dijual **Rp100 juta** timbul untung **+Rp20 juta** (**Pendapatan Lain-lain**).
 
-Sebagai bisnis restoran ayam goreng, jual-beli kendaraan bukan merupakan kegiatan bisnis inti _Stockbit Chickz_.
+#### c. Laba operasional (_Operating Profit / EBIT_)
 
-Truk operasional tercatat memiliki nilai buku (_book value_) sebesar **Rp80 juta** di neraca.
-
-- **Kondisi Rugi (Loss on Sale of Fixed Asset):**  
-  Truk dijual dengan harga **Rp70 juta**.
-
-  $$
-  \text{Selisih} = \text{Rp70 Juta} - \text{Rp80 Juta} = -\text{Rp10 Juta (Rugi)}
-  $$
-
-  Kerugian Rp10 juta ini dicatat sebagai **Beban Lain-lain** (_Other Expense_).
-
-- **Kondisi Untung (Gain on Sale of Fixed Asset):**  
-  Truk berhasil dijual dengan harga **Rp100 juta**.
-
-  $$
-  \text{Selisih} = \text{Rp100 Juta} - \text{Rp80 Juta} = +\text{Rp20 Juta (Untung)}
-  $$
-
-  Keuntungan Rp20 juta ini dicatat sebagai **Pendapatan Lain-lain** (_Other Income_).
-
----
-
-## 8. Laba Operasional (Operating Profit / EBIT)
-
-### Pengertian Laba Operasional
-
-**Laba Operasional** (_Operating Profit_ atau _Operating Income_) adalah laba murni yang berhasil diraup perusahaan dari seluruh aktivitas operasional bisnis inti pada periode tertentu, sebelum memperhitungkan beban bunga pinjaman dan pajak penghasilan (_Earnings Before Interest and Taxes_ / EBIT).
-
-### Rumus Laba Operasional:
+Laba murni bisnis inti sebelum bunga dan pajak (_Earnings Before Interest and Taxes_ / EBIT), mengisolasi efisiensi operasi tanpa terdistorsi struktur utang maupun pajak:
 
 $$
-\text{Laba Operasional} = \text{Laba Kotor} - \text{Total Beban Operasional} \pm \text{Hasil Lain-Lain}
+\text{Laba Operasional (EBIT)} = \text{Laba Kotor} - (\text{Beban Penjualan} + \text{Beban G\&A}) \pm \text{Pendapatan/(Beban) Lain-Lain}
 $$
 
-$$
-\text{Laba Operasional} = \text{Laba Kotor} - (\text{Beban Penjualan} + \text{Beban G\&A} + \text{Beban Lain-Lain})
-$$
+- **Contoh (Q4 2020)**: Laba Kotor **Rp4.200 miliar** dikurangi Beban Operasional **Rp3.904,5 miliar** = **Rp295,5 miliar**.
 
-### Makna Laba Operasional bagi Analisis Saham:
-
-- **Tingkat Efisiensi Bisnis:** Laba operasional berbanding lurus dengan efisiensi pengelolaan usaha. Semakin tinggi margin laba operasional, semakin ramping dan efektif struktur operasional perusahaan.
-- **Kemandirian Bisnis Inti:** Laba operasional mengisolasi hasil bisnis riil tanpa terdistorsi oleh struktur utang perbankan maupun insentif pajak.
-
-> **Contoh Kasus (Stockbit Chickz - Kuartal IV 2020):**
->
-> - Laba Kotor (_Gross Profit_) = **Rp4.200 miliar**
-> - Beban Operasional = **Rp3.904,5 miliar**
->
-> $$
-> \text{Laba Operasional} = \text{Rp4.200 Miliar} - \text{Rp3.904,5 Miliar} = \text{Rp295,5 Miliar}
-> $$
-
----
-
-## 9. Pendapatan dan Beban Keuangan (Finance Income & Costs)
-
-Komponen ini mencatat hasil dari transaksi keuangan, permodalan, dan pendanaan perusahaan yang terpisah dari aktivitas operasional harian.
+### 4. Aktivitas keuangan dan pajak membawa EBIT ke Laba Bersih
 
 ```mermaid
 flowchart TD
@@ -280,81 +135,20 @@ flowchart TD
     Negatif --> ExNeg["Contoh: Bunga pinjaman bank, kupon obligasi"]
 ```
 
-### 1. Pendapatan Keuangan (_Finance Income_)
-
-Berasal dari penempatan dana kas perusahaan pada instrumen perbankan atau pasar uang.
-
-- _Contoh:_ _Stockbit Chickz_ menyimpan dana menganggur sebesar **Rp10 miliar** di bank dengan bunga **4% per tahun**.
-
-  $$
-  \text{Pendapatan Keuangan} = \text{Rp10 Miliar} \times 4\% = \text{Rp400 Juta/tahun}
-  $$
-
-#### 2. Beban Keuangan (_Finance Costs / Interest Expense_)
-
-Beban bunga yang timbul akibat pinjaman kredit perbankan atau penerbitan obligasi perusahaan di masa lalu.
-
-- _Contoh:_ _Stockbit Chickz_ memiliki pinjaman bank sebesar **Rp10 miliar** dengan suku bunga pinjaman **12% per tahun**.
-
-  $$
-  \text{Beban Keuangan} = \text{Rp10 Miliar} \times 12\% = \text{Rp1,2 Miliar/tahun}
-  $$
-
----
-
-## 10. Laba Sebelum Pajak Penghasilan (Profit Before Tax / EBT)
-
-Dengan memperhitungkan pendapatan dan beban keuangan ke dalam laba operasional, diperoleh nominal **Laba Sebelum Pajak** (_Earnings Before Tax_ / EBT).
-
-### Rumus Laba Sebelum Pajak:
+- **Pendapatan Keuangan (_Finance Income_)**: Bunga simpanan giro/deposito (contoh: kas menganggur **Rp10 miliar** $\times$ bunga **4%/tahun** = **Rp400 juta/tahun**).
+- **Beban Keuangan (_Finance Costs / Interest Expense_)**: Bunga pinjaman bank atau kupon obligasi (contoh: pinjaman bank **Rp10 miliar** $\times$ bunga **12%/tahun** = **Rp1,2 miliar/tahun**).
+- **Laba Sebelum Pajak (_EBT_)**: Dasar pengenaan pajak penghasilan badan:
 
 $$
-\text{Laba Sebelum Pajak} = \text{Laba Operasional} + \text{Pendapatan Keuangan} - \text{Beban Keuangan}
+\text{EBT} = \text{Laba Operasional} + \text{Pendapatan Keuangan} - \text{Beban Keuangan}
 $$
 
-Nilai ini menjadi dasar resmi pengenaan tarif pajak penghasilan badan usaha.
+- **Beban Pajak Penghasilan (_Income Tax Expense_)**: Gabungan pajak kini (_current tax_) dan pajak tangguhan (_deferred tax_), dihitung sebagai $\text{Persentase Pajak Efektif} \times \text{EBT}$. Jika perusahaan membukukan rugi sebelum pajak, tidak dikenakan beban pajak penghasilan periode berjalan.
+- **Laba Bersih (_Net Income / Bottom Line_)**: $\text{Laba Bersih} = \text{EBT} - \text{Beban Pajak Penghasilan}$; sumber utama pembagian dividen maupun penambahan ekuitas.
 
----
+### 5. Laporan konsolidasian memisahkan laba pemilik induk dan kepentingan non-pengendali
 
-## 11. Beban Pajak Penghasilan (Income Tax Expense)
-
-### Pengertian Beban Pajak
-
-**Beban Pajak Penghasilan** adalah jumlah gabungan kewajiban pajak kini (_current tax_) dan pajak tangguhan (_deferred tax_) yang dihitung sesuai regulasi perpajakan yang berlaku.
-
-### Mekanisme Perhitungan Pajak:
-
-$$
-\text{Beban Pajak Penghasilan} = \text{Persentase Pajak Efektif} \times \text{Laba Sebelum Pajak}
-$$
-
-> [!NOTE]
-> Pajak penghasilan badan **hanya dikenakan apabila perusahaan membukukan laba positif**. Apabila pada periode tersebut perusahaan mencatatkan rugi sebelum pajak, maka perusahaan tidak dikenakan beban pajak penghasilan periode berjalan.
-
----
-
-## 12. Laba Bersih (Net Income / Bottom Line)
-
-### Pengertian Laba Bersih
-
-**Laba Bersih** (_Net Income_ atau _Net Profit_) adalah sisa keuntungan akhir perusahaan setelah seluruh pos pendapatan dikurangi seluruh pengeluaran, biaya produksi, beban usaha operasional, beban bunga keuangan, hingga beban pajak penghasilan.
-
-### Rumus Laba Bersih:
-
-$$
-\text{Laba Bersih} = \text{Laba Sebelum Pajak} - \text{Beban Pajak Penghasilan}
-$$
-
-- **Posisi:** Merupakan akun paling akhir di dasar laporan laba rugi, sehingga secara universal dijuluki sebagai **_Bottom Line_**.
-- **Signifikansi:** Semakin tinggi laba bersih, semakin besar imbal hasil yang berpotensi dinikmati pemegang saham dalam bentuk dividen maupun kenaikan nilai ekuitas perusahaan.
-
----
-
-## 13. Atribusi Laba Bersih: Pemilik Entitas Induk vs Kepentingan Non-Pengendali
-
-Pada perusahaan publik (emiten), laporan laba rugi yang disajikan umumnya berbentuk **Laporan Konsolidasian**, yang menggabungkan kinerja induk usaha beserta seluruh anak perusahaannya.
-
-Ketika induk usaha tidak memiliki 100% kepemilikan pada anak usahanya, laba bersih total harus dibagi secara adil:
+Pada emiten yang memiliki anak usaha tidak 100%, total laba bersih konsolidasian dialokasikan berdasarkan porsi kepemilikan:
 
 ```mermaid
 flowchart TD
@@ -366,47 +160,34 @@ flowchart TD
     Minoritas --> Luar["Hak pihak ketiga / mitra pemilik porsi minoritas di anak usaha"]
 ```
 
-### Rumus Atribusi Laba Bersih:
-
 $$
 \text{Laba Pemilik Entitas Induk} = \text{Laba Bersih Konsolidasian} - \text{Kepentingan Non-Pengendali}
 $$
 
-### Studi Kasus: Konsolidasi Saham Anak Perusahaan
-
-> _Stockbit Chickz_ mendirikan anak perusahaan bernama **Bibit Chickz** dengan porsi kepemilikan **51% saham**. Sisa **49% saham** lainnya dimiliki oleh investor mitra eksternal.
->
-> Pada akhir tahun buku, _Bibit Chickz_ mencatatkan laba bersih sebesar **Rp100 juta**.
->
-> 1. **Pencatatan Konsolidasi Total:**  
->    Laporan keuangan gabungan akan menampilkan total laba bersih sebesar **Rp100 juta**.
-> 2. **Alokasi Hak Pemilik:**
->    - **Kepentingan Non-Pengendali (49%):** $49\% \times \text{Rp100 Juta} = \text{Rp49 Juta}$ (menjadi hak mitra luar).
->    - **Pemilik Entitas Induk (51%):** $51\% \times \text{Rp100 Juta} = \text{Rp51 Juta}$ (hak murni _Stockbit Chickz_).
+- **Contoh**: _Stockbit Chickz_ memiliki **51%** saham anak usaha _Bibit Chickz_ (mitra eksternal **49%**). Jika _Bibit Chickz_ mencetak laba bersih **Rp100 juta**, laporan konsolidasian menampilkan total Rp100 juta yang terbagi atas **Rp49 juta** (Kepentingan Non-Pengendali) dan **Rp51 juta** (Pemilik Entitas Induk).
 
 > [!IMPORTANT]
-> **Pedoman Investor:**  
-> Selalu gunakan pos **Laba Bersih yang Diatribusikan kepada Pemilik Entitas Induk** saat menghitung rasio-rasio valuasi penting seperti _Earnings Per Share_ (EPS), _Price to Earnings Ratio_ (PER), dan _Return on Equity_ (ROE), karena pos inilah yang mencerminkan hak riil pemegang saham perusahaan induk.
+> Selalu gunakan pos **Laba Bersih yang Diatribusikan kepada Pemilik Entitas Induk** saat menghitung EPS, PER, dan ROE karena pos inilah yang mencerminkan hak riil pemegang saham induk.
 
----
+## Applications
 
-## 14. Ringkasan Format Laporan Laba Rugi
+### Format ringkas susunan Laporan Laba Rugi
 
-Berikut gambaran format komprehensif susunan _Income Statement_ beserta cara perhitungannya secara berurutan:
+Simbol operasi: `(+)` penambah, `(-)` pengurang, `(=)` hasil/subtotal, `(+/-)` penyesuaian fleksibel (menambah bila untung, mengurangi bila rugi).
 
-|   No   | Pos Akun Keuangan                                 | Keterangan / Formula                                                           | Posisi / Istilah |
-| :----: | :------------------------------------------------ | :----------------------------------------------------------------------------- | :--------------: |
-| **1**  | **Pendapatan Bersih (_Revenue_)**                 | Total penjualan produk / jasa ke pelanggan                                     |   **Top Line**   |
-|   2    | Beban Pokok Penjualan (_HPP / COGS_)              | Biaya bahan baku, tenaga kerja langsung, & overhead                            |    Pengurang     |
-| **3**  | **Laba Kotor (_Gross Profit_)**                   | $\text{Pendapatan} - \text{HPP}$                                               |     Subtotal     |
-|   4    | Beban Penjualan & Pemasaran                       | Iklan, promosi, endorsement, distribusi                                        |    Pengurang     |
-|   5    | Beban Umum & Administrasi                         | Gaji kantor, sewa kantor, IT, konsultan                                        |    Pengurang     |
-|   6    | Pendapatan / (Beban) Lain-lain                    | Penjualan aset tetap, selisih kurs                                             |   Penyesuaian    |
-| **7**  | **Laba Operasional (_Operating Profit / EBIT_)**  | $\text{Laba Kotor} - \text{Total Beban Operasional}$                           |     Subtotal     |
-|   8    | Pendapatan Keuangan                               | Bunga simpanan bank, deposito                                                  |     Penambah     |
-|   9    | Beban Keuangan                                    | Bunga pinjaman bank, kupon obligasi                                            |    Pengurang     |
-| **10** | **Laba Sebelum Pajak (_EBT_)**                    | $\text{Laba Operasional} + \text{Pendapatan Keuangan} - \text{Beban Keuangan}$ |     Subtotal     |
-|   11   | Beban Pajak Penghasilan                           | $\text{Tarif Pajak} \times \text{EBT}$                                         |    Pengurang     |
-| **12** | **Laba Bersih Tahun Berjalan (_Net Income_)**     | $\text{EBT} - \text{Beban Pajak}$                                              | **Bottom Line**  |
-|   13   | _Diatribusikan kepada Kepentingan Non-Pengendali_ | Porsi hak milik pemegang saham minoritas anak usaha                            |    Pengurang     |
-| **14** | **Laba Bersih Pemilik Entitas Induk**             | Hak mutlak pemegang saham induk                                                |  **Dasar EPS**   |
+|   No   | Pos Akun Keuangan                     | Operasi & Formula                                                        |   Posisi / Istilah    |
+| :----: | :------------------------------------ | :----------------------------------------------------------------------- | :-------------------: |
+| **1**  | **Pendapatan Bersih (_Revenue_)**     | `(+)` Total penjualan produk/jasa ke pelanggan                           |     **Top Line**      |
+|   2    | Beban Pokok Penjualan (_HPP / COGS_)  | `(-)` Bahan baku, tenaga kerja langsung, overhead                        |       Pengurang       |
+| **3**  | **Laba Kotor (_Gross Profit_)**       | `(=)` $\text{Pendapatan} - \text{HPP}$                                   |       Subtotal        |
+|   4    | Beban Penjualan & Pemasaran           | `(-)` Iklan, promosi, endorsement, distribusi                            |       Pengurang       |
+|   5    | Beban Umum & Administrasi (_G&A_)     | `(-)` Gaji kantor, sewa, IT, konsultan, audit                            |       Pengurang       |
+|   6    | Pendapatan / (Beban) Lain-lain        | `(+/-)` Laba/rugi penjualan aset tetap, selisih kurs                     |      Penyesuaian      |
+| **7**  | **Laba Operasional (_EBIT_)**         | `(=)` $\text{Laba Kotor} - \text{OPEX} \pm \text{Hasil Lain-lain}$       |       Subtotal        |
+|   8    | Pendapatan Keuangan                   | `(+)` Bunga giro/deposito                                                |       Penambah        |
+|   9    | Beban Keuangan                        | `(-)` Bunga pinjaman bank, kupon obligasi                                |       Pengurang       |
+| **10** | **Laba Sebelum Pajak (_EBT_)**        | `(=)` $\text{EBIT} + \text{Pendapatan Keuangan} - \text{Beban Keuangan}$ |       Subtotal        |
+|   11   | Beban Pajak Penghasilan               | `(-)` $\text{Tarif Pajak Efektif} \times \text{EBT}$                     |       Pengurang       |
+| **12** | **Laba Bersih Tahun Berjalan**        | `(=)` $\text{EBT} - \text{Beban Pajak}$                                  |    **Bottom Line**    |
+|   13   | _Kepentingan Non-Pengendali_          | `(-)` Porsi hak mitra minoritas di anak usaha                            |       Pengurang       |
+| **14** | **Laba Bersih Pemilik Entitas Induk** | `(=)` Hak mutlak pemegang saham induk                                    | **Dasar EPS/PER/ROE** |

@@ -1,82 +1,60 @@
-# Certification
+# Financial & Capital Market Certifications
 
-## 1. Kelompok Sertifikasi Perusahaan Efek (OJK)
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 6, 2026                |
+| Last Updated  | Dec 13, 2026               |
 
-Sertifikasi perizinan resmi dari Otoritas Jasa Keuangan (OJK) yang diselenggarakan melalui lembaga sertifikasi profesi pasar modal:
+## References
 
-- **WPPE (Wakil Perantara Pedagang Efek):**
-  - Sertifikasi penuh (_full broker/dealer license_) bagi profesional yang bekerja di perusahaan sekuritas.
-  - **Kewenangan:** Berwenang melakukan perantara perdagangan efek, memberikan edukasi, mengelola rekening nasabah, hingga mengeksekusi order jual-beli efek langsung ke sistem bursa.
-- **WPPE Pemasaran (WPPE-P):**
-  - Versi spesifik dari WPPE yang difokuskan hanya pada fungsi pemasaran (_sales_).
-  - **Kewenangan:** Berwenang mencari nasabah dan memberikan penjelasan produk efek, namun memiliki batasan dalam hal eksekusi transaksi langsung di sistem bursa dibandingkan pemegang WPPE penuh.
-- **WPPE Pemasaran Terbatas (WPPE-PT):**
-  - Sertifikasi tingkat dasar dengan ruang lingkup paling terbatas.
-  - **Kewenangan:** Diperuntukkan bagi staf administrasi pemasaran atau tim prospek nasabah tahap awal di bawah pengawasan ketat.
+- [1_basic_pasar_modal.md](./saham/stockbit-academy/1_basic_pasar_modal/1_basic_pasar_modal.md): Peran OJK, perusahaan sekuritas, Manajer Investasi, dan instrumen pasar modal Indonesia
+- [platform.md](./saham/platform.md): Platform sekuritas dan aplikasi investasi ritel yang beroperasi di bawah regulasi OJK
 
----
+## Description
 
-## 2. Kelompok Pengelolaan Investasi
+Sertifikasi profesi keuangan dan pasar modal memvalidasi kompetensi serta kewenangan legal profesional dalam perdagangan efek, pengelolaan reksa dana, dan perencanaan atau analisis investasi. Bagi _Software Engineer_ di industri finansial, sertifikasi ini memperkuat pemahaman _business logic_, siklus transaksi, dan kepatuhan regulasi (_compliance_).
 
-Sertifikasi profesi untuk industri manajer investasi dan distribusi produk reksa dana:
+## Concepts
 
-- **WMI (Wakil Manajer Investasi):**
-  - Sertifikasi wajib bagi profesional yang bekerja di perusahaan Manajer Investasi (MI).
-  - **Fokus:** Mengelola portofolio investasi kolektif (seperti Reksa Dana) maupun portofolio investasi nasabah secara individual. Mencakup analisis ekonomi makro/mikro, alokasi aset (_asset allocation_), dan manajemen risiko portofolio.
-- **WAPERD (Wakil Agen Penjual Efek Reksa Dana):**
-  - Sertifikasi khusus untuk individu yang memasarkan dan menjual produk Reksa Dana.
-  - **Fokus:** Umumnya dimiliki oleh staf perbankan (_Wealth Management / Personal Banker_) atau agen penjual di platform Fintech (APERD) agar legal dalam memasarkan produk reksa dana ke masyarakat.
+### 1. Kelompok Sertifikasi Perusahaan Efek (OJK)
 
----
+Perizinan resmi dari Otoritas Jasa Keuangan (OJK) melalui lembaga sertifikasi profesi pasar modal bagi staf perusahaan sekuritas, dibedakan berdasarkan ruang lingkup eksekusi dan pemasaran:
 
-## 3. Kelompok Perencanaan & Analisis Keuangan
+| Sertifikasi                                | Fokus & Target                                                             | Kewenangan Utama                                                                                                             |
+| :----------------------------------------- | :------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| **WPPE** (_Wakil Perantara Pedagang Efek_) | Lisensi penuh (_full broker/dealer license_) untuk profesional sekuritas   | Perantara perdagangan efek, edukasi, pengelolaan rekening nasabah, dan eksekusi order jual-beli langsung ke sistem bursa     |
+| **WPPE-P** (_WPPE Pemasaran_)              | Fungsi pemasaran (_sales_) produk efek                                     | Mencari nasabah dan menjelaskan produk efek, dengan batasan eksekusi transaksi langsung ke sistem bursa dibanding WPPE penuh |
+| **WPPE-PT** (_WPPE Pemasaran Terbatas_)    | Tingkat dasar bagi staf administrasi pemasaran atau tim prospek tahap awal | Ruang lingkup paling terbatas; beroperasi di bawah pengawasan ketat                                                          |
 
-Sertifikasi profesi independen berstandar nasional maupun internasional:
+### 2. Kelompok Pengelolaan Investasi
 
-- **CFP (Certified Financial Planner):**
-  - Sertifikasi internasional dari _Financial Planning Standards Board (FPSB)_ untuk perencana keuangan profesional.
-  - **Fokus:** Membantu klien individu menyusun strategi keuangan komprehensif, mulai dari manajemen arus kas, asuransi, investasi, perencanaan pajak, persiapan pensiun, hingga perencanaan warisan.
-- **CFA (Chartered Financial Analyst):**
-  - Sertifikasi global paling prestisius di dunia pasar modal dan keuangan dari _CFA Institute_.
-  - **Fokus:** Materi ujian sangat mendalam (Level I, II, III) yang mencakup etika profesional, metode kuantitatif, analisis laporan keuangan (_financial reporting_), ekonomi, analisis ekuitas & pendapatan tetap (_fixed income_), hingga manajemen portofolio. Umumnya dimiliki oleh _Portfolio Manager_ atau _Equity Analyst_ papan atas.
-- **QWP (Qualified Wealth Planner):**
-  - Sertifikasi gelar profesi di bidang perencanaan keuangan yang merupakan langkah awal (_entry level_) sebelum mengambil CFP.
-  - **Fokus:** Lebih praktis pada pembuatan simulasi dan kalkulasi rencana keuangan sederhana untuk kebutuhan nasabah ritel.
+Sertifikasi profesi yang mengatur pengelolaan portofolio investasi kolektif maupun distribusi produk reksa dana secara legal:
 
----
+- **WMI (_Wakil Manajer Investasi_)**: Sertifikasi wajib bagi profesional di perusahaan Manajer Investasi (MI) untuk mengelola portofolio kolektif (Reksa Dana) maupun individual; mencakup analisis ekonomi makro/mikro, alokasi aset (_asset allocation_), dan manajemen risiko portofolio.
+- **WAPERD (_Wakil Agen Penjual Efek Reksa Dana_)**: Sertifikasi khusus pemasaran dan penjualan produk Reksa Dana; umumnya dimiliki staf perbankan (_Wealth Management_ / _Personal Banker_) atau agen penjual di platform Fintech (APERD).
 
-## Rekomendasi untuk Software Engineer
+### 3. Kelompok Perencanaan & Analisis Keuangan
 
-Bagi seorang **Software Engineer**, relevansi sertifikasi di atas sangat bergantung pada domain atau proyek spesifik yang sedang dikembangkan. Jika Anda membangun sistem untuk industri finansial (Fintech, Perbankan, atau Trading Platform), memiliki sertifikasi ini memberikan nilai tambah berupa pemahaman _business logic_ yang mendalam, alur kerja teknis, dan kepatuhan regulasi (_compliance_).
+Sertifikasi profesi independen berstandar nasional maupun internasional untuk perencanaan keuangan klien individu hingga analisis investasi institusional:
 
-### Kategori Kecocokan Berdasarkan Domain
+- **QWP (_Qualified Wealth Planner_)**: Sertifikasi _entry level_ sebelum CFP yang berfokus praktis pada simulasi dan kalkulasi rencana keuangan sederhana bagi nasabah ritel.
+- **CFP (_Certified Financial Planner_)**: Sertifikasi internasional dari _Financial Planning Standards Board (FPSB)_ untuk menyusun strategi keuangan komprehensif klien individu (arus kas, asuransi, investasi, pajak, pensiun, dan warisan).
+- **CFA (_Chartered Financial Analyst_)**: Sertifikasi global prestisius dari _CFA Institute_ (Level I, II, III) mencakup etika profesional, metode kuantitatif, analisis laporan keuangan (_financial reporting_), ekonomi, ekuitas, pendapatan tetap (_fixed income_), dan manajemen portofolio; umum dimiliki _Portfolio Manager_ dan _Equity Analyst_.
 
-#### 1. Low-Level System & Trading (Paling Relevan)
+## Applications
 
-_Jika Anda membangun aplikasi trading, Order Management System (OMS), Execution Management System (EMS), atau konektivitas bursa:_
+Relevansi sertifikasi bagi _Software Engineer_ bergantung pada domain sistem finansial (Fintech, Perbankan, atau _Trading Platform_) yang dibangun:
 
-- **WPPE (Wakil Perantara Pedagang Efek):**
-  - Sertifikasi paling mendasar dan penting.
-  - **Nilai Teknis:** Membantu memahami alur transaksi saham secara mendalam (input order, validasi batas limit/margin, siklus status order, mekanisme _matching engine_, hingga penyelesaian kliring di KPEI/KSEI).
-
-#### 2. WealthTech & Robo-Advisor (Sangat Relevan)
-
-_Jika Anda membangun aplikasi investasi ritel (seperti Bareksa, Bibit, Ajaib, atau Pluang):_
-
-- **WAPERD (Wakil Agen Penjual Efek Reksa Dana):** Membantu memahami struktur produk reksa dana, siklus NAV harian, _cut-off time_, serta aturan main transaksi (_subscription_, _redemption_, _switching_).
-- **WMI (Wakil Manajer Investasi):** Sangat berguna jika Anda mengembangkan algoritma untuk _portfolio management_, _auto-rebalancing_, atau aplikasi pengelolaan aset.
-- **QWP (Qualified Wealth Planner):** Memberikan pemahaman tentang logika perencanaan keuangan yang dapat diimplementasikan ke dalam fitur simulasi finansial, _goal-based investing_, atau "Auto-Invest" di aplikasi.
-
-#### 3. Quantitative Finance & High-Level (Prestisius)
-
-_Jika Anda berkarier di perusahaan hedge fund, quantitative trading, atau analisis finansial tingkat tinggi:_
-
-- **CFA (Chartered Financial Analyst):** Standar emas global. Membantu _software engineer_ atau _quant developer_ memahami model matematika keuangan, statistika tingkat lanjut, valuasi instrumen derivatif, dan analisis data finansial yang kompleks.
-
----
+- **Low-Level System & Trading (Paling Relevan — OMS, EMS, konektivitas bursa)**: Ambil **WPPE** untuk memahami alur transaksi saham end-to-end (input order, validasi batas limit/margin, siklus status order, _matching engine_, hingga penyelesaian kliring di KPEI/KSEI).
+- **WealthTech & Robo-Advisor (Sangat Relevan — aplikasi ritel seperti Bareksa, Bibit, Ajaib, Pluang)**:
+  - **WAPERD**: Memahami struktur produk reksa dana, siklus NAV harian, _cut-off time_, dan aturan transaksi (_subscription_, _redemption_, _switching_).
+  - **WMI**: Mendukung pengembangan algoritma _portfolio management_, _auto-rebalancing_, dan pengelolaan aset.
+  - **QWP**: Mendukung implementasi fitur simulasi finansial, _goal-based investing_, dan _Auto-Invest_.
+- **Quantitative Finance & High-Level (Prestisius — hedge fund, quantitative trading, analisis kompleks)**: Ambil **CFA** (standar emas global) bagi _software engineer_ atau _quant developer_ untuk mendalami matematika keuangan, statistika tingkat lanjut, valuasi derivatif, dan analisis data finansial kompleks.
 
 > [!TIP]
-> **Intisari Kebutuhan Software Engineer di Dunia Fintech:**
+> **Intisari untuk Software Engineer di Fintech**:
 >
-> - **WAPERD / WPPE:** Membantu memahami alur transaksi (_transaction flow_), _state machine_ order, dan regulasi kepatuhan platform.
-> - **WMI / CFA:** Membantu memahami logika algoritma pembentukan portofolio, optimasi risiko, dan analisis data finansial tingkat lanjut.
+> - **WAPERD / WPPE**: Kuat di alur transaksi (_transaction flow_), _state machine_ order, dan kepatuhan regulasi platform.
+> - **WMI / CFA**: Kuat di algoritma pembentukan portofolio, optimasi risiko, dan analisis data finansial tingkat lanjut.

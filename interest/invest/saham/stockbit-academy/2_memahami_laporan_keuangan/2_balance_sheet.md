@@ -1,44 +1,40 @@
 # Balance Sheet (Neraca Keuangan)
 
-Sumber: [Stockbit Academy - Balance Sheet](https://stockbit.com/academy/modules/2/chapters/10)
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 6, 2026                |
+| Last Updated  | Dec 13, 2026               |
 
----
+## References
 
-## 1. Neraca Keuangan (_Balance Sheet_)
+- [Stockbit Academy - Balance Sheet](https://stockbit.com/academy/modules/2/chapters/10): Konsep persamaan dasar akuntansi, aset, ekuitas, dan prinsip pencatatan neraca
+- [Stockbit Academy - Liabilitas](https://stockbit.com/academy/modules/2/chapters/10/lessons/71): Klasifikasi liabilitas berdasarkan kurun waktu dan beban bunga
+- [1_laporan_keuangan.md](./1_laporan_keuangan.md): Pengantar empat komponen utama laporan keuangan
+- [3_income_statement.md](./3_income_statement.md): Laporan laba rugi dan dampak beban depresiasi serta bunga utang
+- [4_cash_flow_statement.md](./4_cash_flow_statement.md): Keterkaitan saldo kas akhir periode di arus kas dengan pos kas di neraca
+- [5_rasio_laporan_keuangan.md](./5_rasio_laporan_keuangan.md): Rasio neraca seperti Current Ratio, Asset Turnover, ROA, ROE, dan DER
 
-### Apa Itu Balance Sheet?
+## Description
 
-Laporan Posisi Keuangan (_Balance Sheet_) adalah laporan yang memotret kondisi kekayaan, kewajiban, dan permodalan perusahaan pada tanggal penutupan buku.
+Laporan Posisi Keuangan (_Balance Sheet_) memotret kekayaan, kewajiban, dan permodalan perusahaan pada satu tanggal tutup buku tertentu berdasarkan persamaan dasar akuntansi $\text{Aset} = \text{Liabilitas} + \text{Ekuitas}$. Memahami struktur komponennya dan prinsip pencatatannya membantu investor menilai kekuatan modal kerja, beban utang, dan nilai buku bisnis.
 
-### Persamaan Dasar Akuntansi
+## Concepts
+
+### 1. Persamaan dasar akuntansi menyeimbangkan aset dengan sumber pendanaannya
 
 $$
 \text{Aset} = \text{Liabilitas} + \text{Ekuitas}
 $$
 
-![aset.jpg](attachments/aset.jpg)
+![Persamaan dasar akuntansi Aset sama dengan Liabilitas ditambah Ekuitas](./attachments/aset.jpg)
 
-- **Aset:** Seluruh kekayaan dan sumber daya ekonomi yang dimiliki dan dikuasai perusahaan.
-- **Liabilitas:** Kewajiban atau utang perusahaan kepada pihak ketiga untuk mendanai operasional/ekspansi.
-- **Ekuitas:** Modal bersih milik pemegang saham/pendiri perusahaan.
+- **Aset**: Seluruh kekayaan dan sumber daya ekonomi yang dimiliki serta dikuasai perusahaan.
+- **Liabilitas**: Kewajiban atau utang perusahaan kepada pihak ketiga untuk mendanai operasional maupun ekspansi.
+- **Ekuitas**: Modal bersih milik pemegang saham atau pendiri perusahaan ($\text{Ekuitas} = \text{Aset} - \text{Liabilitas}$).
+- **Ilustrasi (_Stockbit Chickz_)**: Kebutuhan modal awal **Rp12 miliar** dipenuhi dari setoran Pak Agus Rp5 miliar + Pak Budi Rp5 miliar (**Ekuitas = Rp10 miliar**) dan pinjaman bank (**Liabilitas = Rp2 miliar**), sehingga kas awal menghasilkan **Total Aset = Rp12 miliar** ($\text{Rp12 M} = \text{Rp2 M} + \text{Rp10 M}$).
 
-> **Contoh Ilustrasi (Stockbit Chickz):**  
-> Pak Agus dan Pak Budi berencana mendirikan usaha ayam goreng bernama _Stockbit Chickz_ dengan kebutuhan modal awal sebesar **Rp12 miliar**.
->
-> 1. Pak Agus dan Pak Budi masing-masing mengumpulkan modal Rp5 miliar $\rightarrow$ **Ekuitas = Rp10 miliar**.
-> 2. Karena masih kurang Rp2 miliar, mereka meminjam dana ke bank $\rightarrow$ **Liabilitas = Rp2 miliar**.
-> 3. Dana yang terkumpul disimpan dalam bentuk kas perusahaan $\rightarrow$ **Total Aset = Rp12 miliar**.
->
-> Pembuktian:  
-> $\text{Aset (Rp12 Miliar)} = \text{Liabilitas (Rp2 Miliar)} + \text{Ekuitas (Rp10 Miliar)}$
-
----
-
-## 2. Klasifikasi dan Komponen Aset
-
-**Aset** adalah seluruh sumber daya fisik maupun non-fisik yang bernilai ekonomis dan digunakan untuk menunjang kegiatan operasional perusahaan.
-
-Aset dikelompokkan ke dalam 2 kategori utama:
+### 2. Aset terbagi menjadi aset lancar dan aset tidak lancar berdasarkan likuiditas
 
 ```mermaid
 flowchart LR
@@ -56,114 +52,73 @@ flowchart LR
     TakLancar --> Investasi["Investasi Jangka Panjang"]
 ```
 
-![aset_2.jpg](attachments/aset_2.jpg)
+![Klasifikasi aset lancar dan aset tidak lancar](./attachments/aset_2.jpg)
 
-### A. Aset Lancar (_Current Assets_)
+#### a. Aset lancar (_current assets_)
 
-![aset_lancar.jpg](attachments/aset_lancar.jpg)
+![Komponen aset lancar](./attachments/aset_lancar.jpg)
 
-Aset yang likuid dan mudah dicairkan menjadi uang tunai dalam jangka waktu **kurang dari 1 tahun**:
+Aset likuid yang mudah dicairkan menjadi uang tunai dalam **kurang dari 1 tahun**:
 
-1. **Kas dan Setara Kas (_Cash and Cash Equivalents_):**
+- **Kas dan Setara Kas (_Cash and Cash Equivalents_)**: Uang tunai di kasir/kantor/rekening bank serta instrumen sangat likuid berjangka < 1 tahun (cek, giro, deposito 3–9 bulan).
+- **Persediaan (_Inventory_)**: Bahan mentah, barang dalam proses, atau produk jadi untuk penjualan (pada _Stockbit Chickz_: ayam mentah, minyak goreng, kemasan).
+- **Piutang Dagang (_Accounts Receivable / AR_)**: Hak tagih atas penjualan barang/jasa kredit yang umumnya tertagih dalam hitungan minggu hingga bulan (< 1 tahun).
+- **Beban Dibayar di Muka (_Prepaid Expense_)**: Biaya yang dibayar di awal sebelum manfaatnya dinikmati (misal sewa ruko tahunan dibayar setiap 1 Januari).
 
-   - _Kas:_ Uang tunai yang tersimpan di kasir toko, kantor, maupun saldo rekening bank.
-   - _Setara Kas:_ Aset finansial yang sangat likuid dan berjangka pendek (jatuh tempo 3, 6, atau 9 bulan; < 1 tahun), seperti cek, giro, dan deposito jangka pendek.
+#### b. Aset tidak lancar (_non-current assets_)
 
-1. **Persediaan / Stok (_Inventory_):**
+![Komponen aset tidak lancar](./attachments/aset_tidak_lancar.jpg)
 
-   - Segala bahan mentah, barang dalam proses, atau produk jadi yang dibutuhkan untuk memproduksi barang jualan (pada _Stockbit Chickz_: ayam mentah, minyak goreng, kemasan).
+Aset dengan masa manfaat **lebih dari 1 tahun** yang relatif lebih lama dikonversi menjadi kas:
 
-1. **Piutang Dagang (_Accounts Receivable / AR_):**
+- **Aset Tetap (_Property, Plant, and Equipment / PPE_)**: Aset berwujud penunjang operasional jangka panjang (tanah, gedung, pabrik, mesin, kendaraan, peralatan) yang mengalami **Depresiasi** (penyusutan nilai berkala):
 
-   - Hak tagih perusahaan kepada pihak ketiga/pelanggan atas penjualan barang atau jasa yang belum dilunasi. Umumnya jatuh tempo dan tertagih dalam hitungan minggu hingga bulan (< 1 tahun).
+$$
+\text{Beban Depresiasi per Tahun} = \frac{\text{Harga Beli}}{\text{Masa Manfaat (Tahun)}}
+$$
 
-1. **Beban Dibayar di Muka (_Prepaid Expense_):**
+- _Contoh_: _Kitchen set_ **Rp1 miliar** (masa manfaat **10 tahun**) menyusut **Rp100 juta/tahun** (dicatat sebagai beban di _income statement_). Nilai buku di _balance sheet_ mulai Rp1 miliar pada Tahun ke-0, lalu menjadi Rp900 juta di akhir Tahun ke-1, Rp800 juta di akhir Tahun ke-2, hingga Rp0 pada akhir Tahun ke-10.
 
-   - Biaya yang telah dibayarkan di awal sebelum barang/jasa dinikmati (contoh: biaya sewa ruko tahunan yang dibayar di muka setiap 1 Januari untuk masa sewa satu tahun berjalan).
+![Tabel depresiasi kitchen set selama 10 tahun](./attachments/tabel_depresiasi.jpg)
 
----
+- **Aset Tidak Berwujud (_Intangible Assets_)**: Aset non-moneter tanpa wujud fisik yang dapat diidentifikasi (hak paten, hak cipta, lisensi, merek dagang, izin konsesi tambang); penyusutannya disebut **Amortisasi**.
+- **Goodwill**: Selisih lebih harga akuisisi perusahaan lain di atas nilai buku/ekuitasnya. _Contoh_: _Stockbit Chickz_ mengakuisisi 100% saham _Bibit Chickz_ seharga **Rp15 miliar** saat ekuitasnya **Rp12 miliar** $\implies \text{Goodwill} = \text{Rp15 M} - \text{Rp12 M} = \mathbf{Rp3\text{ miliar}}$.
+- **Investasi Jangka Panjang**: Kepemilikan saham/obligasi pada anak usaha atau entitas strategis lain berjangka > 1 tahun.
 
-### B. Aset Tidak Lancar (_Non-Current Assets_)
+### 3. Liabilitas diklasifikasikan berdasarkan jatuh tempo dan beban bunga
 
-![aset_tidak_lancar.jpg](attachments/aset_tidak_lancar.jpg)
+![Ilustrasi liabilitas pada neraca keuangan](./attachments/liabilitas.jpg)
 
-Aset yang memiliki masa manfaat **lebih dari 1 tahun** dan relatif membutuhkan waktu lama untuk dikonversi menjadi kas:
+**Liabilitas** adalah kewajiban finansial masa kini yang harus dilunasi perusahaan kepada pihak ketiga, antara lain utang dagang (_accounts payable_), utang gaji, utang pajak (PPh/PPN), utang dividen yang telah disahkan RUPS, beban masih harus dibayar (_accrued expenses_: listrik, air, telepon, sewa), utang bank, utang obligasi, dan pendapatan diterima di muka (_unearned revenue_).
 
-1. **Aset Tetap (_Property, Plant, and Equipment / PPE_):**
+```mermaid
+flowchart TD
+    Liabilitas["Liabilitas (Kewajiban / Utang)"]
 
-   - Aset berwujud fisik yang menunjang operasional jangka panjang (contoh: tanah, gedung, pabrik, mesin produksi, kendaraan, dan peralatan kerja).
-   - **Beban Depresiasi (Penyusutan):** Pengurangan nilai tercatat aset tetap secara berkala sesuai masa manfaatnya:
+    Liabilitas --> Waktu["Berdasarkan Kurun Waktu"]
+    Liabilitas --> Bunga["Berdasarkan Beban Bunga"]
 
-     $$
-     \text{Beban Depresiasi per Tahun} = \frac{\text{Harga Beli}}{\text{Masa Manfaat (Tahun)}}
-     $$
+    Waktu --> JkPendek["Liabilitas Jangka Pendek<br/>(Current Liabilities)<br/>< 1 Tahun"]
+    Waktu --> JkPanjang["Liabilitas Jangka Panjang<br/>(Non-Current Liabilities)<br/>> 1 Tahun"]
 
-     _Contoh Kasus:_  
-     Stockbit Chickz membeli _kitchen set_ seharga **Rp1 miliar** dengan masa manfaat **10 tahun**.
-     - Depresiasi per tahun: $\frac{\text{Rp1.000.000.000}}{10} = \text{Rp100.000.000/tahun}$.
-     - Depresiasi Rp100 juta/tahun dicatat sebagai beban operasional di _income statement_.
-     - Nilai aset tetap di _balance sheet_: Tahun ke-1 = Rp1 miliar, Tahun ke-2 = Rp900 juta, Tahun ke-3 = Rp800 juta, dan seterusnya hingga habis masa manfaatnya.
+    JkPendek --> ExPendek["Contoh: Utang dagang, utang gaji, cicilan < 1 tahun"]
+    JkPanjang --> ExPanjang["Contoh: Pinjaman bank jangka panjang, obligasi, cicilan > 1 tahun"]
 
-     ![tabel_depresiasi.jpg](attachments/tabel_depresiasi.jpg)
+    Bunga --> IBL["Interest Bearing Liabilities<br/>(Utang Berbunga)"]
+    Bunga --> NIBL["Non-Interest Bearing Liabilities<br/>(Utang Tanpa Bunga)"]
 
-1. **Aset Tidak Berwujud (_Intangible Assets_):**
+    IBL --> ExIBL["Contoh: Pinjaman bank, obligasi, sukuk<br/>(Tujuan: Ekspansi Bisnis)"]
+    NIBL --> ExNIBL["Contoh: Utang pemasok/AP, utang gaji, utang dividen<br/>(Tujuan: Operasional Harian)"]
+```
 
-   - Aset non-moneter tanpa wujud fisik yang memberi nilai ekonomis masa depan dan dapat diidentifikasi (contoh: hak paten, hak cipta, lisensi, merek dagang, dan izin konsesi tambang).
-   - Penurunan nilai aset tidak berwujud disebut **Amortisasi**.
+| Dimensi Klasifikasi | Kategori                                 | Kriteria & Contoh                                                                                                       |
+| :------------------ | :--------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| **Kurun Waktu**     | **Jangka Pendek (_Current_)**            | Jatuh tempo **< 1 tahun** sejak tanggal neraca (contoh: cicilan kompor bekas 3 bulan, utang dagang, utang gaji)         |
+| **Kurun Waktu**     | **Jangka Panjang (_Non-Current_)**       | Jatuh tempo **> 1 tahun** (contoh: cicilan pembelian tanah cabang baru selama 5 tahun, obligasi)                        |
+| **Beban Bunga**     | **Berbunga (_Interest-Bearing_)**        | Membebankan bunga berkala ke _income statement_; umumnya untuk ekspansi/_capex_ (pinjaman bank, obligasi, sukuk)        |
+| **Beban Bunga**     | **Tanpa Bunga (_Non-Interest-Bearing_)** | Tidak membebankan bunga; timbul alami dari operasional harian (utang dagang/AP, utang gaji, utang pajak, utang dividen) |
 
-1. **Goodwill:**
-
-   - Aset tidak berwujud yang timbul ketika perusahaan mengakuisisi perusahaan lain dengan harga di atas nilai buku (_book value_) atau nilai ekuitasnya.
-   - _Contoh Kasus:_  
-     Pada tahun 2014, Stockbit Chickz membeli 100% saham _Bibit Chickz_ seharga **Rp15 miliar**, sedangkan nilai ekuitas Bibit Chickz hanya **Rp12 miliar**.
-
-     $$
-     \text{Goodwill} = \text{Harga Akuisisi} - \text{Nilai Ekuitas} = \text{Rp15 Miliar} - \text{Rp12 Miliar} = \text{Rp3 Miliar}
-     $$
-
-     Selisih **Rp3 miliar** dicatat sebagai akun _Goodwill_ pada neraca Stockbit Chickz.
-
-1. **Investasi Jangka Panjang:**
-
-   - Instrumen investasi yang dimiliki perusahaan untuk jangka waktu lebih dari 1 tahun (misal: kepemilikan saham/obligasi pada anak usaha atau entitas lain untuk tujuan strategis).
-
----
-
-## 3. Liabilitas (Utang) [🔗](https://stockbit.com/academy/modules/2/chapters/10/lessons/71)
-
-![chap-2-lesson-8.jpg](attachments/liabilitas.jpg)
-
-### Apa Itu Liabilitas?
-
-**Liabilitas** (atau utang) adalah kewajiban finansial masa kini yang harus dibayar atau dilunasi perusahaan kepada pihak ketiga di masa mendatang.
-
-**Contoh-Contoh Liabilitas:**
-
-- **Utang dagang (_accounts payable_):** Kewajiban jangka pendek kepada pemasok (_supplier_) atas pembelian persediaan bahan baku secara kredit/tempo tanpa bunga.
-- **Utang gaji pegawai:** Hak upah/gaji karyawan atas pekerjaan yang telah dilakukan namun belum memasuki tanggal pembayaran gaji.
-- **Utang pajak:** Kewajiban pajak perusahaan (misal: PPh, PPN) yang telah terutang namun belum disetorkan ke kas negara.
-- **Utang dividen:** Porsi laba bersih yang telah disahkan untuk dibagikan dalam RUPS kepada pemegang saham namun belum ditransfer.
-- **Beban yang masih harus dibayar (_accrued expenses_):** Jasa atau biaya yang telah dinikmati manfaatnya namun belum dibayarkan (misal: tagihan listrik, air, telepon, sewa akhir bulan).
-- **Utang bank:** Kewajiban pinjaman formal dari lembaga perbankan (kredit modal kerja atau kredit investasi).
-- **Utang obligasi:** Kewajiban jangka panjang atas penerbitan surat utang korporasi kepada investor pasar modal.
-- **Pendapatan diterima di muka (_unearned revenue_):** Kas yang sudah diterima dari pelanggan di awal sebelum barang/jasa diserahkan.
-
-#### 🔍 Studi Kasus: Alur Kerja Utang Dagang (_Stockbit Chickz_)
-
-1. **Pemesanan Bahan Baku (Tempo/Kredit):**  
-   _Stockbit Chickz_ memesan 1.000 ekor ayam potong dan minyak goreng senilai **Rp25 juta** dari peternak _PT Ayam Segar_ dengan syarat pembayaran tempo 30 hari (_Term of Payment_ / TOP 30).
-1. **Pencatatan pada Hari Transaksi (Belum Ada Kas Keluar):**
-
-   - **Aset Lancar (Persediaan):** Bertambah $+Rp25.000.000$ (bahan baku masuk dapur).
-   - **Liabilitas Jangka Pendek (Utang Dagang):** Bertambah $+Rp25.000.000$ (kewajiban bayar dalam 30 hari).
-
-1. **Perputaran Bisnis:**  
-   Daging ayam diolah dan dijual secara tunai ke pelanggan restoran. Perusahaan berhasil mengumpulkan kas masuk dari hasil penjualan sebelum kewajiban ke pemasok harus dilunasi.
-1. **Pelunasan Jatuh Tempo (Hari ke-30):**  
-   _Stockbit Chickz_ mentransfer pembayaran Rp25 juta ke rekening _PT Ayam Segar_:
-
-   - **Aset Lancar (Kas):** Berkurang $-Rp25.000.000$.
-   - **Liabilitas Jangka Pendek (Utang Dagang):** Berkurang $-Rp25.000.000$ (kewajiban lunas).
+#### a. Alur kerja utang dagang (_accounts payable_) sebagai pendanaan tanpa bunga
 
 ```mermaid
 sequenceDiagram
@@ -177,78 +132,20 @@ sequenceDiagram
     Note over Company: Kas (-) Rp25 Jt<br/>Utang Dagang (-) Rp25 Jt (Kewajiban lunas)
 ```
 
+- **Hari Transaksi (TOP 30)**: _Stockbit Chickz_ memesan 1.000 ekor ayam + minyak goreng senilai **Rp25 juta** dari _PT Ayam Segar_ $\implies$ Persediaan `+Rp25.000.000` dan Utang Dagang `+Rp25.000.000` (kas belum keluar).
+- **Perputaran & Pelunasan (Hari ke-30)**: Ayam dijual tunai terlebih dahulu; saat jatuh tempo dibayar $\implies$ Kas `-Rp25.000.000` dan Utang Dagang `-Rp25.000.000`.
+
 > [!TIP]
->
-> **Mengapa Utang Dagang Menguntungkan bagi Emiten?**  
-> Utang dagang merupakan **sumber pendanaan modal kerja tanpa beban bunga** (_interest-free financing_). Emiten dapat memutar persediaan menjadi penjualan tunai terlebih dahulu sebelum jatuh tempo pembayaran tiba (_Cash Conversion Cycle_ yang sehat).
+> Utang dagang adalah sumber pendanaan modal kerja tanpa bunga (_interest-free financing_) yang memungkinkan emiten memutar persediaan menjadi kas sebelum tagihan pemasok jatuh tempo (_Cash Conversion Cycle_ sehat).
 
----
-
-### Klasifikasi Liabilitas
-
-```mermaid
-flowchart TD
-    Liabilitas["Liabilitas (Kewajiban / Utang)"]
-
-    Liabilitas --> Waktu["Berdasarkan Kurun Waktu"]
-    Liabilitas --> Bunga["Berdasarkan Beban Bunga"]
-
-    Waktu --> JkPendek["Liabilitas Jangka Pendek<br/>(Current Liabilities)<br/>&lt; 1 Tahun"]
-    Waktu --> JkPanjang["Liabilitas Jangka Panjang<br/>(Non-Current Liabilities)<br/>&gt; 1 Tahun"]
-
-    JkPendek --> ExPendek["Contoh: Utang dagang, utang gaji, cicilan &lt; 1 tahun"]
-    JkPanjang --> ExPanjang["Contoh: Pinjaman bank jangka panjang, obligasi, cicilan &gt; 1 tahun"]
-
-    Bunga --> IBL["Interest Bearing Liabilities<br/>(Utang Berbunga)"]
-    Bunga --> NIBL["Non-Interest Bearing Liabilities<br/>(Utang Tanpa Bunga)"]
-
-    IBL --> ExIBL["Contoh: Pinjaman bank, obligasi, sukuk<br/>(Tujuan: Ekspansi Bisnis)"]
-    NIBL --> ExNIBL["Contoh: Utang pemasok/AP, utang gaji, utang dividen<br/>(Tujuan: Operasional Harian)"]
-```
-
-#### A. Berdasarkan Kurun Waktu Pelunasan
-
-1. **Liabilitas Jangka Pendek (_Current Liabilities_):**
-
-   - Kewajiban yang harus dilunasi perusahaan dalam jangka waktu **kurang dari satu tahun (< 1 tahun)** sejak tanggal _balance sheet_.
-   - > **Contoh Kasus:**  
-     > _Stockbit Chickz_ membeli kompor bekas milik restoran lain dengan cara mencicil selama **3 bulan**. Biaya cicilan ini dicatat sebagai **liabilitas jangka pendek**.
-
-1. **Liabilitas Jangka Panjang (_Non-Current Liabilities_):**
-
-   - Kewajiban yang dapat dilunasi perusahaan dalam jangka waktu **lebih dari satu tahun (> 1 tahun)** sejak tanggal _balance sheet_.
-   - > **Contoh Kasus:**  
-     > _Stockbit Chickz_ membeli sebidang tanah untuk dijadikan cabang baru. Karena harganya mahal, _Stockbit Chickz_ membayar dengan mencicil selama **5 tahun**. Utang ini dicatat sebagai **liabilitas jangka panjang**.
-
----
-
-#### B. Berdasarkan Karakteristik Bunga
-
-1. **_Interest Bearing Liabilities_ (Utang Berbunga):**
-
-   - Utang yang membebankan bunga (_interest_) secara berkala, yang nantinya harus dibayar oleh perusahaan sebagai beban keuangan/bunga di _income statement_.
-   - **Tujuan Penggunaan:** Biasanya ditarik untuk mendanai **ekspansi bisnis** atau belanja modal (_capex_).
-   - **Contoh:** Pinjaman bank jangka menengah/panjang, obligasi korporasi, dan sukuk (obligasi syariah).
-
-1. **_Non-Interest Bearing Liabilities_ (Utang Tanpa Bunga):**
-
-   - Utang yang tidak mengenakan bunga sama sekali.
-   - **Tujuan Penggunaan:** Timbul secara alami untuk mendanai **kebutuhan operasional harian** perusahaan.
-   - **Contoh:** Utang kepada pemasok atau utang dagang (_accounts payable_), utang gaji karyawan, utang pajak, dan utang dividen.
-
----
-
-## 4. Ekuitas (Modal)
-
-### Apa Itu Ekuitas?
-
-**Ekuitas** adalah hak residual atau nilai nominal kontribusi modal milik pemilik perusahaan/pemegang saham atas total aset perusahaan setelah dikurangi seluruh kewajibannya.
-
-Ekuitas juga mencerminkan kekayaan bersih (_net worth_) atau estimasi nilai buku perusahaan.
+### 4. Ekuitas mencerminkan kekayaan bersih dari setoran pemilik dan laba ditahan
 
 $$
 \text{Ekuitas} = \text{Aset} - \text{Liabilitas}
 $$
+
+- **Perusahaan Perseorangan / CV / Firma**: Ekuitas cukup tercatat dalam satu akun tunggal (**Modal Pemilik**).
+- **Perseroan Terbatas (PT)**: Terbagi menjadi kontribusi pemegang saham dan akumulasi hasil operasional:
 
 ```mermaid
 flowchart TD
@@ -267,49 +164,12 @@ flowchart TD
     RetainedEarnings --> Alokasi3["Cadangan operasional bisnis"]
 ```
 
----
+- **Modal Disetor (_Paid-in Capital_)**: Setoran modal awal sah para pendiri yang nilainya tetap kecuali ada perubahan anggaran dasar (contoh: **Rp10 miliar** dari Pak Agus Rp5 M + Pak Budi Rp5 M).
+- **Tambahan Modal Disetor (_Additional Paid-in Capital / APIC_)**: Modal tambahan pasca-pendirian melalui IPO, _Rights Issue_, atau _Private Placement_ (contoh: IPO 10 juta lembar saham baru menghimpun **Rp40 miliar** setelah 8 tahun beroperasi).
+- **Saham Treasuri (_Treasury Shares_)**: Akun kontra-ekuitas (**pengurang ekuitas**) dari pembelian kembali saham (_buyback_) di bursa (contoh: _buyback_ 1 juta lembar @ Rp500 = **Rp500 juta** saat manajemen menilai saham _undervalued_).
+- **Saldo Laba Ditahan (_Retained Earnings_)**: Akumulasi laba bersih operasional yang **tidak dibagikan sebagai dividen**.
 
-### Perbedaan Struktur Ekuitas Berdasarkan Bentuk Badan Usaha
-
-- **Perusahaan Perseorangan atau Persekutuan (CV/Firma):**  
-  Komponen ekuitas hanya terdiri dari satu akun tunggal, yaitu **Modal Pemilik**. Saldo ini langsung merefleksikan kontribusi modal pemilik terhadap total aset perusahaan.
-- **Perseroan Terbatas (PT):**  
-  Pada PT, struktur ekuitas lebih kompleks dan terbagi menjadi komponen yang berasal dari setoran pemegang saham serta akumulasi hasil usaha.
-
----
-
-### Komponen Ekuitas pada Perseroan Terbatas (PT)
-
-#### 1. Modal Disetor (_Paid-in Capital_)
-
-- Akun yang mencatat total nominal modal yang telah disetor secara sah oleh para pendiri atau pemegang saham ke kas perusahaan (setara dengan akun Modal Pemilik pada perusahaan perseorangan).
-- Nominal ini bersifat tetap kecuali ada perubahan anggaran dasar resmi.
-- > **Contoh Kasus:**  
-  > Modal disetor _Stockbit Chickz_ sebagai PT adalah sebesar **Rp10 miliar**. Angka ini bersifat tetap karena berasal dari setoran awal Pak Agus (**Rp5 miliar**) dan Pak Budi (**Rp5 miliar**).
-
-#### 2. Tambahan Modal Disetor (_Additional Paid-in Capital / APIC_)
-
-- Tambahan modal yang masuk setelah pembentukan awal perusahaan guna memenuhi kebutuhan ekspansi modal kerja dalam skala besar.
-- **Metode Penghimpunan:** Melalui aksi korporasi pasar modal seperti penawaran umum perdana (_Initial Public Offering_ / IPO), penerbitan saham baru dengan hak memesan efek terlebih dahulu (_Rights Issue_), atau penambahan modal tanpa HMETD (_Private Placement_).
-- > **Contoh Kasus:**  
-  > Delapan tahun setelah didirikan, _Stockbit Chickz_ memutuskan untuk _go public_ (IPO). Dari proses IPO tersebut, perusahaan menerbitkan dan menjual 10 juta lembar saham baru sehingga berhasil menghimpun tambahan modal segar sebesar **Rp40 miliar**.
-
-#### 3. Saham Treasuri (_Treasury Shares_)
-
-- Jumlah lembar saham yang dibeli kembali (_shares buyback_) oleh perusahaan dari pasar reguler atau pemegang saham publik.
-- **Sifat Akun:** Bersifat sebagai akun kontra-ekuitas (**pengurang nilai total ekuitas**).
-- > **Contoh Kasus:**  
-  > Manajemen _Stockbit Chickz_ menilai harga sahamnya di bursa (Rp500/lembar) sudah terdiskon (_undervalued_) dan terlalu murah. Perusahaan melakukan _buyback_ sebanyak 1 juta lembar saham dengan total pengeluaran **Rp500 juta**. Pembelian kembali senilai Rp500 juta ini dicatat sebagai **Saham Treasuri** pada pos ekuitas neraca.
-
----
-
-### Saldo Laba Ditahan (_Retained Earnings_)
-
-Berbeda dari ketiga komponen sebelumnya yang bersumber langsung dari kantong pemegang saham, **Saldo Laba Ditahan** merupakan komponen ekuitas yang berasal murni dari **hasil kinerja operasional internal perusahaan**.
-
-Saldo ini merupakan akumulasi kumulatif dari laba bersih tahun-tahun berjalan yang **tidak dibagikan sebagai dividen** kepada para pemegang saham.
-
-#### 3 Opsi Penggunaan Laba Bersih Perusahaan:
+#### a. Opsi alokasi laba bersih perusahaan
 
 ```mermaid
 flowchart TD
@@ -325,21 +185,10 @@ flowchart TD
     Opsi3 --> Ketahanan["Memperkuat Ketahanan Likuiditas"]
 ```
 
-1. **Membagikan seluruh (100%) laba bersih** kepada pemegang saham dalam bentuk dividen.
-2. **Membagikan sebagian laba bersih** sebagai dividen dan menahan sebagian lainnya untuk diputar kembali ke dalam perputaran bisnis.
-3. **Menahan seluruh laba bersih** untuk keperluan ekspansi, pelunasan utang, atau memperkuat modal kerja dan kelangsungan usaha.
+- **Alasan menahan laba**: Perusahaan dalam fase ekspansi agresif sering membatasi atau meniadakan dividen agar laba dapat membiayai cabang baru, pabrik, peralatan, pelunasan utang, atau R&D.
+- **Contoh**: Laba bersih _Stockbit Chickz_ 2019 sebesar **Rp850 juta** diputuskan RUPS untuk ditahan 100% (dividen 0%) demi ekspansi cabang ke kota lain, sehingga seluruh Rp850 juta masuk ke **Saldo Laba Ditahan**.
 
-> **Mengapa Perusahaan Menahan Laba?**  
-> Ketika perusahaan berada dalam fase ekspansi yang agresif, manajemen umumnya membatasi atau bahkan tidak membagikan dividen. Dana laba bersih tersebut dialihkan untuk membuka cabang baru, membangun pabrik, membeli peralatan baru, maupun riset dan pengembangan (R&D) guna mencetak laba yang jauh lebih besar di masa depan.
-
-> **Contoh Kasus:**  
-> Pada tahun 2019, _Stockbit Chickz_ mencetak laba bersih sebesar **Rp850 juta**. Karena manajemen berencana memperluas jaringan cabang ke kota lain, rapat umum pemegang saham menyepakati untuk tidak membagikan dividen sama sekali (0%). Seluruh laba bersih tahun berjalan sebesar **Rp850 juta** dialokasikan ke akun **Saldo Laba Ditahan**.
-
----
-
-## 5. Prinsip Pencatatan Laporan Posisi Keuangan
-
-Terdapat dua prinsip akuntansi utama yang digunakan emiten dalam mencatat nilai aset, liabilitas, dan ekuitas pada laporan posisi keuangan:
+### 5. Neraca dicatat dengan prinsip biaya historis atau nilai wajar
 
 ```mermaid
 flowchart LR
@@ -354,23 +203,6 @@ flowchart LR
     end
 ```
 
-### 1. Prinsip Biaya Historis (_Historical Cost_)
-
-- Mencatat nilai komponen laporan keuangan sesuai dengan **harga nominal saat perolehan/transaksi terjadi di masa lalu**.
-- Nilai yang tertera di neraca tidak berubah mengikuti fluktuasi harga pasar terkini (hanya dikurangi penyusutan akumulasi depresiasi jika ada).
-
-### 2. Prinsip Nilai Wajar (_Fair Value_)
-
-- Menyesuaikan nilai tercatat komponen neraca dengan **nilai estimasi pasar wajar saat ini** sebelum dicantumkan dalam laporan posisi keuangan.
-- Penyesuaian nilai wajar aset tidak boleh dilakukan secara sepihak oleh internal emiten, melainkan wajib melalui proses penilaian kembali (**revaluasi aset**) yang dilakukan oleh penilai independen terakreditasi, yaitu **Kantor Jasa Penilai Publik (KJPP)**.
-
-> **Contoh Kasus:**  
-> Tiga tahun lalu, _Stockbit Chickz_ membeli sebidang tanah dengan harga perolehan **Rp700 juta**.
->
-> - **Jika menggunakan prinsip Biaya Historis:**
->
-> Nilai tanah yang tercantum pada neraca saat ini tetap tercatat sebesar **Rp700 juta**, terlepas dari kenaikan harga properti di sekitar lokasi.
->
-> - **Jika menggunakan prinsip Nilai Wajar:**
->
-> Karena harga pasar properti di daerah tersebut naik pesat, _Stockbit Chickz_ menunjuk KJPP untuk melakukan revaluasi aset. Hasil audit KJPP menyatakan bahwa nilai pasar wajar tanah tersebut kini telah meningkat menjadi **Rp900 juta**. Setelah sertifikat penilaian KJPP terbit, barulah _Stockbit Chickz_ dapat memperbarui nilai tercatat tanah di _balance sheet_ menjadi **Rp900 juta**.
+- **Biaya Historis (_Historical Cost_)**: Nilai tercatat tetap sebesar harga perolehan saat transaksi (hanya berkurang akibat akumulasi depresiasi/amortisasi), tidak mengikuti kenaikan harga pasar.
+- **Nilai Wajar (_Fair Value_)**: Nilai tercatat disesuaikan ke estimasi pasar terkini melalui **revaluasi aset** oleh penilai independen terakreditasi, yaitu **Kantor Jasa Penilai Publik (KJPP)** — tidak boleh ditentukan sepihak oleh emiten.
+- **Contoh**: Sebidang tanah dibeli 3 tahun lalu seharga **Rp700 juta**. Dengan _Historical Cost_, neraca tetap mencatat **Rp700 juta**. Dengan _Fair Value_, setelah sertifikat penilaian KJPP menyatakan nilai pasar menjadi **Rp900 juta**, neraca baru boleh diperbarui ke **Rp900 juta**.
