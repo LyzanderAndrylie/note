@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Sep 12, 2026               |
-| Last Updated  | Dec 13, 2026               |
+| Last Updated  | Dec 14, 2026               |
 
 ## References
 
@@ -112,7 +112,7 @@ PostgreSQL controls **when snapshots are refreshed** and **how concurrent write 
 
 | Isolation Level                | Snapshot Built At   | Concurrent Write Behavior                               | Dirty Read | Non-Repeatable Read | Phantom Read        | Lost Update (Multi-Stmt) | Serialization Anomaly (Write Skew)\* |
 | :----------------------------- | :------------------ | :------------------------------------------------------ | :--------- | :------------------ | :------------------ | :----------------------- | :----------------------------------- |
-| **Read Uncommitted**           | Per statement       | Silently mapped to `READ COMMITTED`                     | Prevented  | Allowed             | Allowed             | Allowed                  | Allowed                              |
+| **Read Uncommitted**           | **Each statement**  | Silently mapped to `READ COMMITTED`                     | Prevented  | Allowed             | Allowed             | Allowed                  | Allowed                              |
 | **Read Committed** _(Default)_ | **Each statement**  | Blocks → `EvalPlanQual` (EPQ) re-evaluates latest tuple | Prevented  | Allowed             | Allowed             | Allowed                  | Allowed                              |
 | **Repeatable Read**            | **First statement** | Blocks → Aborts (`40001`) on concurrent commit          | Prevented  | Prevented           | Prevented _(in PG)_ | Prevented                | Allowed                              |
 | **Serializable (SSI)**         | **First statement** | Tracks `SIREAD` locks → Aborts (`40001`) on rw-cycles   | Prevented  | Prevented           | Prevented           | Prevented                | **Prevented**                        |
@@ -132,7 +132,147 @@ SELECT sum(balance) FROM accounts;
 COMMIT;
 ```
 
-#### a. Read Committed (Default) & `EvalPlanQual` (EPQ)
+#### a. Concurrency Anomalies
+
+##### 1. Dirty Read _(Prevented at all levels in PostgreSQL)_
+
+A transaction reads another transaction's **uncommitted** write, which is later rolled back.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant T1 as Transaction 1
+    participant DB as Database (Row id = 1)
+    participant T2 as Transaction 2
+
+    Note over DB: balance = 100
+    T1->>DB: UPDATE accounts SET balance = 200 WHERE id = 1
+    Note over DB: Uncommitted write (balance = 200)
+    T2->>DB: SELECT balance FROM accounts WHERE id = 1
+    DB-->>T2: 200 (reads T1's uncommitted value)
+    T1->>DB: ROLLBACK
+    Note over DB: Reverted to balance = 100 — T2 acted on data that never existed!
+```
+
+##### 2. Non-Repeatable Read _(Prevented in Repeatable Read & Serializable)_
+
+Re-reading the **same row** within one transaction returns a different value after a concurrent transaction commits an `UPDATE` or `DELETE`.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant T1 as Transaction 1
+    participant DB as Database (Row id = 1)
+    participant T2 as Transaction 2
+
+    Note over DB: balance = 100
+    T1->>DB: SELECT balance FROM accounts WHERE id = 1
+    DB-->>T1: 100
+    T2->>DB: UPDATE accounts SET balance = 200 WHERE id = 1
+    T2->>DB: COMMIT
+    T1->>DB: SELECT balance FROM accounts WHERE id = 1
+    DB-->>T1: 200 (same row changed mid-transaction!)
+    T1->>DB: COMMIT
+```
+
+##### 3. Phantom Read _(Prevented in Repeatable Read & Serializable in PostgreSQL)_
+
+Re-running the **same range/predicate query** returns a different set of rows after a concurrent transaction commits an `INSERT` or `DELETE` matching that predicate.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant T1 as Transaction 1
+    participant DB as Database (accounts)
+    participant T2 as Transaction 2
+
+    Note over DB: 1 row matches balance > 100
+    T1->>DB: SELECT count(*) FROM accounts WHERE balance > 100
+    DB-->>T1: 1
+    T2->>DB: INSERT INTO accounts VALUES (2, 300)
+    T2->>DB: COMMIT
+    T1->>DB: SELECT count(*) FROM accounts WHERE balance > 100
+    DB-->>T1: 2 (new "phantom" row appeared mid-transaction!)
+    T1->>DB: COMMIT
+```
+
+##### 4. Lost Update (Multi-Statement) _(Prevented in Repeatable Read & Serializable)_
+
+Two transactions read the **same row**, compute new values independently in application code, and overwrite each other so the first commit's change vanishes.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant T1 as Transaction 1
+    participant DB as Database (Row id = 1)
+    participant T2 as Transaction 2
+
+    Note over DB: balance = 100
+    T1->>DB: SELECT balance FROM accounts WHERE id = 1
+    DB-->>T1: 100
+    T2->>DB: SELECT balance FROM accounts WHERE id = 1
+    DB-->>T2: 100
+    T1->>DB: UPDATE accounts SET balance = 150 WHERE id = 1
+    T1->>DB: COMMIT
+    T2->>DB: UPDATE accounts SET balance = 130 WHERE id = 1
+    T2->>DB: COMMIT
+    Note over DB: Final balance = 130 (expected 180 — T1's +50 update was lost!)
+```
+
+##### 5. Serialization Anomaly (Write Skew) _(Prevented only in Serializable / SSI)_
+
+Two transactions read an **overlapping set of rows** to validate a shared invariant, then commit updates to **disjoint rows** — bypassing row-level conflict checks and breaking the global invariant.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant T1 as Transaction 1 (Alice)
+    participant DB as Database (on_call)
+    participant T2 as Transaction 2 (Bob)
+
+    Note over DB: Invariant: >= 1 doctor on call (Alice = true, Bob = true)
+    T1->>DB: SELECT count(*) FROM on_call WHERE active = true
+    DB-->>T1: 2 (safe to leave)
+    T2->>DB: SELECT count(*) FROM on_call WHERE active = true
+    DB-->>T2: 2 (safe to leave)
+    T1->>DB: UPDATE on_call SET active = false WHERE doctor = 'Alice'
+    T2->>DB: UPDATE on_call SET active = false WHERE doctor = 'Bob'
+    T1->>DB: COMMIT
+    T2->>DB: COMMIT
+    Note over DB: Both committed disjoint rows — 0 doctors on call (invariant broken!)
+```
+
+##### 6. Read-Only Transaction Anomaly _(Prevented only in Serializable / SSI)_
+
+Even when two write transactions (`T1`, `T2`) are serializable on their own, adding a **pure read-only transaction (`T3`)** under Snapshot Isolation (`REPEATABLE READ`) can observe a state impossible in **any** serial execution order (Fekete et al., 2004).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant T1 as T1 (Deposit)
+    participant DB as Database (2 rows: checking, savings)
+    participant T2 as T2 (Withdraw)
+    participant T3 as T3 (Read-Only Audit)
+
+    Note over DB: Two separate rows: checking = 0, savings = 0 (1 USD overdraft fee if total < 0)
+    T2->>DB: SELECT type, balance FROM accounts
+    DB-->>T2: checking = 0, savings = 0 (withdrawing 11 USD triggers 1 USD fee: 0 - 11 - 1 = -12)
+    T2->>DB: UPDATE accounts SET balance = -12 WHERE type = 'checking'
+    Note over T2: Locks 'checking' row only; has NOT committed yet
+    T1->>DB: UPDATE accounts SET balance = balance + 20 WHERE type = 'savings'
+    T1->>DB: COMMIT
+    Note over DB: 'savings' = 20 committed (disjoint row, no block); T2 still in-flight
+    T3->>DB: SELECT type, balance FROM accounts
+    DB-->>T3: checking = 0, savings = 20 (sees T1, misses T2)
+    T3->>DB: COMMIT
+    T2->>DB: COMMIT
+    Note over DB: Impossible cycle: T2 < T1 (fee charged) < T3 (saw T1) < T2 (missed T2)!
+```
+
+- **Why no serial order exists**: Because `T2` charged an overdraft fee, `T2` must have run before `T1`'s deposit (`T2 < T1`); because `T3` saw `T1`'s deposit, `T1 < T3`; and because `T3` missed `T2`'s withdrawal, `T3 < T2` — forming the impossible cycle `T2 < T1 < T3 < T2`.
+- **How PostgreSQL prevents it**: `SERIALIZABLE` (SSI) detects the consecutive $rw$-edges ($T_3 \xrightarrow{rw} T_2 \xrightarrow{rw} T_1$) and aborts with `40001`. Using `SERIALIZABLE READ ONLY DEFERRABLE` avoids aborts by waiting briefly for in-flight writers like `T2` to finish before taking `T3`'s snapshot.
+
+#### b. Read Committed (Default) & `EvalPlanQual` (EPQ)
 
 - **Snapshot Timing**: A fresh snapshot is generated at the start of **each SQL statement**. If Transaction B commits new rows between two `SELECT` statements in Transaction A, Transaction A immediately sees them (**Non-Repeatable Reads** and **Phantom Reads** are allowed).
 - **Concurrent Updates (`EvalPlanQual`)**:
@@ -167,7 +307,7 @@ sequenceDiagram
 > [!WARNING]
 > `EvalPlanQual` only protects **single-statement atomic updates** (`SET balance = balance + 50`). It does **not** prevent lost updates across **multi-statement read-modify-write workflows** (`SELECT balance` → application calculation → `UPDATE SET balance = :new`). Use explicit row locks (`SELECT ... FOR UPDATE`) or optimistic version columns under Read Committed (see [lock.md](./lock.md)).
 
-#### b. Repeatable Read ("First Committer Wins")
+#### c. Repeatable Read ("First Committer Wins")
 
 - **Snapshot Timing**: Snapshot is created at the **first non-transaction-control statement** (`SELECT`, `INSERT`, `UPDATE`, `DELETE`—not `BEGIN`) and stays frozen until transaction end.
 - **Stronger Than ANSI SQL**: Prevents Dirty Reads, Non-Repeatable Reads, **Phantom Reads** (predicate scans walk the frozen snapshot), and Lost Updates.
@@ -202,7 +342,7 @@ sequenceDiagram
     Note over T2: T2 must ROLLBACK and retry
 ```
 
-#### c. Serializable (SSI — Serializable Snapshot Isolation)
+#### d. Serializable (SSI — Serializable Snapshot Isolation)
 
 PostgreSQL achieves true serializability via **Serializable Snapshot Isolation (SSI)** without blocking readers or taking heavy read locks:
 
@@ -245,7 +385,7 @@ sequenceDiagram
     Note over T2: T2 aborts! Bob stays on call; invariant preserved.
 ```
 
-#### d. Read Uncommitted
+#### e. Read Uncommitted
 
 - **Not Implemented**: Executing `SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED` is syntactically accepted per ANSI SQL but silently mapped to **`READ COMMITTED`**.
 - **Architectural Reason**: Tuple visibility strictly checks `t_xmin` against `pg_xact` commit status; uncommitted versions from other transactions are physically invisible to readers, making dirty reads impossible.
