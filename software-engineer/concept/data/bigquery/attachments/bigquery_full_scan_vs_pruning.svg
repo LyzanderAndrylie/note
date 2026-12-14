@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" width="1280" height="620">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="left-clip">
+      <rect x="40" y="114" width="585" height="474" rx="12"/>
+    </clipPath>
+    <clipPath id="right-clip">
+      <rect x="655" y="114" width="585" height="474" rx="12"/>
+    </clipPath>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#EF4444"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10B981"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="620" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">On-Demand Cost Impact: Full Table Scan vs. Partition Pruning</text>
+  <rect x="255" y="64" width="770" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#334155">40 TiB Table (1 Year, ~110 GiB/day) • Query: WHERE DATE(created_at) = '2026-03-01'</text>
+
+  <!-- ==================== LEFT CARD: FULL TABLE SCAN ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="585" height="474" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-clip)">
+    <rect x="40" y="114" width="585" height="5" fill="#EF4444"/>
+  </g>
+
+  <text x="68" y="152" class="sans" font-size="18" font-weight="700" fill="#0F172A">Unpartitioned Table (Full Scan)</text>
+  <rect x="424" y="133" width="175" height="26" rx="13" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+  <text x="511.5" y="150" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#B91C1C">40 TiB • $250.00</text>
+
+  <!-- Interleaved Storage Box -->
+  <rect x="68" y="176" width="529" height="154" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.4"/>
+  <text x="86" y="199" class="sans" font-size="12.5" font-weight="700" fill="#991B1B">Colossus Storage — All Dates Interleaved (No Metadata Boundaries)</text>
+
+  <rect x="86" y="212" width="493" height="28" rx="5" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+  <text x="332.5" y="230" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#991B1B">Block 1: [Jan .. Dec 2026 mixed]  — 10 TiB READ</text>
+
+  <rect x="86" y="248" width="493" height="28" rx="5" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+  <text x="332.5" y="266" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#991B1B">Block 2: [Jan .. Dec 2026 mixed]  — 10 TiB READ</text>
+
+  <rect x="86" y="284" width="493" height="28" rx="5" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+  <text x="332.5" y="302" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#991B1B">Blocks 3..N: [Jan .. Dec 2026 mixed]  — 20 TiB READ</text>
+
+  <!-- Arrow through Billing Boundary -->
+  <line x1="332.5" y1="330" x2="332.5" y2="378" stroke="#EF4444" stroke-width="2.6" marker-end="url(#arrow-red)"/>
+  <rect x="148" y="341" width="369" height="26" rx="13" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="332.5" y="358" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#92400E">Jupiter Billing Boundary: 40 TiB Metered ($250.00)</text>
+
+  <!-- Dremel Processing Box -->
+  <rect x="68" y="384" width="529" height="84" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="332.5" y="410" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">Dremel Leaf Slots → Mixers → Root Coordinator</text>
+  <text x="332.5" y="432" text-anchor="middle" class="sans" font-size="12" fill="#475569">Discards 99.7% of rows via WHERE &amp; applies LIMIT 10 at the Root</text>
+  <text x="332.5" y="452" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#B91C1C">Bytes already crossed Colossus→Jupiter boundary — zero cost saved</text>
+
+  <!-- Runaway Cost Warning -->
+  <rect x="68" y="486" width="529" height="78" rx="10" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.3"/>
+  <text x="88" y="512" class="sans" font-size="13" font-weight="700" fill="#9A3412">Runaway Cost Risk ($6.25 / TiB On-Demand)</text>
+  <text x="88" y="534" class="sans" font-size="12" fill="#7C2D12">• 1 query = $250.00   • Cron every 10 min (6/hr) = $1,500/hr</text>
+  <text x="88" y="553" class="sans" font-size="12" font-weight="700" fill="#9A3412">• 24 hours of unpartitioned polling = $36,000 surprise bill</text>
+
+  <!-- ==================== RIGHT CARD: PARTITION PRUNING ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="655" y="114" width="585" height="474" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-clip)">
+    <rect x="655" y="114" width="585" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="683" y="152" class="sans" font-size="18" font-weight="700" fill="#0F172A">Daily Partitioned Table (Pruned)</text>
+  <rect x="1028" y="133" width="186" height="26" rx="13" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="1121" y="150" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">110 GiB • $0.67</text>
+
+  <!-- Segregated Partitions Box -->
+  <rect x="683" y="176" width="529" height="154" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="701" y="199" class="sans" font-size="12.5" font-weight="700" fill="#334155">Colossus Storage — Distinct Partition Directories (Catalog Mapped)</text>
+
+  <!-- 4 Partition Boxes (2x2 grid) -->
+  <rect x="701" y="212" width="238" height="48" rx="7" fill="#ECFDF5" stroke="#10B981" stroke-width="2.2"/>
+  <text x="820" y="233" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#065F46">Partition: 2026-03-01 ✓</text>
+  <text x="820" y="250" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#047857">110 GiB — SCANNED</text>
+
+  <rect x="955" y="212" width="238" height="48" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="1074" y="233" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#64748B">Partition: 2026-03-02</text>
+  <text x="1074" y="250" text-anchor="middle" class="sans" font-size="11" fill="#94A3B8">115 GiB — PRUNED (0 B)</text>
+
+  <rect x="701" y="268" width="238" height="48" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="820" y="289" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#64748B">Partition: 2026-03-03</text>
+  <text x="820" y="306" text-anchor="middle" class="sans" font-size="11" fill="#94A3B8">108 GiB — PRUNED (0 B)</text>
+
+  <rect x="955" y="268" width="238" height="48" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="1074" y="289" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#64748B">... 362 Other Days</text>
+  <text x="1074" y="306" text-anchor="middle" class="sans" font-size="11" fill="#94A3B8">~39.6 TiB — PRUNED (0 B)</text>
+
+  <!-- Arrow through Billing Boundary -->
+  <line x1="947.5" y1="330" x2="947.5" y2="378" stroke="#10B981" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <rect x="762" y="341" width="371" height="26" rx="13" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
+  <text x="947.5" y="358" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#065F46">Jupiter Billing Boundary: 110 GiB Metered ($0.67)</text>
+
+  <!-- Planner + Leaf Slots Box -->
+  <rect x="683" y="384" width="529" height="84" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.4"/>
+  <text x="947.5" y="410" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">Query Planner Evaluates Catalog Before Dispatch</text>
+  <text x="947.5" y="432" text-anchor="middle" class="sans" font-size="12" fill="#1E3A8A">Prunes 364 of 365 daily partitions at compile time (verified in dryRun)</text>
+  <text x="947.5" y="452" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#1D4ED8">Leaf slots open ONLY Capacitor files belonging to 2026-03-01</text>
+
+  <!-- Bottom Savings Banner -->
+  <rect x="683" y="486" width="529" height="78" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+  <text x="703" y="512" class="sans" font-size="13.5" font-weight="700" fill="#065F46">✓  99.7% Scan &amp; Cost Reduction ($250.00 → $0.67)</text>
+  <text x="703" y="534" class="sans" font-size="12" fill="#047857">• Enforce require_partition_filter = true to reject unpruned queries</text>
+  <text x="703" y="553" class="sans" font-size="12" fill="#047857">• Add explicit column projection + clustering to slash the 110 GiB further</text>
+</svg>

@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 650" width="1280" height="650">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="top-clip">
+      <rect x="40" y="108" width="1200" height="148" rx="12"/>
+    </clipPath>
+    <clipPath id="mid-clip">
+      <rect x="40" y="274" width="1200" height="224" rx="12"/>
+    </clipPath>
+    <clipPath id="bot-clip">
+      <rect x="40" y="516" width="1200" height="108" rx="12"/>
+    </clipPath>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="650" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="46" text-anchor="middle" class="sans" font-size="26" font-weight="700" fill="#0F172A">JWE 5-Part Structure, Two-Tier Envelope &amp; Nested JWT (Sign-then-Encrypt)</text>
+  <rect x="260" y="62" width="760" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="82" text-anchor="middle" class="sans" font-size="13" font-weight="500" fill="#334155">RFC 7516 • Authenticated Encryption (AEAD) + Hybrid Key Wrapping for Confidential Payloads</text>
+
+  <!-- ==================== TOP CARD: 5-PART JWE COMPACT FORMAT ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="108" width="1200" height="148" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#top-clip)">
+    <rect x="40" y="108" width="1200" height="5" fill="#7C3AED"/>
+  </g>
+
+  <text x="66" y="138" class="sans" font-size="15.5" font-weight="700" fill="#0F172A">JWE Compact Serialization (5 Base64URL Parts)</text>
+  <text x="1214" y="138" text-anchor="end" class="mono" font-size="11.5" fill="#475569">Header . EncryptedKey . IV . Ciphertext . AuthTag</text>
+
+  <!-- 5 boxes: total width 1148 (66..1214). 5 boxes of 208px + 4 gaps of 27px = 1040 + 108 = 1148 -->
+  <!-- Box 1 -->
+  <rect x="66" y="156" width="208" height="82" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+  <text x="170" y="177" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#1D4ED8">1. Protected Header</text>
+  <text x="170" y="197" text-anchor="middle" class="mono" font-size="10.5" fill="#1E3A8A">alg: RSA-OAEP-256</text>
+  <text x="170" y="213" text-anchor="middle" class="mono" font-size="10.5" fill="#1E3A8A">enc: A256GCM</text>
+  <text x="170" y="230" text-anchor="middle" class="sans" font-size="10.5" fill="#3B82F6">Bound as AEAD AAD</text>
+
+  <circle cx="287.5" cy="197" r="9" fill="#0F172A"/>
+  <text x="287.5" y="201" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#FFFFFF">.</text>
+
+  <!-- Box 2 -->
+  <rect x="301" y="156" width="208" height="82" rx="8" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.4"/>
+  <text x="405" y="177" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#6D28D9">2. Encrypted Key (EK)</text>
+  <text x="405" y="197" text-anchor="middle" class="sans" font-size="11" fill="#4C1D95">Random symmetric CEK</text>
+  <text x="405" y="213" text-anchor="middle" class="sans" font-size="11" fill="#4C1D95">wrapped w/ recipient key</text>
+  <text x="405" y="230" text-anchor="middle" class="mono" font-size="10.5" fill="#7C3AED">(empty for alg:"dir")</text>
+
+  <circle cx="522.5" cy="197" r="9" fill="#0F172A"/>
+  <text x="522.5" y="201" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#FFFFFF">.</text>
+
+  <!-- Box 3 -->
+  <rect x="536" y="156" width="208" height="82" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="640" y="177" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#B45309">3. Init Vector (IV)</text>
+  <text x="640" y="197" text-anchor="middle" class="sans" font-size="11" fill="#78350F">Unique random nonce</text>
+  <text x="640" y="213" text-anchor="middle" class="sans" font-size="11" fill="#78350F">(96-bit for AES-GCM)</text>
+  <text x="640" y="230" text-anchor="middle" class="sans" font-size="10.5" fill="#B45309">Prevents identical CT</text>
+
+  <circle cx="757.5" cy="197" r="9" fill="#0F172A"/>
+  <text x="757.5" y="201" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#FFFFFF">.</text>
+
+  <!-- Box 4 -->
+  <rect x="771" y="156" width="208" height="82" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.4"/>
+  <text x="875" y="177" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">4. Ciphertext</text>
+  <text x="875" y="197" text-anchor="middle" class="sans" font-size="11" fill="#334155">Opaque encrypted payload</text>
+  <text x="875" y="213" text-anchor="middle" class="sans" font-size="11" fill="#334155">(claims or inner JWS)</text>
+  <text x="875" y="230" text-anchor="middle" class="sans" font-size="10.5" fill="#475569">Zero plaintext leakage</text>
+
+  <circle cx="992.5" cy="197" r="9" fill="#0F172A"/>
+  <text x="992.5" y="201" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#FFFFFF">.</text>
+
+  <!-- Box 5 -->
+  <rect x="1006" y="156" width="208" height="82" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+  <text x="1110" y="177" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#047857">5. Auth Tag</text>
+  <text x="1110" y="197" text-anchor="middle" class="sans" font-size="11" fill="#065F46">AEAD integrity MAC over</text>
+  <text x="1110" y="213" text-anchor="middle" class="sans" font-size="11" fill="#065F46">header + ciphertext</text>
+  <text x="1110" y="230" text-anchor="middle" class="sans" font-size="10.5" fill="#059669">Detects any bit flip</text>
+
+  <!-- ==================== MIDDLE CARD: TWO-TIER ENVELOPE ENGINE ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="274" width="1200" height="224" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#mid-clip)">
+    <rect x="40" y="274" width="1200" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="66" y="304" class="sans" font-size="15.5" font-weight="700" fill="#0F172A">Two-Tier Hybrid Envelope Encryption Engine</text>
+  <rect x="764" y="286" width="450" height="24" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="989" y="302" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#1E40AF">Asymmetric wraps small CEK • Symmetric encrypts payload</text>
+
+  <!-- Column 1: Inputs -->
+  <rect x="66" y="324" width="248" height="46" rx="8" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.3"/>
+  <text x="190" y="344" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#5B21B6">Recipient Public Key / KEK</text>
+  <text x="190" y="361" text-anchor="middle" class="mono" font-size="10.5" fill="#7C3AED">RSA-OAEP-256 / ECDH-ES</text>
+
+  <rect x="66" y="382" width="248" height="46" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="190" y="402" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#B45309">Random Per-Token CEK</text>
+  <text x="190" y="419" text-anchor="middle" class="mono" font-size="10.5" fill="#92400E">256-bit Symmetric Key</text>
+
+  <rect x="66" y="440" width="248" height="44" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3"/>
+  <text x="190" y="459" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0F172A">Plaintext + Header + IV</text>
+  <text x="190" y="476" text-anchor="middle" class="sans" font-size="10.5" fill="#475569">Header fed as AAD (tamper-locked)</text>
+
+  <!-- Tier 1: Key Wrap -->
+  <line x1="314" y1="347" x2="416" y2="356" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+  <line x1="314" y1="398" x2="416" y2="374" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+
+  <rect x="422" y="328" width="320" height="68" rx="9" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+  <text x="582" y="352" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#5B21B6">Tier 1: Key Wrapping (Asymmetric)</text>
+  <text x="582" y="372" text-anchor="middle" class="mono" font-size="11" fill="#6D28D9">Encrypt(RecipientPubKey, CEK)</text>
+  <text x="582" y="388" text-anchor="middle" class="sans" font-size="10.5" fill="#6D28D9">Fast: only encrypts 32-byte key</text>
+
+  <!-- Tier 2: AEAD Bulk Encryption -->
+  <line x1="314" y1="414" x2="416" y2="432" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+  <line x1="314" y1="462" x2="416" y2="454" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+  <rect x="422" y="410" width="320" height="72" rx="9" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="582" y="434" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#1E40AF">Tier 2: AEAD Bulk Cipher (Symmetric)</text>
+  <text x="582" y="454" text-anchor="middle" class="mono" font-size="11" fill="#1D4ED8">AES-256-GCM(CEK, IV, Plaintext, AAD)</text>
+  <text x="582" y="471" text-anchor="middle" class="sans" font-size="10.5" fill="#2563EB">Hardware-accelerated confidentiality + integrity</text>
+
+  <!-- Outputs -->
+  <line x1="742" y1="362" x2="846" y2="362" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+  <rect x="854" y="334" width="360" height="56" rx="8" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.4"/>
+  <text x="1034" y="357" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#5B21B6">Part 2: JWE Encrypted Key</text>
+  <text x="1034" y="376" text-anchor="middle" class="sans" font-size="11" fill="#6D28D9">Only Recipient Private Key can unwrap CEK</text>
+
+  <line x1="742" y1="446" x2="846" y2="446" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <rect x="854" y="416" width="360" height="62" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+  <text x="1034" y="440" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#065F46">Part 4 (Ciphertext) + Part 5 (Auth Tag)</text>
+  <text x="1034" y="460" text-anchor="middle" class="sans" font-size="11" fill="#047857">Confidential payload + tamper-proof AEAD tag</text>
+
+  <!-- ==================== BOTTOM CARD: NESTED JWT (SIGN-THEN-ENCRYPT) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="516" width="1200" height="108" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#bot-clip)">
+    <rect x="40" y="516" width="1200" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="66" y="544" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">Nested JWT (RFC 7519 §5.2 &amp; §7.1): Always Sign-then-Encrypt</text>
+  <text x="1214" y="544" text-anchor="end" class="sans" font-size="11.5" fill="#475569">Issuer Non-Repudiation (JWS) + Recipient Confidentiality (JWE)</text>
+
+  <!-- Flow boxes -->
+  <rect x="66" y="558" width="206" height="50" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="169" y="580" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">1. Raw Claims JSON</text>
+  <text x="169" y="597" text-anchor="middle" class="mono" font-size="10.5" fill="#64748B">{sub, ssn, scope, exp}</text>
+
+  <line x1="272" y1="583" x2="376" y2="583" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="324" y="574" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#047857">Issuer PrivKey</text>
+
+  <rect x="384" y="558" width="320" height="50" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+  <text x="544" y="580" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#065F46">2. Inner JWS (Signed Token)</text>
+  <text x="544" y="597" text-anchor="middle" class="sans" font-size="11" fill="#047857">Proves origin &amp; non-repudiation (blocks forgery)</text>
+
+  <line x1="704" y1="583" x2="808" y2="583" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+  <text x="756" y="574" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#6D28D9">Recip PubKey</text>
+
+  <rect x="816" y="558" width="398" height="50" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+  <text x="1015" y="580" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#5B21B6">3. Outer JWE (header cty:"JWT")</text>
+  <text x="1015" y="597" text-anchor="middle" class="sans" font-size="11" fill="#6D28D9">Hides entire JWS • Prevents Encrypt-then-Sign re-signing</text>
+</svg>

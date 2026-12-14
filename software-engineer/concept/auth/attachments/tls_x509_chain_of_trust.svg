@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" width="1280" height="620">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="left-clip"><rect x="40" y="110" width="540" height="480" rx="12"/></clipPath>
+    <clipPath id="right-clip"><rect x="605" y="110" width="635" height="480" rx="12"/></clipPath>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="620" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="46" text-anchor="middle" class="sans" font-size="26" font-weight="700" fill="#0F172A">X.509 v3 Certificate Anatomy &amp; Hierarchical Chain of Trust</text>
+  <rect x="235" y="62" width="810" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="82" text-anchor="middle" class="sans" font-size="13" font-weight="500" fill="#334155">RFC 5280 • How Public Keys Bind to Identities and How Clients Verify Leaf → Intermediate → Root CA</text>
+
+  <!-- ==================== LEFT CARD: X.509 v3 CERTIFICATE ANATOMY ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="110" width="540" height="480" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-clip)">
+    <rect x="40" y="110" width="540" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="64" y="144" class="sans" font-size="15.5" font-weight="700" fill="#0F172A">X.509 v3 Certificate Structure</text>
+  <rect x="354" y="125" width="204" height="24" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="456" y="141" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#1E40AF">ASN.1 Signed (Not Encrypted)</text>
+
+  <!-- TBSCertificate Container -->
+  <rect x="64" y="164" width="492" height="290" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="82" y="187" class="sans" font-size="13" font-weight="700" fill="#0F172A">TBSCertificate (To-Be-Signed Payload)</text>
+
+  <!-- Field rows -->
+  <rect x="80" y="200" width="224" height="38" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.1"/>
+  <text x="92" y="216" class="sans" font-size="11" font-weight="700" fill="#334155">Version &amp; Serial Number</text>
+  <text x="92" y="231" class="mono" font-size="10" fill="#64748B">v3 (0x02) • Unique CA ID</text>
+
+  <rect x="316" y="200" width="224" height="38" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.1"/>
+  <text x="328" y="216" class="sans" font-size="11" font-weight="700" fill="#334155">Signature Algorithm</text>
+  <text x="328" y="231" class="mono" font-size="10" fill="#64748B">ecdsa-with-SHA256</text>
+
+  <rect x="80" y="248" width="224" height="38" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.1"/>
+  <text x="92" y="264" class="sans" font-size="11" font-weight="700" fill="#334155">Issuer &amp; Subject DN</text>
+  <text x="92" y="279" class="mono" font-size="10" fill="#64748B">Issuer=Inter R3 • CN=api</text>
+
+  <rect x="316" y="248" width="224" height="38" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.1"/>
+  <text x="328" y="264" class="sans" font-size="11" font-weight="700" fill="#334155">Validity Window</text>
+  <text x="328" y="279" class="mono" font-size="10" fill="#64748B">NotBefore .. NotAfter</text>
+
+  <rect x="80" y="296" width="460" height="44" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="92" y="314" class="sans" font-size="11.5" font-weight="700" fill="#1E40AF">Subject Public Key Info (SPKI)</text>
+  <text x="92" y="331" class="mono" font-size="10.5" fill="#1D4ED8">Leaf Public Key (ECDSA P-256 / RSA) + Algorithm OID</text>
+
+  <rect x="80" y="350" width="460" height="90" rx="6" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.2"/>
+  <text x="92" y="369" class="sans" font-size="11.5" font-weight="700" fill="#5B21B6">X.509 v3 Extensions (Critical Enforcement)</text>
+  <text x="92" y="388" class="mono" font-size="10.5" fill="#4C1D95">SAN: DNS:api.example.com, IP:10.0.0.1 (replaces CN)</text>
+  <text x="92" y="406" class="mono" font-size="10.5" fill="#4C1D95">BasicConstraints: CA:FALSE (or CA:TRUE, pathlen:0)</text>
+  <text x="92" y="424" class="mono" font-size="10.5" fill="#4C1D95">KeyUsage / EKU: digitalSignature • serverAuth / clientAuth</text>
+
+  <!-- Hash + Sign arrow -->
+  <line x1="310" y1="454" x2="310" y2="486" stroke="#10B981" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <rect x="324" y="459" width="224" height="20" rx="10" fill="#ECFDF5"/>
+  <text x="436" y="473" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#047857">SHA256(TBS) signed by CA</text>
+
+  <!-- Signature Value Box -->
+  <rect x="64" y="492" width="492" height="76" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.6"/>
+  <text x="82" y="516" class="sans" font-size="13" font-weight="700" fill="#065F46">CA Digital Signature (SignatureValue)</text>
+  <text x="82" y="537" class="mono" font-size="11" fill="#047857">Sign(Parent_CA_PrivateKey, SHA256(TBSCertificate))</text>
+  <text x="82" y="556" class="sans" font-size="11" fill="#047857">Client re-hashes TBSCertificate &amp; verifies with Parent CA Public Key</text>
+
+  <!-- ==================== RIGHT CARD: CHAIN OF TRUST & VERIFICATION ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="605" y="110" width="635" height="480" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-clip)">
+    <rect x="605" y="110" width="635" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="630" y="144" class="sans" font-size="15.5" font-weight="700" fill="#0F172A">Chain of Trust (Issuance ↓ / Verify ↑)</text>
+  <rect x="1014" y="125" width="202" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="1115" y="141" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#047857">Leaf → Inter → Root Anchor</text>
+
+  <!-- Tier 1: Root CA -->
+  <rect x="630" y="166" width="388" height="92" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+  <text x="646" y="189" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">Root CA (GlobalTrust Root G1)</text>
+  <text x="646" y="208" class="mono" font-size="10.5" fill="#1D4ED8">Self-signed (Issuer == Subject) • CA:TRUE</text>
+  <text x="646" y="226" class="sans" font-size="11" fill="#1E3A8A">Private key air-gapped offline in vault/HSM</text>
+  <text x="646" y="244" class="sans" font-size="11" font-weight="600" fill="#1E40AF">Pre-installed in OS / Browser / JVM Trust Store</text>
+
+  <!-- Down Arrow: Signs Inter -->
+  <line x1="740" y1="258" x2="740" y2="296" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="750" y="282" class="sans" font-size="10.5" font-weight="600" fill="#1D4ED8">Signs Inter CA</text>
+
+  <!-- Up Arrow: Verify Inter -> Root -->
+  <line x1="920" y1="296" x2="920" y2="258" stroke="#10B981" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow-green)"/>
+  <text x="930" y="282" class="sans" font-size="10.5" font-weight="600" fill="#047857">Verify w/ Root</text>
+
+  <!-- Tier 2: Intermediate CA -->
+  <rect x="630" y="302" width="388" height="86" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+  <text x="646" y="325" class="sans" font-size="13.5" font-weight="700" fill="#5B21B6">Intermediate CA (Example Inter R3)</text>
+  <text x="646" y="344" class="mono" font-size="10.5" fill="#6D28D9">Issuer: Root G1 • CA:TRUE, pathlen:0</text>
+  <text x="646" y="362" class="sans" font-size="11" fill="#4C1D95">Online HSM handles ACME issuance &amp; isolates Root</text>
+  <text x="646" y="378" class="sans" font-size="10.5" fill="#6D28D9">Sent by server in handshake chain [Leaf, Inter]</text>
+
+  <!-- Down Arrow: Signs Leaf -->
+  <line x1="740" y1="388" x2="740" y2="426" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+  <text x="750" y="412" class="sans" font-size="10.5" font-weight="600" fill="#6D28D9">Signs Leaf Cert</text>
+
+  <!-- Up Arrow: Verify Leaf -> Inter -->
+  <line x1="920" y1="426" x2="920" y2="388" stroke="#10B981" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow-green)"/>
+  <text x="930" y="412" class="sans" font-size="10.5" font-weight="600" fill="#047857">Verify w/ Inter</text>
+
+  <!-- Tier 3: Leaf Cert -->
+  <rect x="630" y="432" width="388" height="86" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.6"/>
+  <text x="646" y="455" class="sans" font-size="13.5" font-weight="700" fill="#065F46">Leaf Certificate (api.example.com)</text>
+  <text x="646" y="474" class="mono" font-size="10.5" fill="#047857">Issuer: Inter R3 • CA:FALSE • serverAuth</text>
+  <text x="646" y="492" class="mono" font-size="10.5" fill="#065F46">SAN: DNS:api.example.com (CN ignored)</text>
+  <text x="646" y="509" class="sans" font-size="10.5" fill="#047857">Proves private key ownership via CertificateVerify</text>
+
+  <!-- Right Sidebar: Client Verification Steps -->
+  <rect x="1034" y="166" width="182" height="352" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="1125" y="191" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">Client Checks</text>
+  <line x1="1048" y1="202" x2="1202" y2="202" stroke="#E2E8F0" stroke-width="1"/>
+
+  <text x="1046" y="224" class="sans" font-size="11" font-weight="700" fill="#047857">1. Leaf Checks</text>
+  <text x="1046" y="241" class="sans" font-size="10.5" fill="#334155">• Host matches SAN</text>
+  <text x="1046" y="257" class="sans" font-size="10.5" fill="#334155">• Valid time window</text>
+  <text x="1046" y="273" class="sans" font-size="10.5" fill="#334155">• CA:FALSE, EKU ok</text>
+
+  <text x="1046" y="301" class="sans" font-size="11" font-weight="700" fill="#5B21B6">2. Chain &amp; Sigs</text>
+  <text x="1046" y="318" class="sans" font-size="10.5" fill="#334155">• Match AKI → SKI</text>
+  <text x="1046" y="334" class="sans" font-size="10.5" fill="#334155">• CA:TRUE, pathlen</text>
+  <text x="1046" y="350" class="sans" font-size="10.5" fill="#334155">• Verify signatures</text>
+
+  <text x="1046" y="378" class="sans" font-size="11" font-weight="700" fill="#1E40AF">3. Root Anchor</text>
+  <text x="1046" y="395" class="sans" font-size="10.5" fill="#334155">• Terminate in local</text>
+  <text x="1046" y="411" class="sans" font-size="10.5" fill="#334155">  Trust Store</text>
+
+  <text x="1046" y="439" class="sans" font-size="11" font-weight="700" fill="#B45309">4. Revoke &amp; CT</text>
+  <text x="1046" y="456" class="sans" font-size="10.5" fill="#334155">• OCSP Stapling /</text>
+  <text x="1046" y="472" class="sans" font-size="10.5" fill="#334155">  CRLSets</text>
+  <text x="1046" y="488" class="sans" font-size="10.5" fill="#334155">• 2+ CT Log SCTs</text>
+
+  <!-- Bottom note strip inside right card -->
+  <rect x="630" y="532" width="586" height="38" rx="9" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/>
+  <text x="923" y="555" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#92400E">No trusted root → ERR_CERT_AUTHORITY_INVALID  •  Missing SCTs → ERR_CT_REQUIRED</text>
+</svg>

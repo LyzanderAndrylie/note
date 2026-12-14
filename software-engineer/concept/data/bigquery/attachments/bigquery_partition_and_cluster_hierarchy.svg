@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" width="1280" height="620">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="table-clip">
+      <rect x="44" y="206" width="1192" height="386" rx="12"/>
+    </clipPath>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10B981"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="620" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="46" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Two-Level Storage Hierarchy: Partitioning + Clustering</text>
+  <rect x="260" y="62" width="760" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="82" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#334155">PARTITION BY DATE(created_at)   •   CLUSTER BY tenant_id, order_status, user_id</text>
+
+  <!-- ==================== QUERY BAR ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="44" y="108" width="1192" height="58" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+  </g>
+  <text x="72" y="133" class="sans" font-size="12" font-weight="700" fill="#1D4ED8">INCOMING QUERY</text>
+  <text x="206" y="133" class="mono" font-size="13" font-weight="700" fill="#0F172A">SELECT order_id, total_amount FROM orders WHERE DATE(created_at) = '2026-03-01' AND tenant_id = 75</text>
+  <text x="206" y="153" class="sans" font-size="11.5" fill="#334155">Step 1: Catalog prunes 364/365 partitions (40 TiB → 100 GiB)   →   Step 2: Zone Maps skip non-matching cluster blocks (100 GiB → ~30 GiB)</text>
+
+  <!-- Arrow from Query down to Level 1 -->
+  <line x1="340" y1="166" x2="340" y2="202" stroke="#2563EB" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+  <rect x="354" y="172" width="236" height="22" rx="11" fill="#DBEAFE"/>
+  <text x="472" y="187" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#1E40AF">Step 1: Partition Pruning (Static)</text>
+
+  <!-- ==================== MAIN TABLE CARD ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="44" y="206" width="1192" height="386" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+  </g>
+  <g clip-path="url(#table-clip)">
+    <rect x="44" y="206" width="1192" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="72" y="238" class="sans" font-size="16.5" font-weight="700" fill="#0F172A">BigQuery Table: orders (40 TiB Total on Colossus)</text>
+  <rect x="860" y="219" width="352" height="25" rx="12.5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1036" y="236" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#475569">Level 1: 1 Partition Column (Max 10,000 Partitions)</text>
+
+  <!-- ==================== PARTITION 1 (MATCHED & EXPANDED) ==================== -->
+  <rect x="72" y="258" width="690" height="308" rx="10" fill="#F0F9FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="94" y="284" class="mono" font-size="13.5" font-weight="700" fill="#1E40AF">Partition: 2026-03-01  (100 GiB)  — MATCHED ✓</text>
+  <rect x="526" y="267" width="218" height="24" rx="12" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1"/>
+  <text x="635" y="283" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#1E40AF">Level 2: Sorted by tenant_id</text>
+
+  <!-- Sub-label -->
+  <text x="94" y="308" class="sans" font-size="12" fill="#334155">Step 2: Leaf slots read Capacitor Block Zone Maps (Min/Max headers) to skip non-matching chunks:</text>
+
+  <!-- Cluster Block 1 (Skipped) -->
+  <rect x="94" y="324" width="204" height="148" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <text x="196" y="348" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#64748B">Cluster Block 1</text>
+  <rect x="110" y="360" width="172" height="44" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="196" y="378" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#475569">Zone Map Header</text>
+  <text x="196" y="396" text-anchor="middle" class="mono" font-size="11" fill="#64748B">Min: 10 | Max: 50</text>
+  <text x="196" y="426" text-anchor="middle" class="sans" font-size="11" fill="#64748B">75 not in [10, 50]</text>
+  <rect x="130" y="438" width="132" height="22" rx="11" fill="#E2E8F0"/>
+  <text x="196" y="453" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#475569">SKIPPED (0 B)</text>
+
+  <!-- Cluster Block 2 (SCANNED!) -->
+  <rect x="315" y="324" width="204" height="148" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2.4"/>
+  <text x="417" y="348" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#065F46">Cluster Block 2 ✓</text>
+  <rect x="331" y="360" width="172" height="44" rx="6" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+  <text x="417" y="378" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#065F46">Zone Map Header</text>
+  <text x="417" y="396" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#047857">Min: 51 | Max: 100</text>
+  <text x="417" y="426" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#047857">75 ∈ [51, 100] → Match!</text>
+  <rect x="342" y="438" width="150" height="22" rx="11" fill="#10B981"/>
+  <text x="417" y="453" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#FFFFFF">SCANNED (~30 GiB)</text>
+
+  <!-- Cluster Block 3 (Skipped) -->
+  <rect x="536" y="324" width="204" height="148" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <text x="638" y="348" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#64748B">Cluster Block 3</text>
+  <rect x="552" y="360" width="172" height="44" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="638" y="378" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#475569">Zone Map Header</text>
+  <text x="638" y="396" text-anchor="middle" class="mono" font-size="11" fill="#64748B">Min: 101 | Max: 200</text>
+  <text x="638" y="426" text-anchor="middle" class="sans" font-size="11" fill="#64748B">75 not in [101, 200]</text>
+  <rect x="572" y="438" width="132" height="22" rx="11" fill="#E2E8F0"/>
+  <text x="638" y="453" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#475569">SKIPPED (0 B)</text>
+
+  <!-- Note inside Partition 1 -->
+  <rect x="94" y="490" width="646" height="58" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="112" y="514" class="sans" font-size="12" font-weight="700" fill="#1E40AF">Auto-Reclustering &amp; Column Order Matter:</text>
+  <text x="112" y="535" class="sans" font-size="11" fill="#334155">Auto-reclustered in the background at $0 cost. Filter on leading cluster columns first for maximum skipping.</text>
+
+  <!-- ==================== PRUNED PARTITIONS COLUMN (RIGHT SIDE) ==================== -->
+  <rect x="786" y="258" width="426" height="92" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text x="808" y="286" class="mono" font-size="13" font-weight="700" fill="#64748B">Partition: 2026-03-02 (100 GiB)</text>
+  <text x="808" y="308" class="sans" font-size="12" fill="#94A3B8">Cluster Blocks 4, 5, 6 — never opened</text>
+  <rect x="808" y="318" width="186" height="20" rx="10" fill="#E2E8F0"/>
+  <text x="901" y="332" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#475569">PRUNED AT COMPILE TIME</text>
+
+  <rect x="786" y="366" width="426" height="92" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text x="808" y="394" class="mono" font-size="13" font-weight="700" fill="#64748B">Partitions: 2025-03-02 .. 2026-02-28</text>
+  <text x="808" y="416" class="sans" font-size="12" fill="#94A3B8">363 historical partitions (~39.8 TiB) bypassed completely</text>
+  <rect x="808" y="426" width="186" height="20" rx="10" fill="#E2E8F0"/>
+  <text x="901" y="440" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#475569">PRUNED AT COMPILE TIME</text>
+
+  <!-- Special Partitions & Key Rule Card -->
+  <rect x="786" y="474" width="426" height="92" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.3"/>
+  <text x="808" y="498" class="sans" font-size="12.5" font-weight="700" fill="#92400E">System Fallback Partitions (Not Date-Prunable)</text>
+  <text x="808" y="520" class="mono" font-size="11.5" fill="#78350F">__NULL__          → NULL partition column values</text>
+  <text x="808" y="540" class="mono" font-size="11.5" fill="#78350F">__UNPARTITIONED__ → &lt;1960, &gt;2159, or out-of-range</text>
+  <text x="808" y="558" class="sans" font-size="11" fill="#B45309">dryRun knows exact partition bytes; cluster pruning applies at runtime.</text>
+</svg>

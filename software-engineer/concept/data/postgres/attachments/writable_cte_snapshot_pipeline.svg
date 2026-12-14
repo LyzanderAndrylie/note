@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 518" width="1280" height="518">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="top-clip">
+      <rect x="40" y="108" width="1200" height="222" rx="12"/>
+    </clipPath>
+    <clipPath id="bot-clip">
+      <rect x="40" y="346" width="1200" height="148" rx="12"/>
+    </clipPath>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10B981"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="518" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="46" text-anchor="middle" class="sans" font-size="26" font-weight="700" fill="#0F172A">PostgreSQL Writable CTEs: Atomic Pipeline &amp; Shared Snapshot</text>
+  <rect x="280" y="60" width="720" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="80" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Chaining DELETE / UPDATE / INSERT in One Statement via RETURNING Under a Single MVCC Snapshot</text>
+
+  <!-- ==================== TOP CARD: ATOMIC PIPELINE ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="108" width="1200" height="222" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#top-clip)">
+    <rect x="40" y="108" width="1200" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="68" y="140" class="sans" font-size="17" font-weight="700" fill="#0F172A">Atomic Archiving Pipeline <tspan font-size="13" font-weight="400" fill="#64748B">— Single SQL statement, zero client round-trips</tspan></text>
+  <rect x="886" y="121" width="328" height="26" rx="13" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+  <text x="1050" y="138" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#3730A3">Shared Transaction &amp; MVCC Snapshot (T0)</text>
+
+  <!-- Shared Snapshot Outer Container -->
+  <rect x="68" y="160" width="1146" height="150" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,3"/>
+
+  <!-- Stage 1: CTE DELETE ... RETURNING -->
+  <rect x="88" y="180" width="346" height="110" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="261" y="204" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#B91C1C">1. Writable CTE (moved_rows)</text>
+  <text x="261" y="226" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">DELETE FROM user_notifications</text>
+  <text x="261" y="244" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">WHERE created_at &lt; NOW() - INTERVAL '90d'</text>
+  <rect x="114" y="256" width="294" height="24" rx="6" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="261" y="272" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#991B1B">RETURNING id, user_id, message, ...</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="434" y1="235" x2="508" y2="235" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <rect x="441" y="206" width="62" height="20" rx="6" fill="#EFF6FF"/>
+  <text x="472" y="220" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#1D4ED8">tuplestore</text>
+
+  <!-- Stage 2: Outer INSERT -->
+  <rect x="512" y="180" width="350" height="110" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="687" y="204" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">2. Outer Statement (Consumer)</text>
+  <text x="687" y="226" text-anchor="middle" class="mono" font-size="11" fill="#1D4ED8">INSERT INTO archived_notifications</text>
+  <text x="687" y="244" text-anchor="middle" class="mono" font-size="11" fill="#1D4ED8">SELECT id, user_id, message, NOW()</text>
+  <rect x="562" y="256" width="250" height="24" rx="6" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1"/>
+  <text x="687" y="272" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#1E40AF">FROM moved_rows;</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="862" y1="235" x2="928" y2="235" stroke="#10B981" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <rect x="868" y="206" width="54" height="20" rx="6" fill="#ECFDF5"/>
+  <text x="895" y="220" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#047857">atomic</text>
+
+  <!-- Stage 3: Outcome -->
+  <rect x="932" y="180" width="262" height="110" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="1063" y="207" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#065F46">3. Atomic Commit ✓</text>
+  <text x="1063" y="232" text-anchor="middle" class="sans" font-size="11.5" fill="#047857">• Both succeed or both roll back</text>
+  <text x="1063" y="253" text-anchor="middle" class="sans" font-size="11.5" fill="#047857">• Zero race window between steps</text>
+  <text x="1063" y="274" text-anchor="middle" class="sans" font-size="11.5" fill="#047857">• Returns summary count to client</text>
+
+  <!-- ==================== BOTTOM CARD: SNAPSHOT VISIBILITY RULE ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="346" width="1200" height="148" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#bot-clip)">
+    <rect x="40" y="346" width="1200" height="5" fill="#F59E0B"/>
+  </g>
+
+  <text x="68" y="378" class="sans" font-size="17" font-weight="700" fill="#0F172A">Critical Snapshot Visibility Rule <tspan font-size="13" font-weight="400" fill="#64748B">— All CTEs and the outer query see snapshot T0</tspan></text>
+
+  <!-- Left box: Anti-pattern -->
+  <rect x="68" y="394" width="560" height="82" rx="9" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.3"/>
+  <text x="88" y="418" class="sans" font-size="13" font-weight="700" fill="#B91C1C">✕  Trap: Re-querying the target table in the outer statement</text>
+  <text x="88" y="440" class="sans" font-size="11.5" fill="#991B1B">Running <tspan class="mono" font-size="11">SELECT * FROM user_notifications</tspan> in the outer query still sees</text>
+  <text x="88" y="460" class="sans" font-size="11.5" fill="#991B1B">pre-DELETE snapshot T0 — the CTE's table changes are invisible until statement end.</text>
+
+  <!-- Right box: Correct pattern -->
+  <rect x="646" y="394" width="568" height="82" rx="9" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.3"/>
+  <text x="666" y="418" class="sans" font-size="13" font-weight="700" fill="#065F46">✓  Rule: Always pass modified rows through RETURNING</text>
+  <text x="666" y="440" class="sans" font-size="11.5" fill="#047857">Read changes exclusively via the CTE alias (<tspan class="mono" font-size="11">FROM moved_rows</tspan>), and never</text>
+  <text x="666" y="460" class="sans" font-size="11.5" fill="#047857">modify the same target row in two sub-statements within one writable CTE query.</text>
+</svg>

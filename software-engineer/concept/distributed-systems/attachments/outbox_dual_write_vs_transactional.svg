@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" width="1280" height="620">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="left-clip"><rect x="40" y="114" width="585" height="474" rx="12"/></clipPath>
+    <clipPath id="right-clip"><rect x="655" y="114" width="585" height="474" rx="12"/></clipPath>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#EF4444"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10B981"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="620" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Dual-Write Failure Modes vs. Transactional Outbox</text>
+  <rect x="315" y="64" width="650" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Achieving Atomic DB State Updates &amp; Event Publishing Without Fragile 2PC / XA</text>
+
+  <!-- ==================== LEFT CARD: NAIVE DUAL-WRITE ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="585" height="474" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-clip)">
+    <rect x="40" y="114" width="585" height="5" fill="#EF4444"/>
+  </g>
+
+  <text x="68" y="152" class="sans" font-size="18" font-weight="700" fill="#0F172A">Naive Dual-Write (Anti-Pattern)</text>
+  <rect x="412" y="133" width="187" height="26" rx="13" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+  <text x="505.5" y="150" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#B91C1C">Partial Failure • Drift</text>
+
+  <!-- App Service -->
+  <rect x="68" y="198" width="154" height="92" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="145" y="226" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1E3A8A">Order Service</text>
+  <text x="145" y="248" text-anchor="middle" class="mono" font-size="10.5" fill="#334155">1. DB COMMIT</text>
+  <text x="145" y="266" text-anchor="middle" class="mono" font-size="10.5" fill="#334155">2. broker.Send()</text>
+
+  <!-- Two independent arrows -->
+  <line x1="222" y1="220" x2="328" y2="205" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="275" y="200" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#1D4ED8">Write #1</text>
+
+  <line x1="222" y1="268" x2="328" y2="285" stroke="#EF4444" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+  <text x="275" y="299" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#DC2626">Write #2</text>
+
+  <!-- Primary DB -->
+  <rect x="334" y="176" width="265" height="58" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="466.5" y="201" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">Primary Database (PostgreSQL)</text>
+  <text x="466.5" y="221" text-anchor="middle" class="mono" font-size="11" fill="#334155">INSERT INTO orders ...</text>
+
+  <!-- Message Broker -->
+  <rect x="334" y="254" width="265" height="58" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="466.5" y="279" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#B91C1C">Message Broker (Kafka / SQS)</text>
+  <text x="466.5" y="299" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">Publish OrderCreated event</text>
+
+  <!-- Two Failure Scenarios -->
+  <rect x="68" y="330" width="531" height="92" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="86" y="354" class="sans" font-size="13" font-weight="700" fill="#991B1B">✕  Scenario A: DB Commits, Broker Publish Fails</text>
+  <text x="86" y="376" class="sans" font-size="12" fill="#7F1D1D">Network drops or broker is down after DB commit succeeds.</text>
+  <text x="86" y="396" class="sans" font-size="12" font-weight="600" fill="#B91C1C">Impact: Event lost — inventory, billing &amp; emails never trigger.</text>
+  <text x="86" y="413" class="mono" font-size="10.5" fill="#991B1B">State Drift: DB = Order Exists | Downstream = Unknown</text>
+
+  <rect x="68" y="434" width="531" height="92" rx="10" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2"/>
+  <text x="86" y="458" class="sans" font-size="13" font-weight="700" fill="#9A3412">✕  Scenario B: Broker Publishes, DB Rolls Back</text>
+  <text x="86" y="480" class="sans" font-size="12" fill="#7C2D12">Event sent before commit (or publish-first), then DB transaction aborts.</text>
+  <text x="86" y="500" class="sans" font-size="12" font-weight="600" fill="#C2410C">Impact: Phantom event — card charged for nonexistent order.</text>
+  <text x="86" y="517" class="mono" font-size="10.5" fill="#9A3412">State Drift: DB = No Row | Downstream = Processed</text>
+
+  <!-- Bottom 2PC Note -->
+  <rect x="68" y="538" width="531" height="28" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="333.5" y="556" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#475569">Why not 2PC / XA? Lock contention, coordinator SPOF, unsupported by Kafka &amp; SQS</text>
+
+  <!-- ==================== RIGHT CARD: TRANSACTIONAL OUTBOX ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="655" y="114" width="585" height="474" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-clip)">
+    <rect x="655" y="114" width="585" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="683" y="152" class="sans" font-size="18" font-weight="700" fill="#0F172A">Transactional Outbox Pattern</text>
+  <rect x="1020" y="133" width="194" height="26" rx="13" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="1117" y="150" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#047857">Single ACID Commit</text>
+
+  <!-- App Service -->
+  <rect x="683" y="180" width="142" height="114" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="754" y="210" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">Order Service</text>
+  <text x="754" y="232" text-anchor="middle" class="sans" font-size="11.5" fill="#334155">Writes entity +</text>
+  <text x="754" y="248" text-anchor="middle" class="sans" font-size="11.5" fill="#334155">event in 1 tx</text>
+  <text x="754" y="274" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#047857">HTTP 201 Fast ✓</text>
+
+  <!-- Arrow App -> ACID Boundary -->
+  <line x1="825" y1="237" x2="862" y2="237" stroke="#10B981" stroke-width="2.4" marker-end="url(#arr-green)"/>
+  <text x="843" y="226" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#047857">1 Tx</text>
+
+  <!-- Single ACID DB Boundary -->
+  <rect x="868" y="176" width="346" height="134" rx="10" fill="#F0FDF4" stroke="#10B981" stroke-width="2"/>
+  <text x="1041" y="198" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#065F46">Primary Database — Single ACID Transaction</text>
+
+  <rect x="884" y="210" width="150" height="60" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
+  <text x="959" y="234" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#065F46">Business Table</text>
+  <text x="959" y="254" text-anchor="middle" class="mono" font-size="11" fill="#047857">orders</text>
+
+  <rect x="1048" y="210" width="150" height="60" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="1123" y="234" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#92400E">Outbox Table</text>
+  <text x="1123" y="254" text-anchor="middle" class="mono" font-size="11" fill="#B45309">outbox_events</text>
+
+  <text x="1041" y="295" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#047857">BEGIN ... INSERT both ... COMMIT (All-or-Nothing)</text>
+
+  <!-- Async Relay Arrow from Outbox Table -->
+  <line x1="1123" y1="310" x2="1123" y2="352" stroke="#7C3AED" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+  <rect x="960" y="319" width="154" height="22" rx="11" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1"/>
+  <text x="1037" y="334" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6D28D9">Async Poll or WAL CDC</text>
+
+  <!-- Async Pipeline Row -->
+  <rect x="1032" y="358" width="182" height="72" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.6"/>
+  <text x="1123" y="384" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#5B21B6">Outbox Relay</text>
+  <text x="1123" y="403" text-anchor="middle" class="sans" font-size="11" fill="#6D28D9">SKIP LOCKED Poller</text>
+  <text x="1123" y="418" text-anchor="middle" class="sans" font-size="11" fill="#6D28D9">or Debezium CDC</text>
+
+  <!-- Arrow Relay -> Broker -->
+  <line x1="1032" y1="394" x2="996" y2="394" stroke="#7C3AED" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+
+  <rect x="854" y="358" width="136" height="72" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="922" y="384" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#1E40AF">Broker</text>
+  <text x="922" y="403" text-anchor="middle" class="sans" font-size="11" fill="#334155">Kafka / RMQ</text>
+  <text x="922" y="418" text-anchor="middle" class="sans" font-size="11" fill="#334155">AWS SQS</text>
+
+  <!-- Arrow Broker -> Consumers -->
+  <line x1="854" y1="394" x2="818" y2="394" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+
+  <rect x="683" y="358" width="129" height="72" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="747.5" y="384" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#065F46">Consumers</text>
+  <text x="747.5" y="403" text-anchor="middle" class="sans" font-size="11" fill="#047857">Payment, Ship</text>
+  <text x="747.5" y="418" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#065F46">Idempotent ✓</text>
+
+  <!-- Guarantees Box -->
+  <rect x="683" y="450" width="531" height="116" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="701" y="476" class="sans" font-size="11.8" fill="#065F46">✓  <tspan font-weight="700">Strict Atomicity:</tspan> Business row &amp; outbox commit or roll back together</text>
+  <text x="701" y="502" class="sans" font-size="11.8" fill="#065F46">✓  <tspan font-weight="700">Zero Message Loss:</tspan> Events persist safely if broker or network is down</text>
+  <text x="701" y="528" class="sans" font-size="11.8" fill="#065F46">✓  <tspan font-weight="700">Decoupled Latency:</tspan> HTTP requests never block on external broker I/O</text>
+  <text x="701" y="554" class="sans" font-size="11.8" fill="#065F46">✓  <tspan font-weight="700">At-Least-Once:</tspan> Pair with idempotent consumer deduplication by UUID</text>
+</svg>

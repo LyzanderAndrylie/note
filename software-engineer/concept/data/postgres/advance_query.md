@@ -1,83 +1,63 @@
 # Advanced PostgreSQL Query Patterns & Techniques
 
-A production-grade technical reference and deep dive into advanced PostgreSQL query patterns: `DISTINCT ON`, `LATERAL` joins, Common Table Expressions (`WITH RECURSIVE` and Writable CTEs), conditional aggregations (`FILTER`), multidimensional rollups (`GROUPING SETS`, `ROLLUP`, `CUBE`), atomic upserts (`INSERT ... ON CONFLICT`), and query optimization mechanics.
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 13, 2026               |
+| Last Updated  | Dec 14, 2026               |
 
 ## References
 
-- [PostgreSQL Documentation: Queries - SELECT DISTINCT](https://www.postgresql.org/docs/current/queries-select-lists.html#QUERIES-DISTINCT): Syntax and semantics for DISTINCT and DISTINCT ON row deduplication.
-- [PostgreSQL Documentation: Queries - LATERAL Subqueries](https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-LATERAL): Correlated subquery evaluation and cross-join iterations.
-- [PostgreSQL Documentation: Queries - WITH Queries (Common Table Expressions)](https://www.postgresql.org/docs/current/queries-with.html): CTE definitions, recursive evaluation, and data-modifying statements.
-- [PostgreSQL Documentation: Aggregate Functions with FILTER Clause](https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-AGGREGATES): Selective row aggregation using conditional FILTER clauses.
-- [PostgreSQL Documentation: SQL INSERT - ON CONFLICT Clause](https://www.postgresql.org/docs/current/sql-insert.html#SQL-ON-CONFLICT): Atomic upsert and conflict arbitration mechanics.
-- [mvcc.md](./mvcc.md): Snapshot isolation, tuple visibility, and concurrency control underlying query execution.
-- [indexing.md](./indexing.md): PostgreSQL index access methods, composite ESR column ordering, and specialized index patterns.
-- [explain_analyze.md](./explain_analyze.md): Diagnosing query plans with `EXPLAIN (ANALYZE, BUFFERS)`, scan/join algorithms, and index pitfalls.
+- [PostgreSQL Official Documentation: SELECT DISTINCT & DISTINCT ON](https://www.postgresql.org/docs/current/queries-select-lists.html#QUERIES-DISTINCT): Syntax and leading `ORDER BY` rules for row deduplication
+- [PostgreSQL Official Documentation: LATERAL Subqueries](https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-LATERAL): Correlated `FROM`-clause subqueries and set-returning functions
+- [PostgreSQL Official Documentation: WITH Queries (Common Table Expressions)](https://www.postgresql.org/docs/current/queries-with.html): CTE materialization/inlining (PG 12+), `WITH RECURSIVE`, `SEARCH`/`CYCLE` (PG 14+), and data-modifying CTEs
+- [PostgreSQL Official Documentation: Aggregate Expressions (`FILTER`)](https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-AGGREGATES): Conditional aggregation with `FILTER (WHERE ...)`
+- [PostgreSQL Official Documentation: GROUPING SETS, CUBE, and ROLLUP](https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-GROUPING-SETS): Multidimensional aggregation and the `GROUPING()` helper
+- [PostgreSQL Official Documentation: INSERT — ON CONFLICT](https://www.postgresql.org/docs/current/sql-insert.html#SQL-ON-CONFLICT): Atomic upserts, `EXCLUDED`, partial index arbiters, and conditional updates
+- [mvcc.md](./mvcc.md): Snapshot isolation, tuple visibility, and concurrency control underlying CTE and upsert execution
+- [indexing.md](./indexing.md): Composite B-Tree ESR column ordering, partial unique indexes, and SARGable predicates
+- [explain_analyze.md](./explain_analyze.md): Diagnosing `CTE Scan`, `Sort`, `Unique`, and index-backed `LATERAL` plans
+- [window_function.md](./window_function.md): Window function mechanics (`ROW_NUMBER()`, PG 15+ `RunCondition`) compared with `DISTINCT ON` and `LATERAL`
+- [json.md](./json.md): Unnesting JSONB arrays via `CROSS JOIN LATERAL` and `jsonb_to_recordset()`
+- [array.md](./array.md): Native array unnesting (`unnest() WITH ORDINALITY`) and `= ANY(path)` cycle detection
+- [lock.md](./lock.md): `FOR UPDATE SKIP LOCKED` row-level locking semantics for concurrent worker queues
 
----
+## Description
 
-## 1. High-Level Taxonomy of Advanced PostgreSQL Querying
+PostgreSQL extends standard ANSI SQL with high-leverage relational primitives—**`DISTINCT ON`**, **`LATERAL` joins**, **CTEs (`MATERIALIZED`, `WITH RECURSIVE`, Writable CTEs)**, **`FILTER (WHERE ...)`**, **multidimensional rollups**, and **`INSERT ... ON CONFLICT`**. These patterns eliminate procedural looping, multiple network round-trips, and heavy application-side post-processing while letting the query planner exploit indexes and single-pass execution.
 
-Modern PostgreSQL extends standard ANSI SQL with powerful relational primitives that eliminate the need for procedural looping, multiple round-trips, or heavy application-side data manipulation.
+## Concepts
+
+### 1. High-Level Taxonomy of Advanced PostgreSQL Querying
+
+Each pattern targets a distinct class of relational problems—deduplication, correlated per-row iteration, recursive graph traversal, atomic multi-table writes, single-scan pivots, and race-free upserts:
 
 ![advance_query_taxonomy.svg](./attachments/advance_query_taxonomy.svg)
 
 ---
 
-## 2. `DISTINCT ON`: Fast Deduplication & First-Per-Group
+### 2. `DISTINCT ON`: Fast First-Per-Group Deduplication ($N = 1$)
 
-### 2.1 The Problem Statement
+Retrieves the single "most recent", "highest", or "first encountered" row per entity without self-joins or nested window-function subqueries.
 
-In relational databases, a frequent business requirement is to fetch the **"most recent"**, **"highest value"**, or **"first encountered"** record for each entity (e.g., the latest status update per user, or the most recent sensor reading per device).
+- **Mandatory `ORDER BY` Prefix Rule**: Expressions inside `DISTINCT ON (...)` **must match the leftmost expressions** of `ORDER BY` (otherwise PostgreSQL throws `ERROR: SELECT DISTINCT ON expressions must match initial ORDER BY expressions`).
+- **Execution**: PostgreSQL walks rows in `ORDER BY` order through a `Unique` node—emitting the first row for each new group key and discarding subsequent rows sharing that key.
+- **Indexing**: Match the `ORDER BY` with a composite B-Tree index `(customer_id, order_date DESC)` so PostgreSQL streams an `Index Scan` / `Index-Only Scan` in `O(N)` time with zero temporary `Sort` buffers.
+- **Comparison vs. Window Function**: `DISTINCT ON` eliminates the nested derived table and `WindowAgg` ranking overhead; however, both `DISTINCT ON` (`Unique`) and `ROW_NUMBER() ... WHERE rn = 1` (with PG 15+ `RunCondition`) still scan every row in the group rather than skipping ahead in the index (for low-cardinality groups with millions of rows each, use `LATERAL`; see Concept 9).
+- **Hard Limit**: Supports strictly **$N = 1$** row per group. For Top-2, Top-3, or Top-$N$, use `LATERAL` or window functions (see [window_function.md](./window_function.md)).
 
-Standard SQL approaches typically require:
-
-1. A self-join with an aggregated subquery (`WHERE created_at = (SELECT MAX(created_at) ...)`).
-2. A window function (`ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY created_at DESC)`) wrapped in an outer query with `WHERE row_num = 1`.
-
-PostgreSQL provides a proprietary, highly optimized construct: **`DISTINCT ON (expression [, ...])`**.
-
----
-
-### 2.2 Syntax & Mandatory Sorting Rules
-
-```sql
-SELECT DISTINCT ON (group_column [, ...])
-       group_column, sort_column, other_columns
-FROM table_name
-ORDER BY group_column [ASC|DESC], sort_column [ASC|DESC];
-```
-
-> [!IMPORTANT]
-> **The `ORDER BY` Prefix Rule**:
-> The expressions specified in `DISTINCT ON (...)` **must match the leftmost expressions** in the query's `ORDER BY` clause.
->
-> PostgreSQL processes rows in the sorted order specified by `ORDER BY`. As it iterates through rows, it compares the `DISTINCT ON` keys against the previous row:
->
-> - If the key is new: the row is kept and emitted to the result set.
-> - If the key matches the previous row: the row is discarded.
->
-> Without matching leading `ORDER BY` expressions, PostgreSQL throws an error (`ERROR: SELECT DISTINCT ON expressions must match initial ORDER BY expressions`).
-
----
-
-### 2.3 Execution Mechanics
+#### Interaction
 
 ```mermaid
 flowchart TD
     Scan["Table Scan or Pre-Sorted Index Scan"] --> Sort["Sort Rows by (group_key ASC, sort_key DESC)"]
     Sort --> UniqueFilter{"Unique Operator:<br/>Has group_key changed?"}
-    UniqueFilter -- Yes (First Row of Group) --> Emit["Emit Tuple to Result Set"]
-    UniqueFilter -- No (Subsequent Rows) --> Discard["Discard Tuple"]
+    UniqueFilter -->|"Yes (First Row of Group)"| Emit["Emit Tuple to Result Set"]
+    UniqueFilter -->|"No (Subsequent Rows)"| Discard["Discard Tuple"]
     Emit --> Next["Advance to Next Row"]
     Discard --> Next
     Next --> UniqueFilter
 ```
-
----
-
-### 2.4 Concrete Production Example: Latest Order per Customer
-
-Consider an e-commerce database tracking orders:
 
 ```sql
 CREATE TABLE customer_orders (
@@ -87,24 +67,12 @@ CREATE TABLE customer_orders (
     total_amount NUMERIC(10, 2) NOT NULL,
     order_status VARCHAR(30) NOT NULL
 );
-```
 
-> [!NOTE]
-> **`GENERATED ALWAYS AS IDENTITY`**:
->
-> - **`GENERATED ... AS IDENTITY`**: Marks the column as an identity column backed by an implicit sequence generator. Unlike legacy `SERIAL`, the sequence is strictly owned by the table and dropped automatically when the column/table is dropped.
-> - **`ALWAYS`**: Controls the enforcement strictness for user inserts. The database engine will always generate the value; an attempt to manually provide a value in an `INSERT` statement (e.g., `INSERT INTO customer_orders (order_id, ...) VALUES (10, ...)`) raises an error:
->   ```text
->   ERROR: cannot insert a non-DEFAULT value into column "order_id"
->   DETAIL: Column "order_id" is an identity column defined as GENERATED ALWAYS.
->   HINT: Use OVERRIDING SYSTEM VALUE to override.
->   ```
->   _(To force a value, the client must explicitly specify `OVERRIDING SYSTEM VALUE`)_.
-> - **Alternative (`BY DEFAULT`)**: If defined as `GENERATED BY DEFAULT AS IDENTITY`, Postgres only generates a value if the insert statement omits the column or passes `DEFAULT`. If a manual value is supplied, Postgres accepts it without error. `ALWAYS` is preferred when you want to prevent manual ID pollution and sequence desynchronization.
+-- Index eliminating the Sort node:
+CREATE INDEX idx_customer_orders_cust_date
+ON customer_orders (customer_id, order_date DESC);
 
-To retrieve the single latest order for each customer:
-
-```sql
+-- Single latest order per customer:
 SELECT DISTINCT ON (customer_id)
        customer_id,
        order_id,
@@ -113,12 +81,8 @@ SELECT DISTINCT ON (customer_id)
        order_status
 FROM customer_orders
 ORDER BY customer_id, order_date DESC;
-```
 
-#### Comparison: `DISTINCT ON` vs Window Function
-
-```sql
--- Alternative using standard Window Function
+-- Equivalent standard SQL using a Window Function:
 SELECT customer_id, order_id, order_date, total_amount, order_status
 FROM (
     SELECT customer_id, order_id, order_date, total_amount, order_status,
@@ -128,35 +92,25 @@ FROM (
 WHERE rn = 1;
 ```
 
-- **Readability**: `DISTINCT ON` eliminates the nested derived table.
-- **Planner Optimization**: With `DISTINCT ON`, PostgreSQL can stop scanning a group as soon as the first matching tuple is found if supported by an index scan, whereas a window function may compute rank numbers for every row in the partition before filtering.
+> [!NOTE]
+> **`GENERATED ALWAYS AS IDENTITY` vs. `BY DEFAULT` vs. `SERIAL`**:
+>
+> - `GENERATED ... AS IDENTITY` creates a SQL-standard identity column backed by an implicit sequence strictly owned by and dropped with the column/table (unlike legacy `SERIAL`).
+> - **`ALWAYS`** rejects manual ID inserts (`ERROR: cannot insert a non-DEFAULT value into column "order_id"`) unless explicitly bypassed with `OVERRIDING SYSTEM VALUE`, preventing accidental ID pollution and sequence desynchronization.
+> - **`BY DEFAULT`** generates an ID only when omitted or passed `DEFAULT`, accepting manual values without error.
 
 ---
 
-### 2.5 Indexing Strategy for `DISTINCT ON`
+### 3. `LATERAL` Joins: Correlated Subqueries in the `FROM` Clause
 
-To prevent an expensive in-memory or on-disk sort node (`Sort Method: quicksort / external merge`), create a composite B-Tree index matching the `ORDER BY` clause exactly:
+Standard SQL forbids a `FROM`-clause subquery from referencing columns of preceding sibling tables. **`LATERAL`** (PostgreSQL 9.3+) lifts that restriction, acting like a parameterized **`for-each` loop**:
 
-```sql
-CREATE INDEX idx_customer_orders_cust_date
-ON customer_orders (customer_id, order_date DESC);
-```
+$$\text{For every row } r \in \text{OuterTable}, \text{ execute } \text{Subquery}(r.\text{column})$$
 
-With this index, PostgreSQL performs an **Index Scan** or **Index Only Scan**, walking the B-Tree in pre-sorted order and evaluating the `Unique` filter in $O(N)$ streaming time with zero temporary sort buffers.
+- **`CROSS JOIN LATERAL`** (Inner behavior): Drops outer rows when the lateral subquery returns 0 rows (equivalent to `JOIN LATERAL (...) ON true` without the `ON true` boilerplate).
+- **`LEFT JOIN LATERAL ... ON true`** (Left outer behavior): Preserves outer rows when the lateral subquery returns 0 rows, filling lateral columns with `NULL` (`ON true` is required because SQL `LEFT JOIN` mandates a join predicate even when correlation lives inside the subquery).
 
-> [!WARNING]
-> **Limitation of `DISTINCT ON`**:
-> `DISTINCT ON` only retrieves **exactly 1 row** per group ($N=1$). If your business requirement requires fetching the Top-2, Top-3, or Top-$N$ records per group, `DISTINCT ON` cannot be used; you must use a `LATERAL` join or a window function.
-
----
-
-## 3. `LATERAL` Joins: Correlated Subqueries in the `FROM` Clause
-
-### 3.1 The Concept & Mental Model
-
-In standard SQL, subqueries in the `FROM` clause are evaluated independently. A subquery in `FROM` cannot reference columns provided by sibling tables appearing before it in the `FROM` list.
-
-The **`LATERAL`** keyword (introduced in PostgreSQL 9.3) changes this fundamental rule. It allows a subquery or set-returning function in the `FROM` clause to access column values from preceding tables.
+#### Interaction
 
 ```mermaid
 sequenceDiagram
@@ -173,27 +127,9 @@ sequenceDiagram
     Lateral->>Result: Emits matching child rows for 102
 ```
 
-**The Mental Model**: A `LATERAL` join acts like a parameterized **`for-each` loop** executed by the query planner:
-$$\text{For every row } r \in \text{OuterTable}, \text{ execute } \text{Subquery}(r.\text{column})$$
+#### a. Pattern 1: Index-Backed Top-N Per Group
 
----
-
-### 3.2 Join Variants: `CROSS JOIN LATERAL` vs `LEFT JOIN LATERAL`
-
-1. **`CROSS JOIN LATERAL` (Inner Join Behavior)**:
-   If the lateral subquery returns **0 rows** for a given outer row, the outer row is excluded from the final result set.
-2. **`LEFT JOIN LATERAL ... ON true` (Left Outer Join Behavior)**:
-   If the lateral subquery returns **0 rows**, the outer row is preserved, and all columns of the lateral subquery evaluate to `NULL`.
-
-> [!NOTE]
-> **Why `ON true`?**
-> SQL syntax requires an `ON` (or `USING`) condition for `JOIN` and `LEFT JOIN`, even when the correlation filter lives inside the `LATERAL` subquery. `CROSS JOIN LATERAL (...)` is semantically and planner-equivalent to `JOIN LATERAL (...) ON true` (`INNER JOIN LATERAL (...) ON true`)—both drop unmatched outer rows, and `CROSS JOIN LATERAL` is generally preferred simply to avoid the `ON true` boilerplate.
-
----
-
-### 3.3 Production Pattern 1: High-Performance Top-N Per Group
-
-Suppose we want to find the **top 3 latest orders for every customer**.
+With an index on `orders(customer_id, order_date DESC)`, `LATERAL ... LIMIT 3` stops after reading **3 index entries per customer** ($500 \times 3 = 1{,}500$ index entries instead of scanning/sorting a 10M-row `orders` table under a window function):
 
 ```sql
 SELECT c.id AS customer_id,
@@ -213,73 +149,32 @@ CROSS JOIN LATERAL (
 ) recent_orders;
 ```
 
-**Example `customers` Table:**
-
-| `id` | `name`  |
-| ---- | ------- |
-| `1`  | `Alice` |
-| `2`  | `Bob`   |
-| `3`  | `Carol` |
-
-**Example `orders` Table:**
-
-| `order_id` | `customer_id` | `order_date` | `total_amount` |
-| ---------- | ------------- | ------------ | -------------- |
-| `101`      | `1`           | `2026-11-01` | `25.00`        |
-| `102`      | `1`           | `2026-11-03` | `40.00`        |
-| `103`      | `1`           | `2026-11-05` | `15.50`        |
-| `104`      | `1`           | `2026-11-08` | `90.00`        |
-| `201`      | `2`           | `2026-11-02` | `60.00`        |
-| `202`      | `2`           | `2026-11-06` | `12.00`        |
-
-**Result Table:**
+**Input `customers`** (`1: Alice`, `2: Bob`, `3: Carol`) and **`orders`** (`101..104` for Alice on Nov 1/3/5/8; `201..202` for Bob on Nov 2/6):
 
 | `customer_id` | `customer_name` | `order_id` | `order_date` | `total_amount` |
-| ------------- | --------------- | ---------- | ------------ | -------------- |
+| :------------ | :-------------- | :--------- | :----------- | :------------- |
 | `1`           | `Alice`         | `104`      | `2026-11-08` | `90.00`        |
 | `1`           | `Alice`         | `103`      | `2026-11-05` | `15.50`        |
 | `1`           | `Alice`         | `102`      | `2026-11-03` | `40.00`        |
 | `2`           | `Bob`           | `202`      | `2026-11-06` | `12.00`        |
 | `2`           | `Bob`           | `201`      | `2026-11-02` | `60.00`        |
 
-_(Notice `order_id = 101` is dropped by `LIMIT 3` for Alice, and `Carol` (`id = 3`) is excluded because `CROSS JOIN LATERAL` drops outer rows with 0 matching orders—use `LEFT JOIN LATERAL ... ON true` if you want Carol included with `NULL` order columns.)_
+_(Order `101` is dropped by `LIMIT 3` for Alice; `Carol` (`id = 3`) is excluded because `CROSS JOIN LATERAL` drops unmatched rows—switch to `LEFT JOIN LATERAL ... ON true` to retain Carol with `NULL` order columns.)_
 
-#### Why `LATERAL` Beats Window Functions for High-Volume Tables
+#### b. Pattern 2: Reusing Computed Expressions Without Repeated Math
 
-- **Window Function Approach**: `ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC)` forces PostgreSQL to scan **every single row in the entire `orders` table** (e.g., 10,000,000 rows), sort or partition them all, and then filter `WHERE rn <= 3`.
-- **`LATERAL` Approach**: With an index on `orders(customer_id, order_date DESC)`, PostgreSQL executes an **Index Scan with a hard stop of 3 rows** per customer. If you have 500 customers, PostgreSQL only reads $500 \times 3 = 1,500$ index entries from disk/cache, completing in milliseconds.
-
----
-
-### 3.4 Production Pattern 2: Reusing Computed Expressions (No Repeated Math)
-
-Standard SQL forbids referencing a calculated column alias within the same `SELECT` clause or `WHERE` clause without retyping the entire calculation or wrapping the query in another subquery.
-
-> [!WARNING]
-> **Invalid Standard SQL (Column Alias Scope)**
-> Because `WHERE` is evaluated before `SELECT` and `SELECT` expressions are evaluated independently, referencing an alias in either place fails:
->
-> ```sql
-> -- INVALID: Referencing column aliases in the same SELECT and in WHERE
-> SELECT p.id,
->        p.product_name,
->        (p.retail_price - p.cost_price) AS markup,
->        (p.retail_price * 0.10) AS tax_amount,
->        (p.retail_price + tax_amount) AS final_price  -- ERROR: column "tax_amount" does not exist
-> FROM products p
-> WHERE markup > 15.00;                                -- ERROR: column "markup" does not exist
-> ```
-
-`CROSS JOIN LATERAL (VALUES (...))` cleanly solves this:
+Standard SQL forbids referencing a `SELECT` column alias in sibling `SELECT` expressions or in `WHERE` (`ERROR: column "markup" does not exist`). `CROSS JOIN LATERAL (SELECT ...)` (or `(VALUES (...)) AS calc(...)`) computes derived values once for reuse across `SELECT`, `WHERE`, and `ORDER BY`:
 
 ```sql
-SELECT p.id,
-       p.product_name,
-       p.cost_price,
-       p.retail_price,
-       calc.markup,
-       calc.tax_amount,
-       calc.final_price
+-- INVALID in standard SQL:
+-- SELECT (p.retail_price - p.cost_price) AS markup,
+--        (p.retail_price * 0.10) AS tax_amount,
+--        (p.retail_price + tax_amount) AS final_price  -- ERROR: column "tax_amount" does not exist
+-- FROM products p WHERE markup > 15.00;                -- ERROR: column "markup" does not exist
+
+-- CLEAN with LATERAL:
+SELECT p.id, p.product_name, p.cost_price, p.retail_price,
+       calc.markup, calc.tax_amount, calc.final_price
 FROM products p
 CROSS JOIN LATERAL (
     SELECT (p.retail_price - p.cost_price) AS markup,
@@ -290,100 +185,49 @@ WHERE calc.markup > 15.00
 ORDER BY calc.final_price DESC;
 ```
 
----
+#### c. Pattern 3: Unnesting Arrays (`WITH ORDINALITY`) & JSONB Recordsets
 
-### 3.5 Production Pattern 3: Set-Returning Functions & JSONB Unnesting with `WITH ORDINALITY`
-
-`LATERAL` is implicitly invoked when expanding arrays or JSON structures per row. Pairing this with `WITH ORDINALITY` preserves array indices:
+Set-returning functions in `FROM` implicitly support `LATERAL`. Add `WITH ORDINALITY` to attach 1-based element positions (see [array.md](./array.md) and [json.md](./json.md)):
 
 ```sql
-CREATE TABLE articles (
-    article_id INT PRIMARY KEY,
-    title TEXT NOT NULL,
-    tags TEXT[] NOT NULL
-);
-
--- Flatten tags while preserving the 1-based element position
-SELECT a.article_id,
-       a.title,
-       t.tag_name,
-       t.tag_position
+-- 1. Flatten TEXT[] while keeping 1-based tag_position
+SELECT a.article_id, a.title, t.tag_name, t.tag_position
 FROM articles a
 CROSS JOIN LATERAL unnest(a.tags) WITH ORDINALITY AS t(tag_name, tag_position);
-```
+-- Example: article 1 tags '{"postgres","btree","performance"}' -> rows with positions 1, 2, 3
 
-**Example `articles` Table:**
-
-| `article_id` | `title`               | `tags`                                 |
-| ------------ | --------------------- | -------------------------------------- |
-| `1`          | `PostgreSQL Indexing` | `{"postgres", "btree", "performance"}` |
-| `2`          | `Go Concurrency`      | `{"go", "goroutines"}`                 |
-
-**Result Table:**
-
-| `article_id` | `title`               | `tag_name`    | `tag_position` |
-| ------------ | --------------------- | ------------- | -------------- |
-| `1`          | `PostgreSQL Indexing` | `postgres`    | `1`            |
-| `1`          | `PostgreSQL Indexing` | `btree`       | `2`            |
-| `1`          | `PostgreSQL Indexing` | `performance` | `3`            |
-| `2`          | `Go Concurrency`      | `go`          | `1`            |
-| `2`          | `Go Concurrency`      | `goroutines`  | `2`            |
-
-#### Unpacking JSONB Arrays to Relational Columns
-
-```sql
-CREATE TABLE webhook_events (
-    id BIGINT PRIMARY KEY,
-    payload JSONB NOT NULL
-);
-
--- Payload contains: {"items": [{"sku": "A1", "qty": 2}, {"sku": "B2", "qty": 5}]}
-SELECT e.id AS event_id,
-       item.sku,
-       item.qty
+-- 2. Unpack JSONB arrays into strongly-typed columns
+SELECT e.id AS event_id, item.sku, item.qty
 FROM webhook_events e
 CROSS JOIN LATERAL jsonb_to_recordset(e.payload->'items') AS item(sku TEXT, qty INT);
+-- Example: id 101 payload '{"items":[{"sku":"A1","qty":2},{"sku":"B2","qty":5}]}' -> 2 rows (A1/2, B2/5)
 ```
 
-**Example `webhook_events` Table:**
-
-| `id`  | `payload`                                                       |
-| ----- | --------------------------------------------------------------- |
-| `101` | `{"items": [{"sku": "A1", "qty": 2}, {"sku": "B2", "qty": 5}]}` |
-| `102` | `{"items": [{"sku": "C3", "qty": 1}]}`                          |
-
-**Result Table:**
-
-| `event_id` | `sku` | `qty` |
-| ---------- | ----- | ----- |
-| `101`      | `A1`  | `2`   |
-| `101`      | `B2`  | `5`   |
-| `102`      | `C3`  | `1`   |
-
 ---
 
-## 4. Common Table Expressions (CTEs) & `WITH RECURSIVE`
+### 4. Common Table Expressions (CTEs), Volatility & `WITH RECURSIVE`
 
-Common Table Expressions (CTEs) define temporary named result sets that exist only within the scope of a single query.
+CTEs define temporary named result sets scoped to a single query—supporting planner inlining/materialization hints, recursive graph traversal, and calendar spines.
 
----
+#### a. CTE Inlining vs. `AS MATERIALIZED` (PostgreSQL 12+) & Function Volatility
 
-### 4.1 Modern CTE Inlining vs `AS MATERIALIZED` (Postgres 12+)
+Prior to PostgreSQL 12, every CTE acted as an optimization fence (`CTE Scan`), materializing results before outer filters ran. Starting in **PostgreSQL 12**, a CTE is **inlined by default** (allowing outer `WHERE` predicates to push down to base-table indexes) when all four conditions hold:
 
-> [!NOTE]
-> **The PostgreSQL 12 Planner Revolution**:
-> Prior to PostgreSQL 12, CTEs acted as strict **optimization fences**. PostgreSQL always fully computed and materialized the CTE into a temporary in-memory/disk buffer before executing the outer query.
->
-> In **PostgreSQL 12 and newer**, CTEs are **inlined** by default into the main query if:
->
-> 1. They do not contain volatile functions (e.g., `random()`, `clock_timestamp()`).
-> 2. They do not contain data-modifying statements (`INSERT`, `UPDATE`, `DELETE`).
-> 3. They are referenced only once in the outer query.
+1. It is **non-recursive** (`WITH`, not `WITH RECURSIVE`).
+2. It contains **no volatile functions** (`random()`, `clock_timestamp()`, `nextval()`, `gen_random_uuid()`).
+3. It contains **no data-modifying statements** (`INSERT`, `UPDATE`, `DELETE`).
+4. It is **referenced only once** in the outer query.
 
-You can explicitly control the planner's materialization strategy:
+| Volatility                 | Guarantee                                                                      | Examples                                                          | Planner Behavior                                                            |
+| :------------------------- | :----------------------------------------------------------------------------- | :---------------------------------------------------------------- | :-------------------------------------------------------------------------- |
+| **`IMMUTABLE`**            | Same inputs always return the same output forever; no side effects.            | `lower()`, `abs()`, `length()`                                    | Constant-folded at plan time; allowed in expression indexes.                |
+| **`STABLE`**               | Same inputs return the same output within one statement/scan; no side effects. | `now()`, `current_timestamp`, `current_date`                      | Safe to evaluate once per scan and use in index scans (`WHERE ts > now()`). |
+| **`VOLATILE`** _(default)_ | Output may change per call or cause side effects.                              | `random()`, `clock_timestamp()`, `nextval()`, `gen_random_uuid()` | Re-evaluated per row; blocks constant-folding and automatic CTE inlining.   |
+
+_(Note: `now()` is `STABLE`—returns transaction start time—while `clock_timestamp()` is `VOLATILE`—advances mid-query. Materializing a CTE with `random()` prevents referencing `score` in both `SELECT` and `WHERE` from calling `random()` twice per row.)_
 
 ```sql
--- 1. Force materialization (acts as an optimization fence, prevents multiple executions)
+-- 1. Force materialization (optimization fence; avoids repeated expensive aggregation)
 WITH expensive_calculation AS MATERIALIZED (
     SELECT department_id, AVG(salary) AS avg_sal
     FROM employees
@@ -391,106 +235,28 @@ WITH expensive_calculation AS MATERIALIZED (
 )
 SELECT * FROM expensive_calculation WHERE avg_sal > 80000;
 
--- 2. Force inlining (allows outer WHERE predicates to push down into the CTE)
+-- 2. Force inlining (pushes outer WHERE user_id = 42 down to base-table index)
 WITH raw_events AS NOT MATERIALIZED (
     SELECT * FROM application_logs
 )
 SELECT * FROM raw_events WHERE user_id = 42;
-```
 
-#### What CTE Inlining Looks Like Under the Hood
+-- EXPLAIN contrast:
+-- Materialized: CTE Scan on raw_events (Filter: user_id = 42) -> Seq Scan on application_logs
+-- Inlined:      Index Scan using idx_application_logs_user_id (Index Cond: user_id = 42)
 
-When PostgreSQL inlines `raw_events`, the planner removes the CTE boundary, folds it into the outer query as a subquery, and flattens it so predicates push down to the base table:
-
-```sql
--- 1. Conceptually folded into an inline subquery
-SELECT *
-FROM (SELECT * FROM application_logs) AS raw_events
-WHERE user_id = 42;
-
--- 2. Flattened so the outer WHERE predicate pushes down
-SELECT *
-FROM application_logs
-WHERE user_id = 42;
-```
-
-In `EXPLAIN`, the difference is whether a `CTE Scan` fence appears:
-
-```text
--- Materialized (AS MATERIALIZED / Pre-PG 12): scans & buffers everything first
-CTE Scan on raw_events
-  Filter: (user_id = 42)
-  CTE raw_events
-    ->  Seq Scan on application_logs
-
--- Inlined (NOT MATERIALIZED / PG 12+ default): pushes predicate to the index
-Index Scan using idx_application_logs_user_id on application_logs
-  Index Cond: (user_id = 42)
-```
-
-#### Function Volatility & Why `VOLATILE` Blocks Inlining
-
-In PostgreSQL, a **volatile function** (`VOLATILE`) is a function that can return different results on every single call—even within the same query and with the exact same arguments—or cause side effects (such as modifying database state).
-
-| Volatility                 | Guarantee                                                                            | Examples                                                          | Planner Behavior                                                            |
-| :------------------------- | :----------------------------------------------------------------------------------- | :---------------------------------------------------------------- | :-------------------------------------------------------------------------- |
-| **`IMMUTABLE`**            | Same inputs always produce the same output forever; no side effects.                 | `lower()`, `abs()`, `length()`                                    | Can be constant-folded at plan time and used in expression indexes.         |
-| **`STABLE`**               | Same inputs produce the same output within a single statement/scan; no side effects. | `now()`, `current_timestamp`, `current_date`                      | Safe to evaluate once per scan and use in index scans (`WHERE ts > now()`). |
-| **`VOLATILE`** _(default)_ | Output may change on every call or cause side effects.                               | `random()`, `clock_timestamp()`, `nextval()`, `gen_random_uuid()` | Re-evaluated per row; blocks constant-folding and automatic CTE inlining.   |
-
-_(Note: `now()` is `STABLE` because it returns the transaction start timestamp, whereas `clock_timestamp()` is `VOLATILE` because it advances mid-query.)_
-
-If a CTE containing a volatile function were inlined, referencing that column in both `SELECT` and `WHERE` could evaluate the function twice per row—causing mismatched values or double side effects:
-
-```sql
--- Materialized by default so random() is evaluated once per row
+-- 3. Volatile function CTE: materialized by default so random() runs once per row
 WITH sampled AS (
-    SELECT id, random() AS score
-    FROM users
+    SELECT id, random() AS score FROM users
 )
-SELECT score
-FROM sampled
-WHERE score < 0.1;
+SELECT score FROM sampled WHERE score < 0.1;
 ```
 
----
+#### b. `WITH RECURSIVE`: Execution Loop & Hierarchy Traversal
 
-### 4.2 `WITH RECURSIVE`: Anatomy & Execution Loop
+A recursive CTE pairs a **Non-Recursive Anchor Term**, `UNION ALL` (preferred over `UNION` to avoid deduplication overhead), and a **Recursive Term** referencing the CTE itself. Internally, PostgreSQL drives three buffers: **Working Table (`WT`)** (current frontier only), **Intermediate Table (`IT`)** (newly matched rows), and **Result Table (`RT`)** (cumulative final output).
 
-Recursive CTEs are used to query hierarchical data (organizational charts, category trees, graphs) and generate dynamic sequences.
-
-A recursive CTE consists of three components:
-
-1. **Non-Recursive Term (Anchor Query)**: The base dataset that seeds the recursion.
-2. **`UNION` or `UNION ALL`**: `UNION ALL` is strongly preferred for performance because it avoids duplicate elimination passes.
-3. **Recursive Term**: A query referencing the CTE itself, evaluating against the working table produced by the previous step.
-
-```mermaid
-flowchart TD
-    Start["Execute Anchor Term (Non-Recursive)"] --> Init["Populate Working Table (WT) & Result Table (RT)"]
-    Init --> CheckWT{"Is Working Table Empty?"}
-    CheckWT -- Yes --> Finish["Return Final Result Table (RT)"]
-    CheckWT -- No --> Recurse["Execute Recursive Term using WT as input"]
-    Recurse --> NewRows["Generate Intermediate Table (IT)"]
-    NewRows --> Append["Append IT to RT"]
-    Append --> Swap["Replace WT with IT"]
-    Swap --> CheckWT
-```
-
-> [!NOTE]
-> **Why `WT` and `RT` Start Identical, Then Diverge**:
-> Right after the anchor (non-recursive) term executes, `WT` and `RT` contain the **exact same initial rows** (already deduplicated if using `UNION` instead of `UNION ALL`), stored in two separate buffers:
->
-> - **`RT` (Result Table)** is **cumulative** — each iteration appends `IT` (`Anchor + IT₁ + IT₂ + ...`), and `RT` is returned at the end.
-> - **`WT` (Working Table)** is **the current frontier only** — each iteration replaces `WT` with `IT` so the recursive term only expands newly discovered rows rather than re-processing all of `RT`.
->
-> _(With `UNION` instead of `UNION ALL`, any row in `IT` that already exists in `RT` is discarded before appending to `RT` and replacing `WT`.)_
-
----
-
-### 4.3 Production Example 1: Traversing an Organizational Hierarchy
-
-Given an adjacency list representing an employee org chart:
+![recursive_cte_execution_loop.svg](./attachments/recursive_cte_execution_loop.svg)
 
 ```sql
 CREATE TABLE employees (
@@ -500,147 +266,78 @@ CREATE TABLE employees (
     title VARCHAR(100) NOT NULL
 );
 
--- Find the entire management chain above employee 105, plus reporting depth
+-- Walk up the management chain above employee 105 with depth and cycle guard
 WITH RECURSIVE management_chain AS (
-    -- Anchor Member: find the target employee
+    -- Anchor Member
     SELECT employee_id, name, manager_id, title, 1 AS depth, ARRAY[employee_id] AS path
     FROM employees
     WHERE employee_id = 105
 
     UNION ALL
 
-    -- Recursive Member: walk up to the manager
+    -- Recursive Member (JOIN reads WT = previous step's frontier only)
     SELECT m.employee_id, m.name, m.manager_id, m.title, mc.depth + 1, mc.path || m.employee_id
     FROM employees m
     JOIN management_chain mc ON m.employee_id = mc.manager_id
-    -- Cycle prevention: stop if manager was already visited
-    WHERE NOT (m.employee_id = ANY(mc.path))
+    WHERE NOT (m.employee_id = ANY(mc.path)) -- Cycle prevention
 )
 SELECT depth, name, title, path
 FROM management_chain
 ORDER BY depth ASC;
 ```
 
-**Example `employees` Table:**
-
-| `employee_id` | `name`  | `manager_id` | `title`                   |
-| ------------- | ------- | ------------ | ------------------------- |
-| `1`           | `Alice` | `NULL`       | `CEO`                     |
-| `10`          | `Bob`   | `1`          | `VP of Engineering`       |
-| `42`          | `Carol` | `10`         | `Engineering Manager`     |
-| `105`         | `Dave`  | `42`         | `Senior Backend Engineer` |
-| `106`         | `Eve`   | `42`         | `Backend Engineer`        |
-
-**Result Table:**
+**Result (`employees`: `1 Alice CEO` ← `10 Bob VP` ← `42 Carol Mgr` ← `105 Dave Sr Eng`):**
 
 | `depth` | `name`  | `title`                   | `path`             |
-| ------- | ------- | ------------------------- | ------------------ |
+| :------ | :------ | :------------------------ | :----------------- |
 | `1`     | `Dave`  | `Senior Backend Engineer` | `{105}`            |
 | `2`     | `Carol` | `Engineering Manager`     | `{105, 42}`        |
 | `3`     | `Bob`   | `VP of Engineering`       | `{105, 42, 10}`    |
 | `4`     | `Alice` | `CEO`                     | `{105, 42, 10, 1}` |
 
-**How `management_chain` Is Built (`WT`, `IT`, `RT`):**
-
-`management_chain` is the recursive CTE itself—not a stored table. Inside the recursive term, `JOIN management_chain mc` reads **`WT`** (only the previous step's rows), newly matched rows go into **`IT`**, and **`RT`** accumulates all rows to form the final `management_chain` table (all 6 columns):
-
-| Step           | Input (`WT`)                      | Output of Recursive Step (`IT`) | Accumulated `management_chain` (`RT`)   | Next `WT` (`WT ← IT`) |
-| -------------- | --------------------------------- | ------------------------------- | --------------------------------------- | --------------------- |
-| **0 (Anchor)** | —                                 | —                               | `[105 Dave]`                            | `[105 Dave]`          |
-| **1**          | `[105 Dave]` (`manager_id = 42`)  | `[42 Carol]`                    | `[105 Dave, 42 Carol]`                  | `[42 Carol]`          |
-| **2**          | `[42 Carol]` (`manager_id = 10`)  | `[10 Bob]`                      | `[105 Dave, 42 Carol, 10 Bob]`          | `[10 Bob]`            |
-| **3**          | `[10 Bob]` (`manager_id = 1`)     | `[1 Alice]`                     | `[105 Dave, 42 Carol, 10 Bob, 1 Alice]` | `[1 Alice]`           |
-| **4**          | `[1 Alice]` (`manager_id = NULL`) | `∅` _(0 rows)_                  | `[105 Dave, 42 Carol, 10 Bob, 1 Alice]` | `∅` → **Stop**        |
-
-**Final `management_chain` Table (`RT`):**
-
-| `employee_id` | `name`  | `manager_id` | `title`                   | `depth` | `path`             |
-| ------------- | ------- | ------------ | ------------------------- | ------- | ------------------ |
-| `105`         | `Dave`  | `42`         | `Senior Backend Engineer` | `1`     | `{105}`            |
-| `42`          | `Carol` | `10`         | `Engineering Manager`     | `2`     | `{105, 42}`        |
-| `10`          | `Bob`   | `1`          | `VP of Engineering`       | `3`     | `{105, 42, 10}`    |
-| `1`           | `Alice` | `NULL`       | `CEO`                     | `4`     | `{105, 42, 10, 1}` |
-
 > [!TIP]
-> **Cycle Prevention in Graph Traversal**:
-> Always maintain an array path (`path || next_id`) and include `WHERE NOT (next_id = ANY(path))` in the recursive term when querying graphs that may contain circular loops, preventing infinite query loops.
+> **Cycle Prevention in Graph Queries**: Always track visited IDs via `path || next_id` with `WHERE NOT (next_id = ANY(path))`—or use PostgreSQL 14+'s SQL-standard `CYCLE employee_id SET is_cycle USING path` (and `SEARCH DEPTH FIRST` / `BREADTH FIRST`)—to prevent infinite loops on cyclic graphs.
 
----
+#### c. Gapless Date Spines (`generate_series`)
 
-### 4.4 Production Pattern 2: Gapless Date Spines
-
-A **date spine** (also called a time or calendar spine) is a generated dataset containing **every continuous date or time bucket in a range with zero gaps**—one row per day, hour, or month, regardless of whether any events happened.
-
-When you `GROUP BY` an orders or events table directly, days with zero activity simply disappear from the result, breaking time-series charts, moving averages, and day-over-day comparisons. Placing a date spine on the **left side of a `LEFT JOIN`** guarantees every calendar day appears with `0` instead of being dropped. _(PostgreSQL's `generate_series` builds this cleanly in one call; in SQL engines without `generate_series`, `WITH RECURSIVE` is used instead.)_
+Grouping an events table directly drops days with zero rows, breaking time-series charts and moving averages. Left-joining a continuous **date spine** guarantees every bucket appears with `0` (PostgreSQL builds spines in one `generate_series` call; engines lacking it use `WITH RECURSIVE`):
 
 ```sql
--- Generate a gapless date spine from Jan 1 to Jan 31 using generate_series
 WITH date_spine AS (
-    SELECT generate_series(
-        '2026-01-01'::date,
-        '2026-01-31'::date,
-        '1 day'::interval
-    )::date AS report_date
+    SELECT generate_series('2026-01-01'::date, '2026-01-31'::date, '1 day'::interval)::date AS report_date
 )
 SELECT ds.report_date,
        COALESCE(SUM(o.total_amount), 0.00) AS total_revenue,
        COUNT(o.order_id) AS total_orders
 FROM date_spine ds
-LEFT JOIN customer_orders o ON o.order_date::date = ds.report_date
+-- SARGable range join (preserves index on o.order_date, unlike o.order_date::date = ds.report_date):
+LEFT JOIN customer_orders o
+       ON o.order_date >= ds.report_date
+      AND o.order_date <  ds.report_date + INTERVAL '1 day'
 GROUP BY ds.report_date
 ORDER BY ds.report_date ASC;
 ```
 
-**Example `customer_orders` Table** _(note: `2026-01-02` has no orders)_:
-
-| `order_id` | `order_date`          | `total_amount` |
-| ---------- | --------------------- | -------------- |
-| `1001`     | `2026-01-01 09:15:00` | `50.00`        |
-| `1002`     | `2026-01-01 14:30:00` | `75.00`        |
-| `1003`     | `2026-01-03 11:05:00` | `40.00`        |
-
-**Generated `date_spine` CTE:**
-
-| `report_date` |
-| ------------- |
-| `2026-01-01`  |
-| `2026-01-02`  |
-| `2026-01-03`  |
-| `...`         |
-| `2026-01-31`  |
-
-**Result Table:**
-
 | `report_date` | `total_revenue` | `total_orders` |
-| ------------- | --------------- | -------------- |
+| :------------ | :-------------- | :------------- |
 | `2026-01-01`  | `125.00`        | `2`            |
 | `2026-01-02`  | `0.00`          | `0`            |
 | `2026-01-03`  | `40.00`         | `1`            |
-| `...`         | `...`           | `...`          |
-| `2026-01-31`  | `0.00`          | `0`            |
 
 ---
 
-## 5. Data-Modifying Statements in CTEs (Writable CTEs)
+### 5. Data-Modifying CTEs (Writable CTEs) & Atomic Pipelines
 
-PostgreSQL allows `INSERT`, `UPDATE`, and `DELETE` statements inside CTEs when paired with the `RETURNING` clause. All statements within a single query execute **in the same transaction and against the same snapshot**.
+PostgreSQL permits `INSERT`, `UPDATE`, and `DELETE` inside CTEs paired with `RETURNING`. Every CTE and the outer statement execute **atomically in one transaction against the exact same start-of-query MVCC snapshot** (see [mvcc.md](./mvcc.md)).
 
-```mermaid
-flowchart LR
-    subgraph WritableCTE ["Atomic Data Pipeline in a Single SQL Statement"]
-        Step1["DELETE FROM active_queue<br/>WHERE status = 'EXPIRED'<br/>RETURNING *"]
-        -->|"Pipe in-memory tuples"| Step2["INSERT INTO audit_archive<br/>SELECT * FROM moved_rows"]
-    end
-    Step2 --> Output["Return Summary Count to Client"]
-```
+![writable_cte_snapshot_pipeline.svg](./attachments/writable_cte_snapshot_pipeline.svg)
 
----
-
-### 5.1 Pattern 1: Atomic Move / Archiving Pipeline
-
-Moving expired records from a primary table to an archive table without concurrency races or separate application round-trips:
+- **Pattern 1 — Atomic Move / Archiving Pipeline**: Delete expired rows and insert them into an archive table in one statement with zero race window.
+- **Pattern 2 — Atomic Parent + Children Bulk Insert**: Insert an invoice header and pass its generated `invoice_id` directly to child line items without client round-trips.
+- **Pattern 3 — Concurrent-Safe Worker Queue Claim (`FOR UPDATE SKIP LOCKED`)**: Combine a locking `SELECT` CTE with an outer `UPDATE ... RETURNING` to claim and transition jobs atomically (see [lock.md](./lock.md)).
 
 ```sql
+-- 1. Atomic Move / Archive (Writable CTE)
 WITH moved_rows AS (
     DELETE FROM user_notifications
     WHERE created_at < NOW() - INTERVAL '90 days'
@@ -649,43 +346,8 @@ WITH moved_rows AS (
 INSERT INTO archived_notifications (id, user_id, message, archived_at)
 SELECT id, user_id, message, NOW()
 FROM moved_rows;
-```
 
----
-
-### 5.2 Pattern 2: Concurrent-Safe Queue Processing (`SKIP LOCKED`)
-
-Building a bulletproof transactional worker queue:
-
-```sql
-WITH claimed_jobs AS (
-    SELECT job_id
-    FROM background_jobs
-    WHERE status = 'QUEUED'
-      AND run_at <= NOW()
-    ORDER BY priority DESC, job_id ASC
-    FOR UPDATE SKIP LOCKED
-    LIMIT 5
-)
-UPDATE background_jobs bj
-SET status = 'PROCESSING',
-    locked_at = NOW(),
-    worker_id = 'worker-node-04'
-FROM claimed_jobs cj
-WHERE bj.job_id = cj.job_id
-RETURNING bj.job_id, bj.task_payload;
-```
-
-- `FOR UPDATE SKIP LOCKED` skips any row locked by another worker thread without blocking or waiting.
-- The writable CTE atomically transitions those claimed rows to `'PROCESSING'` and returns the job payload to the calling worker in one step.
-
----
-
-### 5.3 Pattern 3: Atomic Parent and Children Bulk Insertion
-
-Inserting a header and child detail records without waiting for client-side transaction round-trips:
-
-```sql
+-- 2. Atomic Parent + Children Insert (Writable CTE)
 WITH inserted_invoice AS (
     INSERT INTO invoices (customer_id, invoice_date, status)
     VALUES (99, CURRENT_DATE, 'DRAFT')
@@ -695,57 +357,47 @@ INSERT INTO invoice_line_items (invoice_id, item_sku, unit_price, quantity)
 SELECT inserted_invoice.invoice_id, items.sku, items.price, items.qty
 FROM inserted_invoice
 CROSS JOIN (
-    VALUES
-        ('SKU-1001', 49.99, 2),
-        ('SKU-2004', 19.50, 1),
-        ('SKU-3099', 9.99, 5)
+    VALUES ('SKU-1001', 49.99, 2), ('SKU-2004', 19.50, 1), ('SKU-3099', 9.99, 5)
 ) AS items(sku, price, qty);
+
+-- 3. Concurrent-Safe Worker Queue Claim (CTE + FOR UPDATE SKIP LOCKED)
+WITH claimed_jobs AS (
+    SELECT job_id
+    FROM background_jobs
+    WHERE status = 'QUEUED' AND run_at <= NOW()
+    ORDER BY priority DESC, job_id ASC
+    FOR UPDATE SKIP LOCKED
+    LIMIT 5
+)
+UPDATE background_jobs bj
+SET status = 'PROCESSING', locked_at = NOW(), worker_id = 'worker-node-04'
+FROM claimed_jobs cj
+WHERE bj.job_id = cj.job_id
+RETURNING bj.job_id, bj.task_payload;
 ```
 
 ---
 
-## 6. Conditional Aggregations: The `FILTER (WHERE ...)` Clause
+### 6. Conditional Aggregations: `FILTER (WHERE ...)`
 
-### 6.1 Syntax & Readability Advantage
+ANSI SQL's `FILTER (WHERE condition)` attaches directly to any aggregate function, replacing verbose `CASE WHEN` idioms and preventing silent math bugs:
 
-In traditional SQL, conditional aggregations require cumbersome `CASE` statements:
-
-```sql
--- Legacy SQL syntax
-SELECT department_id,
-       COUNT(CASE WHEN is_active = true THEN 1 END) AS active_users,
-       SUM(CASE WHEN role = 'ADMIN' THEN salary ELSE 0 END) AS admin_payroll
-FROM employees
-GROUP BY department_id;
-```
-
-PostgreSQL supports the standard ANSI SQL **`FILTER (WHERE condition)`** clause directly appended to any aggregate function:
+- **Semantic Correctness with `AVG`, `MIN`, `MAX`**:
+  - `AVG(CASE WHEN flag THEN score ELSE 0 END)` computes $\frac{\sum \text{score}}{N_{\text{total}}}$, distorting the average with synthetic zeros.
+  - `AVG(score) FILTER (WHERE flag)` ignores non-matching rows cleanly, computing $\frac{\sum \text{score}}{N_{\text{matching}}}$.
+- **Single-Scan Pivot & Safe Percentage Math**:
+  - `100.0 * COUNT(*) FILTER (...)`: Promotes `bigint` to `numeric` _before_ division (avoiding PostgreSQL integer division where `3 / 100 = 0`) and satisfies two-argument `ROUND(numeric, 2)`.
+  - `NULLIF(COUNT(*), 0)`: Turns potential division-by-zero errors on empty inputs into `NULL`.
 
 ```sql
--- Modern PostgreSQL syntax
+-- Clean modern FILTER vs. legacy CASE WHEN:
 SELECT department_id,
        COUNT(*) FILTER (WHERE is_active = true) AS active_users,
        SUM(salary) FILTER (WHERE role = 'ADMIN') AS admin_payroll
 FROM employees
 GROUP BY department_id;
-```
 
----
-
-### 6.2 Semantic Correctness with `AVG`, `MIN`, `MAX`
-
-When using `CASE`, returning `0` inside `ELSE` corrupts functions like `AVG()` or `MIN()` because `0` is treated as a valid value rather than an excluded point:
-
-- `AVG(CASE WHEN flag THEN score ELSE 0 END)`: Calculates $\frac{\sum \text{score}}{N_{\text{total}}}$, distorting the average.
-- `AVG(score) FILTER (WHERE flag)`: Ignores rows where `flag` is false, accurately computing $\frac{\sum \text{score}}{N_{\text{matching}}}$.
-
----
-
-### 6.3 Production Example: Single-Scan Analytical Pivot
-
-Compute multiple business metrics across different statuses in a single table scan:
-
-```sql
+-- Single-scan analytical pivot across multiple statuses:
 SELECT DATE_TRUNC('month', transaction_date) AS month,
        COUNT(*) AS total_transactions,
        SUM(amount) AS gross_volume,
@@ -761,46 +413,28 @@ GROUP BY DATE_TRUNC('month', transaction_date)
 ORDER BY month DESC;
 ```
 
-How `failure_rate_pct` works:
-
-- **`COUNT(*) FILTER (WHERE status = 'FAILED')`**: Counts only failed transactions in the group (returns `bigint`).
-- **`100.0 * ...`**: Promotes the `bigint` count to `numeric` **before** dividing, converting the ratio to a percentage and avoiding PostgreSQL's integer division truncation (where `bigint / bigint` would truncate `3 / 100` to `0`).
-- **`NULLIF(COUNT(*), 0)`**: Returns `NULL` when total rows are `0` (e.g., an empty result set without `GROUP BY`), turning potential `division by zero` errors into `NULL`.
-- **`ROUND(..., 2)`**: Rounds the `numeric` percentage to 2 decimal places (PostgreSQL's two-argument `ROUND(val, scale)` requires `numeric`, which `100.0` provides).
-
 ---
 
-## 7. Multidimensional Aggregations: `GROUPING SETS`, `ROLLUP`, and `CUBE`
+### 7. Multidimensional Aggregations: `GROUPING SETS`, `ROLLUP` & `CUBE`
 
-When building financial or management reports, users often need breakdowns across multiple dimensional combinations, along with subtotals and grand totals.
-
-Instead of running separate queries combined with `UNION ALL`, PostgreSQL computes multiple dimensional groupings in a single scan.
+Compute detail rows, subtotals, and grand totals in a single table scan instead of chaining separate `UNION ALL` queries.
 
 ![multidimensional_aggregation_rollup.svg](./attachments/multidimensional_aggregation_rollup.svg)
 
----
+| Construct           | Combinations Generated                        | Example for `(A, B)`     | Best Use Case                                        |
+| :------------------ | :-------------------------------------------- | :----------------------- | :--------------------------------------------------- |
+| **`GROUPING SETS`** | Explicitly listed subsets only                | `((A), (B))`             | Custom non-hierarchical summary reports              |
+| **`ROLLUP`**        | Hierarchical prefixes ($N + 1$ combinations)  | `((A, B), (A), ())`      | Drill-downs (Year → Quarter → Month, Region → Cat)   |
+| **`CUBE`**          | All mathematical combinations ($2^N$ subsets) | `((A, B), (A), (B), ())` | Cross-tabulations and OLAP multidimensional analysis |
 
-### 7.1 Comparison of Multidimensional Clauses
-
-| Construct           | Combinations Generated                             | Example for `(A, B)`     | Use Case                                                     |
-| :------------------ | :------------------------------------------------- | :----------------------- | :----------------------------------------------------------- |
-| **`GROUPING SETS`** | Explicitly specified subsets only                  | `((A), (B))`             | Custom non-hierarchical reports                              |
-| **`ROLLUP`**        | Hierarchical prefixes ($N + 1$ combinations)       | `((A, B), (A), ())`      | Drill-downs (Year $\rightarrow$ Quarter $\rightarrow$ Month) |
-| **`CUBE`**          | All mathematical combinations ($2^N$ combinations) | `((A, B), (A), (B), ())` | Cross-tabulations / OLAP multidimensional analysis           |
-
----
-
-### 7.2 The `GROUPING()` Helper Function
-
-When subtotals are generated, the grouped columns contain `NULL` in the aggregate rows. To distinguish between a **natural `NULL` value** in the data vs. an **aggregated super-row `NULL`**, use `GROUPING(col)`:
-
-- Returns `0` if the column is part of the current grouping row.
-- Returns `1` if the column was aggregated away in the subtotal/grand total.
+- **`GROUPING(col)` Helper**: Subtotal/grand-total rows fill rolled-up columns with `NULL`. `GROUPING(col)` returns **`0`** when `col` is part of the grouping row (even if the actual data value is `NULL`) and **`1`** when `col` was aggregated away into a subtotal.
 
 ```sql
 SELECT
-    COALESCE(region, '--- ALL REGIONS ---') AS region,
-    COALESCE(product_category, '--- ALL CATEGORIES ---') AS category,
+    CASE WHEN GROUPING(region) = 1 THEN '--- ALL REGIONS ---'
+         ELSE COALESCE(region, '(Unknown Region)') END AS region,
+    CASE WHEN GROUPING(product_category) = 1 THEN '--- ALL CATEGORIES ---'
+         ELSE COALESCE(product_category, '(Uncategorized)') END AS category,
     GROUPING(region) AS is_region_subtotal,
     GROUPING(product_category) AS is_category_subtotal,
     SUM(sales_amount) AS total_sales
@@ -809,20 +443,11 @@ GROUP BY ROLLUP (region, product_category)
 ORDER BY GROUPING(region), region, GROUPING(product_category), category;
 ```
 
-**Example `regional_sales` Table:**
-
-| `region` | `product_category` | `sales_amount` |
-| -------- | ------------------ | -------------- |
-| `North`  | `Electronics`      | `500`          |
-| `North`  | `Furniture`        | `300`          |
-| `North`  | `NULL`             | `100`          |
-| `South`  | `Electronics`      | `400`          |
-
-**Result Table:**
+**Input `regional_sales`**: `(North, Electronics, 500)`, `(North, Furniture, 300)`, `(North, NULL, 100)`, `(South, Electronics, 400)`.
 
 | `region`              | `category`               | `is_region_subtotal` | `is_category_subtotal` | `total_sales` |
-| --------------------- | ------------------------ | -------------------- | ---------------------- | ------------- |
-| `North`               | `--- ALL CATEGORIES ---` | `0`                  | `0`                    | `100`         |
+| :-------------------- | :----------------------- | :------------------- | :--------------------- | :------------ |
+| `North`               | `(Uncategorized)`        | `0`                  | `0`                    | `100`         |
 | `North`               | `Electronics`            | `0`                  | `0`                    | `500`         |
 | `North`               | `Furniture`              | `0`                  | `0`                    | `300`         |
 | `North`               | `--- ALL CATEGORIES ---` | `0`                  | `1`                    | `900`         |
@@ -830,19 +455,20 @@ ORDER BY GROUPING(region), region, GROUPING(product_category), category;
 | `South`               | `--- ALL CATEGORIES ---` | `0`                  | `1`                    | `400`         |
 | `--- ALL REGIONS ---` | `--- ALL CATEGORIES ---` | `1`                  | `1`                    | `1300`        |
 
-_(Notice how both the natural `NULL` row (`total_sales = 100`) and the `North` subtotal (`total_sales = 900`) render `'--- ALL CATEGORIES ---'` under `COALESCE`, and only `is_category_subtotal` (`0` vs. `1`) tells them apart—in production, pair `COALESCE` with `CASE WHEN GROUPING(product_category) = 1 THEN '--- ALL CATEGORIES ---' ELSE COALESCE(product_category, '(Uncategorized)') END` so natural `NULL` values aren't mislabeled.)_
+_(Using bare `COALESCE(product_category, '--- ALL CATEGORIES ---')` without checking `GROUPING(product_category) = 1` would mislabel the natural `NULL` row `total_sales = 100` as a subtotal.)_
 
 ---
 
-## 8. Advanced Upsert: `INSERT ... ON CONFLICT`
+### 8. Atomic Upserts: `INSERT ... ON CONFLICT`
 
-`INSERT ... ON CONFLICT` provides atomic, race-condition-free upsert behavior without requiring explicit table locks.
+Provides race-free upsert (`DO UPDATE`) or idempotent ignore (`DO NOTHING`) without explicit table locks.
 
-### 8.1 Mechanics & The `EXCLUDED` Pseudo-Record
-
-When an insert collides with a unique index, PostgreSQL constructs an ephemeral table named **`EXCLUDED`**, which holds the values that were submitted in the `INSERT` payload.
+- **`EXCLUDED` Pseudo-Record**: Holds the proposed row values from the `INSERT` payload when a unique conflict triggers `DO UPDATE`.
+- **Conflict Targets**: Accepts a named constraint (`ON CONSTRAINT ...`), column list (`(user_id, metric_date)`), or a **partial unique index**—for partial indexes, the conflict target **must explicitly repeat the index's exact `WHERE` predicate**.
+- **Conditional `WHERE` Guard in `DO UPDATE`**: Prevents out-of-order or stale writes (e.g., `WHERE EXCLUDED.updated_at > target.updated_at`).
 
 ```sql
+-- 1. Atomic counter accumulation using EXCLUDED
 INSERT INTO user_daily_metrics (user_id, metric_date, login_count, points_earned)
 VALUES (101, CURRENT_DATE, 1, 50)
 ON CONFLICT (user_id, metric_date)
@@ -850,42 +476,16 @@ DO UPDATE SET
     login_count   = user_daily_metrics.login_count + EXCLUDED.login_count,
     points_earned = user_daily_metrics.points_earned + EXCLUDED.points_earned,
     updated_at    = NOW();
-```
 
----
+-- 2. Targeting a partial unique index (must repeat exact WHERE predicate)
+CREATE UNIQUE INDEX idx_users_active_email ON users (email) WHERE deleted_at IS NULL;
 
-### 8.2 Conflict Targets: Constraints vs Partial Unique Indexes
-
-The conflict target can be:
-
-1. A named constraint: `ON CONFLICT ON CONSTRAINT user_daily_metrics_pkey`
-2. Column names: `ON CONFLICT (user_id, metric_date)`
-3. A **partial unique index predicate** matching index conditions:
-
-```sql
--- Table has a partial unique index for active accounts
-CREATE UNIQUE INDEX idx_users_active_email
-ON users (email)
-WHERE deleted_at IS NULL;
-
--- Upsert targeting the partial index
 INSERT INTO users (email, full_name, deleted_at)
 VALUES ('alice@example.com', 'Alice Smith', NULL)
 ON CONFLICT (email) WHERE deleted_at IS NULL
-DO UPDATE SET
-    full_name = EXCLUDED.full_name;
-```
+DO UPDATE SET full_name = EXCLUDED.full_name;
 
-> [!IMPORTANT]
-> If a partial unique index is used as the conflict arbiter, the `INSERT ... ON CONFLICT` statement **must explicitly include the exact `WHERE` clause** in the conflict target specification.
-
----
-
-### 8.3 Concurrency & Idempotent Safeguards (`WHERE` in `DO UPDATE`)
-
-You can attach a `WHERE` condition to the `DO UPDATE` clause to prevent stale writes or enforce idempotency:
-
-```sql
+-- 3. Idempotency / stale-write guard in DO UPDATE
 INSERT INTO order_shipments (order_id, tracking_number, status_code, updated_at)
 VALUES (501, 'TRK-98210', 3, '2026-09-13 14:00:00+00')
 ON CONFLICT (order_id)
@@ -893,42 +493,37 @@ DO UPDATE SET
     tracking_number = EXCLUDED.tracking_number,
     status_code     = EXCLUDED.status_code,
     updated_at      = EXCLUDED.updated_at
--- Concurrency guard: only update if incoming timestamp is newer than current state
 WHERE EXCLUDED.updated_at > order_shipments.updated_at;
 ```
 
 ---
 
-## 9. Architectural Decision Guide: Solving the "Top-N Per Group" Problem
+### 9. Choosing the Right Top-$N$ Per Group Strategy
 
-When engineers need to query the "Top-$N$ items per category", three distinct PostgreSQL patterns can be used. Selecting the correct technique depends on group cardinality, data volume, and index design.
+Select among `DISTINCT ON`, Window Functions (`ROW_NUMBER`), and `LATERAL ... LIMIT N` based on $N$, group cardinality, and available indexes:
 
-### 9.1 Comparative Matrix
+| Criterion                                                          | `DISTINCT ON (...)`                      | Window Function (`ROW_NUMBER`)                             | `LATERAL` Join with `LIMIT N`                       |
+| :----------------------------------------------------------------- | :--------------------------------------- | :--------------------------------------------------------- | :-------------------------------------------------- |
+| **Supported $N$**                                                  | Strictly $N = 1$                         | Any $N \ge 1$                                              | Any $N \ge 1$                                       |
+| **SQL Portability**                                                | PostgreSQL proprietary                   | ANSI SQL standard                                          | ANSI SQL:2008 standard                              |
+| **Index Exploitation**                                             | Composite `(grp, sort DESC)` avoids sort | Scans/sorts all rows (PG 15+ `RunCondition` stops ranking) | True per-group index probe stopping after $N$ rows  |
+| **High Group Cardinality (e.g., 1M groups, few rows each)**        | Very Fast (single index/sort pass)       | Moderate                                                   | Moderate (1M nested index probes)                   |
+| **Low Group Cardinality, Huge Rows (e.g., 50 groups × 500k rows)** | Slow (scans full index/table)            | Slow (scans all 25M rows)                                  | **Blazing Fast** ($50 \times N$ index entries only) |
 
-| Criterion                                                                  | `DISTINCT ON (...)`                       | Window Function (`ROW_NUMBER`)          | `LATERAL` Join with `LIMIT N`                            |
-| :------------------------------------------------------------------------- | :---------------------------------------- | :-------------------------------------- | :------------------------------------------------------- |
-| **Supported $N$ Value**                                                    | Strictly $N = 1$                          | Any $N$ ($N \ge 1$)                     | Any $N$ ($N \ge 1$)                                      |
-| **SQL Portability**                                                        | PostgreSQL proprietary                    | ANSI SQL standard                       | ANSI SQL:2008 standard                                   |
-| **Index Exploitation**                                                     | Uses composite index `(grp, sort DESC)`   | Scans all rows in group even with index | Emulates index skip scan with per-group limit            |
-| **High Group Cardinality (e.g. 1M groups, few rows each)**                 | 🚀 Very Fast                              | ⚠️ Moderate                             | ⚠️ Moderate (1M subquery executions)                     |
-| **Low Group Cardinality, Huge Row Count (e.g. 50 groups, 500k rows each)** | ⚠️ Must sort/scan index across full table | ❌ Scans & ranks all 25M rows           | 🚀 **Blazing Fast** (50 $\times$ $N$ index lookups only) |
-
----
-
-### 9.2 Decision Flowchart
+#### Interaction
 
 ```mermaid
 flowchart TD
     Start["Goal: Fetch Top-N records per category"] --> CheckN{"Is N strictly equal to 1?"}
 
-    CheckN -- Yes --> CheckGroups1{"Are there many groups<br/>and an existing composite index?"}
-    CheckGroups1 -- Yes --> UseDistinct["Use DISTINCT ON (...)<br/>Cleanest syntax, single pre-sorted index pass"]
-    CheckGroups1 -- No --> CheckCard{"Check Category Table Cardinality"}
+    CheckN -->|"Yes"| CheckGroups1{"Are there many groups<br/>and an existing composite index?"}
+    CheckGroups1 -->|"Yes"| UseDistinct["Use DISTINCT ON (...)<br/>Cleanest syntax, single pre-sorted index pass"]
+    CheckGroups1 -->|"No"| CheckCard{"Check Category Table Cardinality"}
 
-    CheckN -- No (N > 1) --> CheckCard
+    CheckN -->|"No (N > 1)"| CheckCard
 
-    CheckCard --> Q_Card{"Do you have a small/moderate distinct list of categories<br/>and a huge volume of child items per category?"}
+    CheckCard --> Q_Card{"Small/moderate distinct list of categories<br/>with huge volume of child rows per category?"}
 
-    Q_Card -- Yes --> UseLateral["Use CROSS JOIN LATERAL with LIMIT N<br/>Index-backed: only reads N rows per category"]
-    Q_Card -- No --> UseWindow["Use ROW_NUMBER() OVER (PARTITION BY ...)<br/>General-purpose standard SQL approach"]
+    Q_Card -->|"Yes"| UseLateral["Use CROSS JOIN LATERAL with LIMIT N<br/>Index-backed: reads only N rows per category"]
+    Q_Card -->|"No"| UseWindow["Use ROW_NUMBER() OVER (PARTITION BY ...)<br/>General-purpose standard SQL approach"]
 ```

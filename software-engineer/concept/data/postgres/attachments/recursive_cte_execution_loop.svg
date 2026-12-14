@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 628" width="1280" height="628">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="left-clip">
+      <rect x="40" y="108" width="582" height="492" rx="12"/>
+    </clipPath>
+    <clipPath id="right-clip">
+      <rect x="642" y="108" width="598" height="492" rx="12"/>
+    </clipPath>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#64748B"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="628" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="46" text-anchor="middle" class="sans" font-size="26" font-weight="700" fill="#0F172A">PostgreSQL WITH RECURSIVE Execution Loop: WT, IT &amp; RT</text>
+  <rect x="244" y="60" width="792" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="80" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">How Anchor Seeding, Frontier Expansion (Working Table), and Cumulative Accumulation (Result Table) Work</text>
+
+  <!-- ==================== LEFT CARD: EXECUTION LOOP ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="108" width="582" height="492" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-clip)">
+    <rect x="40" y="108" width="582" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="68" y="142" class="sans" font-size="17" font-weight="700" fill="#0F172A">Execution State Machine</text>
+  <rect x="410" y="123" width="186" height="26" rx="13" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="503" y="140" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#1D4ED8">3 Internal Row Buffers</text>
+
+  <!-- Step 1: Anchor Term -->
+  <rect x="96" y="164" width="496" height="52" rx="9" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="344" y="185" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">1. Execute Anchor Term (Non-Recursive)</text>
+  <text x="344" y="203" text-anchor="middle" class="sans" font-size="11.5" fill="#1D4ED8">Seeds initial rows identically into both Working Table (WT) and Result Table (RT)</text>
+
+  <line x1="344" y1="216" x2="344" y2="236" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Step 2: Check WT Empty -->
+  <rect x="136" y="240" width="254" height="42" rx="21" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.6"/>
+  <text x="263" y="265" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#92400E">Is Working Table (WT) Empty?</text>
+
+  <!-- YES Branch to Return RT -->
+  <line x1="390" y1="261" x2="424" y2="261" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="406" y="254" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#047857">Yes</text>
+
+  <rect x="428" y="240" width="164" height="42" rx="9" fill="#DCFCE7" stroke="#10B981" stroke-width="1.5"/>
+  <text x="510" y="259" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#065F46">Return RT ✓</text>
+  <text x="510" y="274" text-anchor="middle" class="sans" font-size="10.5" fill="#047857">Recursion terminates</text>
+
+  <!-- NO Branch down -->
+  <line x1="265" y1="282" x2="265" y2="306" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <text x="278" y="298" class="sans" font-size="10.5" font-weight="700" fill="#475569">No</text>
+
+  <!-- Step 3: Recursive Term -->
+  <rect x="96" y="310" width="496" height="54" rx="9" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+  <text x="344" y="332" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#5B21B6">2. Execute Recursive Term Using WT as Input</text>
+  <text x="344" y="351" text-anchor="middle" class="sans" font-size="11.5" fill="#6D28D9">Self-reference reads ONLY the current frontier (WT) — never re-scans all of RT</text>
+
+  <line x1="344" y1="364" x2="344" y2="384" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- Step 4: Intermediate Table -->
+  <rect x="96" y="388" width="496" height="52" rx="9" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5"/>
+  <text x="344" y="409" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#115E59">3. Produce Intermediate Table (IT)</text>
+  <text x="344" y="428" text-anchor="middle" class="sans" font-size="11.5" fill="#0F766E">UNION ALL keeps all rows (fast) • UNION discards rows already present in RT</text>
+
+  <!-- Split arrows to Append RT & Replace WT -->
+  <line x1="220" y1="440" x2="220" y2="458" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <line x1="468" y1="440" x2="468" y2="458" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Step 5a: Swap WT <- IT -->
+  <rect x="96" y="462" width="236" height="48" rx="9" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="214" y="483" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#92400E">4a. Replace WT ← IT</text>
+  <text x="214" y="500" text-anchor="middle" class="sans" font-size="10.5" fill="#B45309">Becomes next step's frontier</text>
+
+  <!-- Step 5b: Append IT -> RT -->
+  <rect x="356" y="462" width="236" height="48" rx="9" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="474" y="483" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#065F46">4b. Append IT → RT</text>
+  <text x="474" y="500" text-anchor="middle" class="sans" font-size="10.5" fill="#047857">Accumulates final result set</text>
+
+  <!-- Loopback Arrow from WT <- IT back up to Is WT Empty? -->
+  <path d="M 96 486 H 66 V 261 H 132" fill="none" stroke="#D97706" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arrow-amber)"/>
+  <text x="58" y="380" text-anchor="middle" transform="rotate(-90 58 380)" class="sans" font-size="11" font-weight="700" fill="#B45309">Next Iteration</text>
+
+  <!-- Cycle Guard Footer Pill -->
+  <rect x="68" y="528" width="524" height="52" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+  <text x="330" y="549" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0F172A">Cycle Prevention for Graphs</text>
+  <text x="330" y="568" text-anchor="middle" class="mono" font-size="10.5" fill="#475569">WHERE NOT (next_id = ANY(path))  •  or PG 14+ CYCLE col SET is_cycle USING path</text>
+
+  <!-- ==================== RIGHT CARD: LIVE TRACE ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="642" y="108" width="598" height="492" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-clip)">
+    <rect x="642" y="108" width="598" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="670" y="142" class="sans" font-size="17" font-weight="700" fill="#0F172A">Live Trace: management_chain</text>
+  <rect x="1032" y="123" width="182" height="26" rx="13" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="1123" y="140" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#047857">Start: emp_id = 105</text>
+
+  <!-- Table Header -->
+  <rect x="668" y="164" width="546" height="32" rx="6" fill="#0F172A"/>
+  <text x="706" y="184" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#FFFFFF">Step</text>
+  <text x="822" y="184" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#FDE68A">WT (Input)</text>
+  <text x="954" y="184" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#99F6E4">IT (Matched)</text>
+  <text x="1116" y="184" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#A7F3D0">RT (Accumulated)</text>
+
+  <!-- Step 0: Anchor -->
+  <rect x="668" y="202" width="546" height="48" rx="7" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="706" y="224" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#1E40AF">0</text>
+  <text x="706" y="240" text-anchor="middle" class="sans" font-size="10" fill="#3B82F6">Anchor</text>
+  <text x="822" y="230" text-anchor="middle" class="mono" font-size="11" fill="#64748B">— (seeds WT)</text>
+  <text x="954" y="230" text-anchor="middle" class="mono" font-size="11" fill="#64748B">—</text>
+  <text x="1116" y="230" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#1E40AF">[105 Dave]</text>
+
+  <!-- Step 1 -->
+  <rect x="668" y="256" width="546" height="48" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="706" y="284" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0F172A">1</text>
+  <text x="822" y="276" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#92400E">[105 Dave]</text>
+  <text x="822" y="292" text-anchor="middle" class="sans" font-size="10" fill="#64748B">mgr_id = 42</text>
+  <text x="954" y="284" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F766E">[42 Carol]</text>
+  <text x="1116" y="284" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#065F46">[105, 42]</text>
+
+  <!-- Step 2 -->
+  <rect x="668" y="310" width="546" height="48" rx="7" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="706" y="338" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0F172A">2</text>
+  <text x="822" y="330" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#92400E">[42 Carol]</text>
+  <text x="822" y="346" text-anchor="middle" class="sans" font-size="10" fill="#64748B">mgr_id = 10</text>
+  <text x="954" y="338" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F766E">[10 Bob]</text>
+  <text x="1116" y="338" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#065F46">[105, 42, 10]</text>
+
+  <!-- Step 3 -->
+  <rect x="668" y="364" width="546" height="48" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="706" y="392" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0F172A">3</text>
+  <text x="822" y="384" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#92400E">[10 Bob]</text>
+  <text x="822" y="400" text-anchor="middle" class="sans" font-size="10" fill="#64748B">mgr_id = 1</text>
+  <text x="954" y="392" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F766E">[1 Alice]</text>
+  <text x="1116" y="392" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#065F46">[105, 42, 10, 1]</text>
+
+  <!-- Step 4: Stop -->
+  <rect x="668" y="418" width="546" height="50" rx="7" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+  <text x="706" y="447" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#065F46">4</text>
+  <text x="822" y="439" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#92400E">[1 Alice]</text>
+  <text x="822" y="455" text-anchor="middle" class="sans" font-size="10" fill="#64748B">mgr_id = NULL</text>
+  <text x="954" y="447" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#B91C1C">∅ (0 rows)</text>
+  <text x="1116" y="440" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#065F46">[105, 42, 10, 1]</text>
+  <text x="1116" y="456" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#047857">WT = ∅ → STOP ✓</text>
+
+  <!-- Bottom Divergence Explanation Box -->
+  <rect x="668" y="486" width="546" height="94" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="688" y="510" class="sans" font-size="13" font-weight="700" fill="#0F172A">Why WT and RT Start Identical, Then Diverge:</text>
+  <text x="688" y="532" class="sans" font-size="11.5" fill="#334155">• <tspan font-weight="700" fill="#065F46">RT (Result Table)</tspan> is <tspan font-weight="700">cumulative</tspan>: Anchor + IT₁ + IT₂ + … returned at the end.</text>
+  <text x="688" y="553" class="sans" font-size="11.5" fill="#334155">• <tspan font-weight="700" fill="#92400E">WT (Working Table)</tspan> holds <tspan font-weight="700">only the current frontier</tspan> (replaced by IT each step)</text>
+  <text x="698" y="570" class="sans" font-size="11.5" fill="#475569">so each iteration expands only newly discovered rows instead of re-scanning RT.</text>
+</svg>

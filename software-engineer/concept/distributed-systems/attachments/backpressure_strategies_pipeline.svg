@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540" width="1280" height="540">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="c1-clip"><rect x="40" y="112" width="378" height="390" rx="12"/></clipPath>
+    <clipPath id="c2-clip"><rect x="451" y="112" width="378" height="390" rx="12"/></clipPath>
+    <clipPath id="c3-clip"><rect x="862" y="112" width="378" height="390" rx="12"/></clipPath>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="540" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Three-Layer Backpressure Architecture</text>
+  <rect x="330" y="64" width="620" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Defense-in-Depth: Edge Perimeter, Transport Protocols &amp; Bounded Application Buffers</text>
+
+  <!-- ==================== CARD 1: BOUNDED QUEUES ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="112" width="378" height="390" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#c1-clip)">
+    <rect x="40" y="112" width="378" height="5" fill="#2563EB"/>
+  </g>
+
+  <rect x="64" y="134" width="152" height="24" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="140" y="150" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#1D4ED8">APPLICATION LAYER</text>
+  <text x="64" y="184" class="sans" font-size="17.5" font-weight="700" fill="#0F172A">1. Bounded Queues</text>
+  <text x="64" y="204" class="sans" font-size="12" fill="#475569">Hard cap N on memory + explicit overflow policy</text>
+
+  <!-- 3 Overflow Policies -->
+  <rect x="64" y="224" width="330" height="72" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/>
+  <text x="80" y="246" class="sans" font-size="13" font-weight="700" fill="#92400E">A. Block / Synchronous Wait</text>
+  <text x="80" y="265" class="sans" font-size="11.5" fill="#78350F">Suspends producer until a slot frees up</text>
+  <text x="80" y="283" class="mono" font-size="10.5" fill="#B45309">Go chan, Java ArrayBlockingQueue.put()</text>
+
+  <rect x="64" y="308" width="330" height="72" rx="8" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="80" y="330" class="sans" font-size="13" font-weight="700" fill="#991B1B">B. Drop-Newest / Fail-Fast</text>
+  <text x="80" y="349" class="sans" font-size="11.5" fill="#7F1D1D">Rejects new items immediately at ingress</text>
+  <text x="80" y="367" class="mono" font-size="10.5" fill="#B91C1C">REST / Gateways → HTTP 429 or 503</text>
+
+  <rect x="64" y="392" width="330" height="72" rx="8" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.2"/>
+  <text x="80" y="414" class="sans" font-size="13" font-weight="700" fill="#5B21B6">C. Drop-Oldest (Head-Drop)</text>
+  <text x="80" y="433" class="sans" font-size="11.5" fill="#4C1D95">Evicts stale front item to keep fresh data</text>
+  <text x="80" y="451" class="mono" font-size="10.5" fill="#6D28D9">Telemetry, stock tickers, live video</text>
+
+  <text x="229" y="486" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#1E40AF">Rule: Never use unbounded queues in prod</text>
+
+  <!-- ==================== CARD 2: PROTOCOL FLOW CONTROL ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="451" y="112" width="378" height="390" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#c2-clip)">
+    <rect x="451" y="112" width="378" height="5" fill="#D97706"/>
+  </g>
+
+  <rect x="475" y="134" width="166" height="24" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+  <text x="558" y="150" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#B45309">TRANSPORT &amp; STREAM</text>
+  <text x="475" y="184" class="sans" font-size="17.5" font-weight="700" fill="#0F172A">2. Flow Control Protocols</text>
+  <text x="475" y="204" class="sans" font-size="12" fill="#475569">Dynamic rate negotiation without dropping work</text>
+
+  <rect x="475" y="224" width="330" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="491" y="246" class="sans" font-size="13" font-weight="700" fill="#0F172A">TCP Sliding Window (L4)</text>
+  <text x="491" y="265" class="sans" font-size="11.5" fill="#334155">Receiver advertises socket buffer space</text>
+  <text x="491" y="283" class="mono" font-size="10.5" fill="#B45309">rwnd = 0 (Zero Window) → pauses sender</text>
+
+  <rect x="475" y="308" width="330" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="491" y="330" class="sans" font-size="13" font-weight="700" fill="#0F172A">HTTP/2 &amp; gRPC Windowing</text>
+  <text x="491" y="349" class="sans" font-size="11.5" fill="#334155">Per-stream &amp; per-connection credits</text>
+  <text x="491" y="367" class="mono" font-size="10.5" fill="#B45309">WINDOW_UPDATE prevents stream starvation</text>
+
+  <rect x="475" y="392" width="330" height="72" rx="8" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text x="491" y="414" class="sans" font-size="13" font-weight="700" fill="#065F46">Reactive Streams (Pull Model)</text>
+  <text x="491" y="433" class="sans" font-size="11.5" fill="#047857">Subscriber requests exact item budget</text>
+  <text x="491" y="451" class="mono" font-size="10.5" fill="#065F46">s.request(N) • Reactor / RxJava / Akka</text>
+
+  <text x="640" y="486" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#B45309">Zero dropped items • End-to-end pacing</text>
+
+  <!-- ==================== CARD 3: RATE LIMITING & LOAD SHEDDING ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="862" y="112" width="378" height="390" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#c3-clip)">
+    <rect x="862" y="112" width="378" height="5" fill="#7C3AED"/>
+  </g>
+
+  <rect x="886" y="134" width="162" height="24" rx="12" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1"/>
+  <text x="967" y="150" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#6D28D9">EDGE / API GATEWAY</text>
+  <text x="886" y="184" class="sans" font-size="17.5" font-weight="700" fill="#0F172A">3. Rate Limit &amp; Load Shed</text>
+  <text x="886" y="204" class="sans" font-size="12" fill="#475569">Outer perimeter shield before internal queues</text>
+
+  <rect x="886" y="224" width="330" height="82" rx="8" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.2"/>
+  <text x="902" y="246" class="sans" font-size="13" font-weight="700" fill="#5B21B6">Token Bucket / Leaky Bucket</text>
+  <text x="902" y="265" class="sans" font-size="11.5" fill="#4C1D95">Allows short bursts up to bucket capacity;</text>
+  <text x="902" y="281" class="sans" font-size="11.5" fill="#4C1D95">rejects sustained traffic above refill rate</text>
+  <text x="902" y="298" class="mono" font-size="10.5" fill="#6D28D9">Redis / Envoy cluster-wide quotas</text>
+
+  <rect x="886" y="318" width="330" height="82" rx="8" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2"/>
+  <text x="902" y="340" class="sans" font-size="13" font-weight="700" fill="#9A3412">Adaptive Load Shedding (CoDel)</text>
+  <text x="902" y="359" class="sans" font-size="11.5" fill="#7C2D12">Monitors live CPU, event-loop lag &amp; queue</text>
+  <text x="902" y="375" class="sans" font-size="11.5" fill="#7C2D12">delay (e.g., drops low-priority if p90 &gt; 200ms)</text>
+  <text x="902" y="392" class="mono" font-size="10.5" fill="#C2410C">Protects p99 for critical transactions</text>
+
+  <rect x="886" y="412" width="330" height="52" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2"/>
+  <text x="1051" y="434" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#B91C1C">HTTP 429 + Retry-After: 30s</text>
+  <text x="1051" y="453" text-anchor="middle" class="sans" font-size="11" fill="#7F1D1D">Pair with client exponential backoff + jitter</text>
+
+  <text x="1051" y="486" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#6D28D9">Stops traffic floods at the edge boundary</text>
+</svg>

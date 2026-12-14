@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="left-clip"><rect x="40" y="114" width="585" height="414" rx="12"/></clipPath>
+    <clipPath id="right-clip"><rect x="655" y="114" width="585" height="414" rx="12"/></clipPath>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="560" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Outbox Relay Architectures: Polling Publisher vs. CDC Log Tailing</text>
+  <rect x="330" y="64" width="620" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Choosing Between Application-Level SQL Polling and WAL-Driven Streaming (Debezium)</text>
+
+  <!-- ==================== LEFT CARD: POLLING PUBLISHER ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="585" height="414" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-clip)">
+    <rect x="40" y="114" width="585" height="5" fill="#D97706"/>
+  </g>
+
+  <text x="68" y="152" class="sans" font-size="18" font-weight="700" fill="#0F172A">1. Polling Publisher</text>
+  <rect x="410" y="133" width="189" height="26" rx="13" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+  <text x="504.5" y="150" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#B45309">Simple • Any RDBMS</text>
+
+  <!-- Flow Row -->
+  <rect x="68" y="182" width="154" height="84" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="145" y="207" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#92400E">outbox_events</text>
+  <text x="145" y="226" text-anchor="middle" class="mono" font-size="10.5" fill="#B45309">Partial Index:</text>
+  <text x="145" y="242" text-anchor="middle" class="mono" font-size="10" fill="#78350F">status='PENDING'</text>
+  <text x="145" y="258" text-anchor="middle" class="sans" font-size="10" fill="#92400E">(DB Heap Table)</text>
+
+  <!-- Bidirectional SQL poll/update -->
+  <line x1="222" y1="210" x2="262" y2="210" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <line x1="262" y1="242" x2="222" y2="242" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-amber)"/>
+
+  <rect x="268" y="182" width="174" height="84" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="355" y="206" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#0F172A">Poller Workers</text>
+  <text x="355" y="225" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#B45309">FOR UPDATE</text>
+  <text x="355" y="240" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#B45309">SKIP LOCKED</text>
+  <text x="355" y="257" text-anchor="middle" class="sans" font-size="10.5" fill="#64748B">Every 500ms–2s</text>
+
+  <line x1="442" y1="224" x2="478" y2="224" stroke="#D97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+
+  <rect x="484" y="182" width="115" height="84" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="541.5" y="213" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#1E40AF">Broker</text>
+  <text x="541.5" y="233" text-anchor="middle" class="sans" font-size="11" fill="#334155">Kafka / RMQ</text>
+  <text x="541.5" y="250" text-anchor="middle" class="sans" font-size="11" fill="#334155">AWS SQS</text>
+
+  <!-- Step details -->
+  <rect x="68" y="284" width="531" height="44" rx="8" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+  <text x="333.5" y="303" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#92400E">1. SELECT (50–500) SKIP LOCKED → 2. Publish → 3. UPDATE status='PUBLISHED'</text>
+  <text x="333.5" y="320" text-anchor="middle" class="sans" font-size="10.8" fill="#78350F">Concurrent pollers avoid row-lock contention via SKIP LOCKED</text>
+
+  <!-- Pros & Cons -->
+  <rect x="68" y="344" width="531" height="160" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="88" y="370" class="sans" font-size="12.5" fill="#065F46">✓  <tspan font-weight="700">Zero Extra Infrastructure:</tspan> Runs inside existing app workers / cron</text>
+  <text x="88" y="394" class="sans" font-size="12.5" fill="#065F46">✓  <tspan font-weight="700">Universal Portability:</tspan> Works on any SQL database with row locks</text>
+  <text x="88" y="424" class="sans" font-size="12.5" fill="#991B1B">✕  <tspan font-weight="700">Polling Load:</tspan> Constant SELECT queries &amp; connection pool pressure</text>
+  <text x="88" y="448" class="sans" font-size="12.5" fill="#991B1B">✕  <tspan font-weight="700">Latency Floor:</tspan> Bounded by poll interval (typically 500ms–2s)</text>
+  <text x="88" y="472" class="sans" font-size="12.5" fill="#991B1B">✕  <tspan font-weight="700">Table Bloat:</tspan> Frequent UPDATEs create MVCC dead tuples (heavy VACUUM)</text>
+  <text x="88" y="494" class="sans" font-size="11.5" font-weight="600" fill="#475569">Best for: Modest throughput, simple stacks without Kafka Connect</text>
+
+  <!-- ==================== RIGHT CARD: CDC / LOG TAILING ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="655" y="114" width="585" height="414" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-clip)">
+    <rect x="655" y="114" width="585" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="683" y="152" class="sans" font-size="18" font-weight="700" fill="#0F172A">2. CDC &amp; Transaction Log Tailing</text>
+  <rect x="1028" y="133" width="186" height="26" rx="13" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="1121" y="150" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#1D4ED8">Sub-ms • Zero Poll</text>
+
+  <!-- Flow Row -->
+  <rect x="683" y="182" width="122" height="84" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="744" y="207" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#1E40AF">Postgres WAL</text>
+  <text x="744" y="227" text-anchor="middle" class="mono" font-size="10.5" fill="#1D4ED8">(MySQL binlog)</text>
+  <text x="744" y="246" text-anchor="middle" class="sans" font-size="10.5" fill="#334155">Append-only</text>
+  <text x="744" y="260" text-anchor="middle" class="sans" font-size="10.5" fill="#334155">INSERT log</text>
+
+  <line x1="805" y1="224" x2="835" y2="224" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+
+  <!-- CDC Engine Box -->
+  <rect x="841" y="182" width="224" height="84" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.6"/>
+  <text x="953" y="204" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#5B21B6">Debezium / Kafka Connect</text>
+  <rect x="854" y="214" width="94" height="40" rx="6" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1"/>
+  <text x="901" y="232" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#6D28D9">Repl. Slot</text>
+  <text x="901" y="246" text-anchor="middle" class="sans" font-size="9.5" fill="#5B21B6">pgoutput</text>
+
+  <line x1="948" y1="234" x2="962" y2="234" stroke="#7C3AED" stroke-width="1.6" marker-end="url(#arr-purple)"/>
+
+  <rect x="965" y="214" width="88" height="40" rx="6" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1"/>
+  <text x="1009" y="232" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#6D28D9">Outbox SMT</text>
+  <text x="1009" y="246" text-anchor="middle" class="sans" font-size="9.5" fill="#5B21B6">Route topic</text>
+
+  <line x1="1065" y1="224" x2="1095" y2="224" stroke="#7C3AED" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+
+  <rect x="1101" y="182" width="113" height="84" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="1157.5" y="212" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#065F46">Kafka Topic</text>
+  <text x="1157.5" y="232" text-anchor="middle" class="mono" font-size="10" fill="#047857">Key: agg_id</text>
+  <text x="1157.5" y="250" text-anchor="middle" class="sans" font-size="10.5" fill="#065F46">Real-time ✓</text>
+
+  <!-- Step details -->
+  <rect x="683" y="284" width="531" height="44" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="948.5" y="303" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#1E40AF">1. INSERT → WAL • 2. Slot decodes logical change • 3. SMT routes to Kafka</text>
+  <text x="948.5" y="320" text-anchor="middle" class="sans" font-size="10.8" fill="#1D4ED8">No UPDATE status='PUBLISHED' needed — archive or drop old partitions in bulk</text>
+
+  <!-- Pros & Cons -->
+  <rect x="683" y="344" width="531" height="160" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="703" y="370" class="sans" font-size="12.5" fill="#065F46">✓  <tspan font-weight="700">Zero Query Overhead:</tspan> Never hits DB heap with repeated SELECT polls</text>
+  <text x="703" y="394" class="sans" font-size="12.5" fill="#065F46">✓  <tspan font-weight="700">Ultra-Low Latency:</tspan> Streams immediately upon WAL flush to disk</text>
+  <text x="703" y="418" class="sans" font-size="12.5" fill="#065F46">✓  <tspan font-weight="700">No Update Contention:</tspan> Append-only writes avoid row-update bloat</text>
+  <text x="703" y="448" class="sans" font-size="12.5" fill="#991B1B">✕  <tspan font-weight="700">Extra Infrastructure:</tspan> Requires Kafka Connect, Debezium &amp; slot alerts</text>
+  <text x="703" y="472" class="sans" font-size="12.5" fill="#991B1B">✕  <tspan font-weight="700">WAL Disk Risk:</tspan> Stalled replication slot retains WAL until disk fills</text>
+  <text x="703" y="494" class="sans" font-size="11.5" font-weight="600" fill="#475569">Best for: High-throughput, mission-critical, sub-second streaming</text>
+</svg>

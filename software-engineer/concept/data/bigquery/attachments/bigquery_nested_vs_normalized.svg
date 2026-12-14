@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="left-clip">
+      <rect x="40" y="114" width="585" height="414" rx="12"/>
+    </clipPath>
+    <clipPath id="right-clip">
+      <rect x="655" y="114" width="585" height="414" rx="12"/>
+    </clipPath>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#EF4444"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="560" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Schema Design: Normalized 3NF Joins vs. Nested ARRAY&lt;STRUCT&gt;</text>
+  <rect x="332" y="64" width="616" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13" font-weight="500" fill="#334155">Eliminating Expensive Distributed Network Shuffles for 1-to-Many Relationships</text>
+
+  <!-- ==================== LEFT CARD: NORMALIZED 3NF ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="585" height="414" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-clip)">
+    <rect x="40" y="114" width="585" height="5" fill="#EF4444"/>
+  </g>
+
+  <text x="68" y="152" class="sans" font-size="18" font-weight="700" fill="#0F172A">PostgreSQL: Normalized 3NF</text>
+  <rect x="415" y="133" width="184" height="26" rx="13" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+  <text x="507" y="150" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#B91C1C">Separate Tables • FK Join</text>
+
+  <!-- Table 1: orders -->
+  <rect x="68" y="182" width="215" height="148" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4"/>
+  <rect x="68" y="182" width="215" height="32" rx="8" fill="#E2E8F0"/>
+  <text x="175.5" y="203" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#0F172A">orders</text>
+  <text x="82" y="236" class="mono" font-size="11.5" fill="#334155">order_id: 'ORD-101'</text>
+  <text x="82" y="258" class="mono" font-size="11.5" fill="#334155">tenant_id: 42</text>
+  <text x="82" y="280" class="mono" font-size="11.5" fill="#334155">created_at: 2026-03-01</text>
+  <text x="82" y="310" class="sans" font-size="11" font-style="italic" fill="#64748B">Stored in Table A files</text>
+
+  <!-- Table 2: order_items -->
+  <rect x="358" y="182" width="239" height="148" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4"/>
+  <rect x="358" y="182" width="239" height="32" rx="8" fill="#E2E8F0"/>
+  <text x="477.5" y="203" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#0F172A">order_items</text>
+  <text x="372" y="236" class="mono" font-size="11" fill="#334155">ORD-101 | sku: A1 | $50</text>
+  <text x="372" y="258" class="mono" font-size="11" fill="#334155">ORD-101 | sku: B2 | $20</text>
+  <text x="372" y="280" class="mono" font-size="11" fill="#334155">ORD-102 | sku: C3 | $15</text>
+  <text x="372" y="310" class="sans" font-size="11" font-style="italic" fill="#64748B">Stored in separate Table B files</text>
+
+  <!-- Join arrow between tables -->
+  <line x1="283" y1="256" x2="352" y2="256" stroke="#EF4444" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+  <text x="320" y="244" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#DC2626">JOIN</text>
+
+  <!-- Impact Box -->
+  <rect x="68" y="356" width="529" height="146" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.3"/>
+  <text x="88" y="382" class="sans" font-size="13.5" font-weight="700" fill="#991B1B">Why 3NF Struggles at Petabyte Scale in BigQuery</text>
+  <text x="88" y="408" class="sans" font-size="12" fill="#7F1D1D">✕  Distributed Hash Join shuffles gigabytes of rows across worker slots</text>
+  <text x="88" y="432" class="sans" font-size="12" fill="#7F1D1D">✕  Repeats foreign keys (order_id) across every child row, inflating scan bytes</text>
+  <text x="88" y="456" class="sans" font-size="12" fill="#7F1D1D">✕  Requires scanning &amp; coordinating two independent table scan pipelines</text>
+  <text x="88" y="484" class="mono" font-size="10.5" font-weight="600" fill="#B91C1C">FROM orders o JOIN order_items i ON o.id = i.order_id -- Network Shuffle</text>
+
+  <!-- ==================== RIGHT CARD: BIGQUERY NESTED ARRAY<STRUCT> ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="655" y="114" width="585" height="414" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-clip)">
+    <rect x="655" y="114" width="585" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="683" y="152" class="sans" font-size="18" font-weight="700" fill="#0F172A">BigQuery: Nested Records</text>
+  <rect x="1028" y="133" width="186" height="26" rx="13" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="1121" y="150" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#047857">Co-Located • Zero Shuffle</text>
+
+  <!-- Single Denormalized Row Container -->
+  <rect x="683" y="182" width="529" height="148" rx="10" fill="#F0FDFA" stroke="#10B981" stroke-width="1.6"/>
+  <rect x="683" y="182" width="529" height="32" rx="10" fill="#D1FAE5"/>
+  <text x="947.5" y="203" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#065F46">orders (Single Co-Located Row in Capacitor)</text>
+
+  <!-- Parent fields -->
+  <rect x="701" y="226" width="185" height="88" rx="7" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text x="713" y="248" class="sans" font-size="11" font-weight="700" fill="#047857">Parent Fields</text>
+  <text x="713" y="268" class="mono" font-size="11" fill="#0F172A">order_id: 'ORD-101'</text>
+  <text x="713" y="287" class="mono" font-size="11" fill="#0F172A">tenant_id: 42</text>
+  <text x="713" y="305" class="mono" font-size="11" fill="#0F172A">date: 2026-03-01</text>
+
+  <!-- Embedded repeated STRUCT -->
+  <rect x="900" y="226" width="294" height="88" rx="7" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="914" y="247" class="mono" font-size="11" font-weight="700" fill="#065F46">items: ARRAY&lt;STRUCT&gt;</text>
+  <rect x="912" y="256" width="270" height="22" rx="4" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="922" y="271" class="mono" font-size="11" fill="#0F172A">{ sku: 'A1', qty: 2, price: 50.0 }</text>
+  <rect x="912" y="284" width="270" height="22" rx="4" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="922" y="299" class="mono" font-size="11" fill="#0F172A">{ sku: 'B2', qty: 1, price: 20.0 }</text>
+
+  <!-- Benefits Box -->
+  <rect x="683" y="356" width="529" height="146" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.3"/>
+  <text x="703" y="382" class="sans" font-size="13.5" font-weight="700" fill="#065F46">Why Nested Records Excel in BigQuery</text>
+  <text x="703" y="408" class="sans" font-size="12" fill="#047857">✓  Single-pass local scan: Parent &amp; child items stay on the same leaf slot</text>
+  <text x="703" y="432" class="sans" font-size="12" fill="#047857">✓  Still stored columnarly: Querying only items.sku skips items.price</text>
+  <text x="703" y="456" class="sans" font-size="12" fill="#047857">✓  Use CROSS JOIN UNNEST(o.items) (or LEFT JOIN UNNEST to keep empties)</text>
+  <text x="703" y="484" class="mono" font-size="11.5" font-weight="700" fill="#065F46">FROM orders o CROSS JOIN UNNEST(o.items) AS item  -- Zero Shuffle</text>
+</svg>

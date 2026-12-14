@@ -1,45 +1,51 @@
 # PostgreSQL Window Functions: Architecture, Mechanics & Practical Guide
 
-A comprehensive technical reference and deep dive into PostgreSQL Window Functions: query processing lifecycle, framing mechanics, execution engine internals (`WindowAgg`), function catalog, production design patterns, and performance optimization.
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 13, 2026               |
+| Last Updated  | Dec 14, 2026               |
 
----
+## References
 
-## 1. High-Level Concept: `GROUP BY` vs. Window Functions
+- [PostgreSQL Official Documentation: Window Functions (Tutorial)](https://www.postgresql.org/docs/current/tutorial-window.html): Core window function concepts, `PARTITION BY`, and `ORDER BY` semantics
+- [PostgreSQL Official Documentation: Window Function Calls & Framing](https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-WINDOW-FUNCTIONS): Complete `OVER (...)` syntax, `ROWS`/`RANGE`/`GROUPS` frames, `EXCLUDE` options, and named `WINDOW` clauses
+- [PostgreSQL Official Documentation: Built-in Window Functions](https://www.postgresql.org/docs/current/functions-window.html): Full catalog of ranking and navigation/value functions (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE`, `NTH_VALUE`)
+- [advance_query.md](./advance_query.md): Comparing window functions against `DISTINCT ON` and `LATERAL` joins for Top-N per group
+- [indexing.md](./indexing.md): Composite B-Tree index design `(PARTITION BY, ORDER BY)` to eliminate `Sort` nodes
+- [explain_analyze.md](./explain_analyze.md): Reading `WindowAgg`, `Sort`, and `external merge Disk` spills in `EXPLAIN (ANALYZE, BUFFERS)`
 
-In relational database systems, aggregation operations typically collapse multiple input rows into a single summary row. PostgreSQL provides two distinct paradigms for performing calculations across row sets: **Aggregate Groups (`GROUP BY`)** and **Window Functions (`OVER (...)`)**.
+## Description
 
-### The Core Architectural Distinction
+**PostgreSQL Window Functions** (`OVER (...)`) compute rankings, running totals, moving averages, and cross-row lookups across a related slice of rows while preserving every individual input row's identity and granularity. They solve analytical and time-series queries that would otherwise require destructive `GROUP BY` collapsing, expensive self-joins, or application-side post-processing.
 
-- **Aggregate Functions (`GROUP BY`)**: Group multiple tuples sharing identical grouping keys into a single output tuple. Individual tuple identities, original column values, and row granularity are eliminated in favor of group summaries.
-- **Window Functions (`OVER`)**: Perform calculations across a set of rows (the "window") related to the current row, but **retain every individual row's identity and granularity**. The computed value is appended as an additional column to each output tuple.
+## Concepts
+
+### 1. Core Paradigm: `GROUP BY` vs. Window Functions & Execution Order
+
+Unlike `GROUP BY`, which collapses multiple rows sharing identical grouping keys into a single summary tuple, a window function appends its computed value as an extra column on every row without losing original columns or granularity.
 
 ![window_vs_group_by.svg](./attachments/window_vs_group_by.svg)
 
-### SQL Logical Execution Order
-
-To understand where and why window functions can be used in SQL queries, consider PostgreSQL's logical query processing lifecycle:
+- **SQL Logical Execution Order**: Window functions evaluate at **Step 5**—strictly _after_ `FROM`/`JOIN` (Step 1), `WHERE` (Step 2), `GROUP BY` (Step 3), and `HAVING` (Step 4), and _before_ `SELECT` projection, `DISTINCT`, `ORDER BY`, and `LIMIT`.
 
 ![sql_logical_execution_order.svg](./attachments/sql_logical_execution_order.svg)
 
 > [!IMPORTANT]
-> **Why Window Functions Cannot Be Used in `WHERE` or `HAVING`**:
-> Because the `WINDOW` evaluation stage (Step 5) occurs **after** the `WHERE` (Step 2) and `HAVING` (Step 4) filtering stages, window functions are illegal in `WHERE` and `HAVING` clauses.
->
-> Attempting to execute `SELECT * FROM sales WHERE ROW_NUMBER() OVER (...) = 1;` causes PostgreSQL to throw:
+> **Why Window Functions Are Illegal in `WHERE` and `HAVING`**:
+> Because `WINDOW` (Step 5) runs _after_ `WHERE` (Step 2) and `HAVING` (Step 4), `SELECT * FROM sales WHERE ROW_NUMBER() OVER (...) = 1;` fails with:
 >
 > ```text
 > ERROR: window functions are not allowed in WHERE
 > ```
 >
-> To filter on window function results, the calculation must be wrapped inside a **Subquery** or **Common Table Expression (CTE)**.
+> Always wrap the window calculation inside a **subquery** or **CTE** and filter on the computed alias in the outer query.
 
 ---
 
-## 2. Anatomy of the `OVER (...)` Clause
+### 2. Anatomy of the `OVER (...)` Clause, Framing & Named Windows
 
-The `OVER` clause defines the window (set of rows) across which the function calculates its output.
-
-### 2.1 Complete Syntax
+The `OVER` clause defines the window of rows visible to the function for each current row:
 
 ```sql
 function_name([expression, ...]) OVER (
@@ -48,20 +54,15 @@ function_name([expression, ...]) OVER (
     [ORDER BY sort_expression [ASC | DESC] [NULLS { FIRST | LAST }], ...]
     [frame_clause]
 )
+
+-- frame_clause:
+-- { ROWS | RANGE | GROUPS } frame_start [frame_exclusion]
+-- { ROWS | RANGE | GROUPS } BETWEEN frame_start AND frame_end [frame_exclusion]
 ```
 
-Where `frame_clause` is structured as:
-
-```sql
-{ ROWS | RANGE | GROUPS } frame_start [frame_exclusion]
-{ ROWS | RANGE | GROUPS } BETWEEN frame_start AND frame_end [frame_exclusion]
-```
-
----
-
-### 2.2 Named Windows (`WINDOW` Clause)
-
-When multiple window functions in a single query share identical partitioning or ordering specifications, repeating the `OVER (...)` clause creates visual noise and maintenance overhead. PostgreSQL supports named windows via the `WINDOW` clause placed directly before `ORDER BY`:
+- **`PARTITION BY` (Division)**: Splits the intermediate result set into independent partitions evaluated without crossing boundaries; omitting it treats the entire result set as one partition.
+- **`ORDER BY` (Sequencing & Framing Trigger)**: Defines row sequence within each partition (essential for ranking and `LAG`/`LEAD`) and **implicitly changes the effective default window frame**.
+- **Named Windows (`WINDOW` Clause)**: Placed directly before `ORDER BY` to reuse identical window definitions cleanly across multiple functions:
 
 ```sql
 SELECT
@@ -76,63 +77,37 @@ FROM employees
 WINDOW w AS (PARTITION BY department ORDER BY salary DESC);
 ```
 
----
+#### a. Frame Modes, Boundaries & Exclusions
 
-### 2.3 The Three Components of Window Definition
+A frame narrows a partition to a sliding subset relative to the current row:
 
-#### 1. `PARTITION BY` (Division)
+| Frame Mode              | Definition                                                  | Peer Handling                                                                      |
+| :---------------------- | :---------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| **`ROWS`**              | Physical row count offsets relative to the current row.     | Does not group ties; evaluates exact physical row counts regardless of duplicates. |
+| **`RANGE`**             | Logical value offsets based on the `ORDER BY` column.       | Groups peer rows (rows sharing identical `ORDER BY` values).                       |
+| **`GROUPS`** _(PG 11+)_ | Offsets in terms of peer groups (sets of identical values). | Moves by groups of ties rather than individual rows.                               |
 
-- Divides the intermediate result set into independent subsets called **Partitions**.
-- The window function is evaluated independently within each partition; boundaries are never crossed.
-- If `PARTITION BY` is omitted, the **entire intermediate result set** is treated as a single partition.
-
-#### 2. `ORDER BY` (Sequencing & Framing Trigger)
-
-- Defines the logical sequence of rows within each partition.
-- Vital for ranking functions (`ROW_NUMBER`, `RANK`, `DENSE_RANK`) and navigational offsets (`LAG`, `LEAD`).
-- **Critical Side Effect**: Including an `ORDER BY` clause automatically alters the default window frame (explained below).
-
-#### 3. Framing Clause (`ROWS`, `RANGE`, `GROUPS`)
-
-The frame defines a subset of the partition relative to the **current row**.
-
-| Frame Mode   | Definition                                                  | Peer Handling                                                                   |
-| :----------- | :---------------------------------------------------------- | :------------------------------------------------------------------------------ |
-| **`ROWS`**   | Physical row count offsets relative to the current row.     | Does not group ties. Evaluates exact row counts regardless of duplicate values. |
-| **`RANGE`**  | Logical value offsets based on the `ORDER BY` column.       | Groups peer rows (rows having identical `ORDER BY` values).                     |
-| **`GROUPS`** | Offsets in terms of peer groups (sets of identical values). | Moves by groups of ties rather than single rows.                                |
-
-#### Frame Boundaries
-
-- `UNBOUNDED PRECEDING`: Frame starts at the first row of the partition.
-- `n PRECEDING`: Frame starts $n$ rows/units before the current row.
-- `CURRENT ROW`: Frame starts/ends at the current row (or peers in `RANGE` mode).
-- `n FOLLOWING`: Frame ends $n$ rows/units after the current row.
-- `UNBOUNDED FOLLOWING`: Frame ends at the last row of the partition.
+- **Frame Boundaries**: `UNBOUNDED PRECEDING` (first row of partition), `n PRECEDING`, `CURRENT ROW` (current row, or all peers in `RANGE` mode), `n FOLLOWING`, `UNBOUNDED FOLLOWING` (last row of partition).
+- **Frame Exclusions (`EXCLUDE`, PostgreSQL 11+)**:
+  - `EXCLUDE CURRENT ROW`: Omits the current row from the frame.
+  - `EXCLUDE GROUP`: Omits the current row and all peers sharing its `ORDER BY` value.
+  - `EXCLUDE TIES`: Keeps the current row but omits peer rows sharing its value.
+  - `EXCLUDE NO OTHERS`: Default; excludes nothing.
 
 ![window_frame_boundaries.svg](./attachments/window_frame_boundaries.svg)
 
----
-
-### 2.4 The Dangerous Default Frame Trap
-
-One of the most frequent sources of subtle SQL bugs in PostgreSQL involves implicit frame defaults:
+#### b. The Default Frame Trap (`LAST_VALUE` & `NTH_VALUE`)
 
 > [!WARNING]
+> **Implicit Default Frame Behavior**:
 >
-> - **Case A: Without `ORDER BY`**:
->   `OVER ()` or `OVER (PARTITION BY dept)`
->   Default Frame: `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. Since there is no `ORDER BY`, all rows are peers of the current row, so this effectively includes the entire partition.
-> - **Case B: With `ORDER BY`**:
->   `OVER (ORDER BY created_at)` or `OVER (PARTITION BY dept ORDER BY salary)`
->   Default Frame: **`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`**.
+> - **Without `ORDER BY`** (`OVER ()` or `OVER (PARTITION BY dept)`): Default frame is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. Because all rows are peers without an `ORDER BY`, this covers the **entire partition**.
+> - **With `ORDER BY`** (`OVER (ORDER BY created_at)`): Default frame is still **`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`**, which stops at the current row (or its last peer).
 >
-> Because of this default, using `LAST_VALUE(col) OVER (ORDER BY col)` **does not return the last value in the partition**; it returns the value of the current row (or its latest peer), because the frame stops at `CURRENT ROW`.
-
-To make `LAST_VALUE()` look across the entire partition, you must explicitly expand the frame:
+> Consequently, `LAST_VALUE(col) OVER (ORDER BY col)` returns the **current row's value** (not the partition's last value) unless you explicitly extend the frame to `UNBOUNDED FOLLOWING`. (The same applies to `NTH_VALUE(col, n)`, which returns `NULL` for rows before the `n`-th row under the default frame.)
 
 ```sql
--- Correct usage of LAST_VALUE:
+-- Correct usage of LAST_VALUE across the entire partition:
 LAST_VALUE(salary) OVER (
     PARTITION BY department
     ORDER BY salary
@@ -142,76 +117,55 @@ LAST_VALUE(salary) OVER (
 
 ---
 
-### 2.5 Frame Exclusions (PostgreSQL 11+)
+### 3. Window Function Catalog: Ranking, Navigation & Aggregates
 
-PostgreSQL supports the `EXCLUDE` subclause to selectively omit rows from the frame:
+PostgreSQL window functions fall into three categories: **Ranking**, **Value/Navigation**, and **Aggregate Window Functions**.
 
-- `EXCLUDE CURRENT ROW`: Excludes the current row from the frame computation.
-- `EXCLUDE GROUP`: Excludes the current row and all peers sharing its `ORDER BY` value.
-- `EXCLUDE TIES`: Retains the current row in the frame, but excludes any peer rows sharing its value.
-- `EXCLUDE NO OTHERS`: Default behavior; nothing is excluded.
+#### a. Ranking Functions
 
----
-
-## 3. Window Function Taxonomy & Catalog
-
-PostgreSQL window functions fall into three distinct categories: **Ranking Functions**, **Navigation / Value Functions**, and **Aggregate Window Functions**.
-
-### 3.1 Ranking Functions
-
-Ranking functions assign integer rankings or percentiles to rows within each partition according to the `ORDER BY` specification.
-
-| Function                 | Return Type        | Tie Handling                      | Gaps in Sequence?       | Description                                                                                  |
-| :----------------------- | :----------------- | :-------------------------------- | :---------------------- | :------------------------------------------------------------------------------------------- |
-| **`ROW_NUMBER()`**       | `bigint`           | Arbitrary tie-breaker             | **No** (1, 2, 3, 4, 5)  | Unique sequential integer starting at 1 within each partition.                               |
-| **`RANK()`**             | `bigint`           | Identical rank for ties           | **Yes** (1, 2, 2, 4, 5) | Rank of the current row with gaps corresponding to tie counts.                               |
-| **`DENSE_RANK()`**       | `bigint`           | Identical rank for ties           | **No** (1, 2, 2, 3, 4)  | Rank of current row without gaps between distinct values.                                    |
-| **`PERCENT_RANK()`**     | `double precision` | Identical value for ties          | Normalized (0.0 to 1.0) | Evaluated as $\frac{\text{rank} - 1}{\text{total\_rows} - 1}$.                               |
-| **`CUME_DIST()`**        | `double precision` | Identical value for ties          | Cumulative distribution | Evaluated as $\frac{\text{count of rows preceding or peer to current}}{\text{total\_rows}}$. |
-| **`NTILE(num_buckets)`** | `integer`          | Distributes as evenly as possible | Sequential bucket IDs   | Divides partition rows into $n$ ranked buckets (e.g. quartiles).                             |
-
-#### Ranking Behavior Example
+| Function                 | Return Type        | Tie Handling                      | Sequence Behavior       | Formula / Semantics                                                             |
+| :----------------------- | :----------------- | :-------------------------------- | :---------------------- | :------------------------------------------------------------------------------ |
+| **`ROW_NUMBER()`**       | `bigint`           | Arbitrary tie-breaker             | No gaps (1, 2, 3, 4, 5) | Unique sequential integer starting at 1 within each partition.                  |
+| **`RANK()`**             | `bigint`           | Identical rank for ties           | Gaps (1, 2, 2, 4, 5)    | Rank of current row with gaps equal to tie count.                               |
+| **`DENSE_RANK()`**       | `bigint`           | Identical rank for ties           | No gaps (1, 2, 2, 3, 4) | Rank of current row with no gaps between distinct values.                       |
+| **`PERCENT_RANK()`**     | `double precision` | Identical value for ties          | Normalized (0.0 to 1.0) | $\frac{\text{rank} - 1}{\text{total\_rows} - 1}$ (`0` if partition has 1 row).  |
+| **`CUME_DIST()`**        | `double precision` | Identical value for ties          | Cumulative distribution | $\frac{\text{count of rows preceding or peer to current}}{\text{total\_rows}}$. |
+| **`NTILE(num_buckets)`** | `integer`          | Distributes as evenly as possible | Sequential bucket IDs   | Divides partition rows into `num_buckets` ranked buckets (e.g., quartiles).     |
 
 Given four employees with salaries `[$100k, $90k, $90k, $80k]`:
 
 ```sql
 SELECT
     name, salary,
-    ROW_NUMBER() OVER (ORDER BY salary DESC) AS row_num,
-    RANK()       OVER (ORDER BY salary DESC) AS rnk,
-    DENSE_RANK() OVER (ORDER BY salary DESC) AS dense_rnk,
+    ROW_NUMBER()   OVER (ORDER BY salary DESC) AS row_num,
+    RANK()         OVER (ORDER BY salary DESC) AS rnk,
+    DENSE_RANK()   OVER (ORDER BY salary DESC) AS dense_rnk,
     PERCENT_RANK() OVER (ORDER BY salary DESC) AS pct_rnk
 FROM salaries;
 ```
 
-**Result**:
-
 | Name    | Salary | `row_num` | `rnk` | `dense_rnk` | `pct_rnk` |
 | :------ | :----- | :-------- | :---- | :---------- | :-------- |
-| Alice   | $100k  | 1         | 1     | 1           | 0.00      |
-| Bob     | $90k   | 2         | 2     | 2           | 0.33      |
-| Charlie | $90k   | 3         | 2     | 2           | 0.33      |
-| Dave    | $80k   | 4         | 4     | 3           | 1.00      |
+| Alice   | \$100k | 1         | 1     | 1           | 0.00      |
+| Bob     | \$90k  | 2         | 2     | 2           | 0.33      |
+| Charlie | \$90k  | 3         | 2     | 2           | 0.33      |
+| Dave    | \$80k  | 4         | 4     | 3           | 1.00      |
 
----
+#### b. Value & Navigation Functions
 
-### 3.2 Value & Navigation Functions
+Retrieve values from adjacent or distant rows in the partition without self-joins:
 
-Value functions inspect and retrieve values from adjacent or distant rows within the partition without self-joining.
+| Function            | Signature                           | Semantics                                                                                                                          |
+| :------------------ | :---------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| **`LAG()`**         | `LAG(expr [, offset [, default]])`  | Evaluates `expr` at `offset` rows before the current row in the partition (default offset `1`, fallback `NULL`).                   |
+| **`LEAD()`**        | `LEAD(expr [, offset [, default]])` | Evaluates `expr` at `offset` rows after the current row in the partition (default offset `1`, fallback `NULL`).                    |
+| **`FIRST_VALUE()`** | `FIRST_VALUE(expr)`                 | Evaluates `expr` at the first row of the window frame.                                                                             |
+| **`LAST_VALUE()`**  | `LAST_VALUE(expr)`                  | Evaluates `expr` at the last row of the window frame _(requires explicit frame clause to see past `CURRENT ROW`)_.                 |
+| **`NTH_VALUE()`**   | `NTH_VALUE(expr, n)`                | Evaluates `expr` at the `n`-th row of the window frame (1-indexed; requires explicit frame clause if `n` lies past `CURRENT ROW`). |
 
-| Function            | Signature                           | Description                                                                                                                                     |
-| :------------------ | :---------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`LAG()`**         | `LAG(expr [, offset [, default]])`  | Returns `expr` evaluated at the row $n$ positions before the current row within the partition. Default offset is 1; default fallback is `NULL`. |
-| **`LEAD()`**        | `LEAD(expr [, offset [, default]])` | Returns `expr` evaluated at the row $n$ positions after the current row.                                                                        |
-| **`FIRST_VALUE()`** | `FIRST_VALUE(expr)`                 | Returns `expr` evaluated at the first row of the window frame.                                                                                  |
-| **`LAST_VALUE()`**  | `LAST_VALUE(expr)`                  | Returns `expr` evaluated at the last row of the window frame. _(Requires explicit frame clause to see past `CURRENT ROW`)_.                     |
-| **`NTH_VALUE()`**   | `NTH_VALUE(expr, n)`                | Returns `expr` evaluated at the $n$-th row of the window frame ($1$-indexed).                                                                   |
+#### c. Aggregate Functions as Window Functions
 
----
-
-### 3.3 Aggregate Functions as Window Functions
-
-Any built-in or user-defined aggregate function (e.g., `SUM`, `AVG`, `MIN`, `MAX`, `COUNT`, `STRING_AGG`, `JSONB_AGG`) can be evaluated as a window function by supplying an `OVER (...)` clause:
+Any built-in or user-defined aggregate (`SUM`, `AVG`, `MIN`, `MAX`, `COUNT`, `STRING_AGG`, `JSONB_AGG`) works as a window function when paired with `OVER (...)`:
 
 ```sql
 SELECT
@@ -234,27 +188,15 @@ FROM transactions;
 
 ---
 
-## 4. PostgreSQL Query Execution Engine Internals
+### 4. Query Execution Engine Internals (`WindowAgg`, `tuplestore` & `RunCondition`)
 
-Understanding how the PostgreSQL query executor evaluates window functions is essential for writing efficient queries and diagnosing slow execution plans.
+PostgreSQL compiles window expressions into one or more **`WindowAgg`** executor nodes fed by strictly ordered tuples (`PARTITION BY`, then `ORDER BY`).
 
-### 4.1 Execution Plan Nodes: `WindowAgg` and `Sort`
+![window_execution_pipeline.svg](./attachments/window_execution_pipeline.svg)
 
-When PostgreSQL compiles an execution plan containing window functions, it inserts one or more **`WindowAgg`** plan nodes:
-
-```mermaid
-flowchart TD
-    Scan["1. Sequential Scan / Index Scan<br/>(Reads heap pages into shared_buffers)"]
-    --> Filter["2. Filter / Hash Join / Aggregate<br/>(Evaluates WHERE / FROM / GROUP BY)"]
-    --> Sorter["3. Sort Node / Incremental Sort<br/>(Orders data by PARTITION BY + ORDER BY keys)"]
-    --> WAgg["4. WindowAgg Node<br/>(Maintains row buffer / tuplestore & computes window metrics)"]
-    --> Proj["5. Result / Projection Node<br/>(Emits output tuples to client)"]
-
-    classDef execNode fill:#1f3a52,stroke:#3b82f6,stroke-width:1.5px,color:#ffffff;
-    class Scan,Filter,Sorter,WAgg,Proj execNode;
-```
-
-#### Plan Example (`EXPLAIN ANALYZE`)
+- **Sorting & Streaming**: If no matching index provides `(PARTITION BY, ORDER BY)` order, PostgreSQL inserts a `Sort` (or `Incremental Sort`) node before `WindowAgg`. As sorted tuples stream in, `WindowAgg` resets its state whenever the `PARTITION BY` key changes.
+- **Memory (`work_mem` vs. `tuplestore`)**: `WindowAgg` buffers partition/frame tuples in a **`tuplestore`** to support forward/backward access (`LAG`, `LEAD`, `LAST_VALUE`, sliding frames). Partitions fitting within **`work_mem`** stay in RAM; oversized partitions spill to temporary disk files (`pgsql_tmp`), sharply degrading latency.
+- **Multi-Window Chaining**: Multiple window functions with _different_ `PARTITION BY` or `ORDER BY` specs force PostgreSQL to chain extra `Sort` + `WindowAgg` passes. Harmonize window clauses (e.g., via a shared `WINDOW w`) so PostgreSQL computes them in a single `WindowAgg` pass.
 
 ```text
 QUERY PLAN
@@ -268,41 +210,7 @@ Planning Time: 0.125 ms
 Execution Time: 3.120 ms
 ```
 
-1. **Tuples Sorting**: The `WindowAgg` node requires incoming tuples to be **strictly ordered** by the window's `PARTITION BY` columns followed by its `ORDER BY` columns. If no matching index provides this order, a dedicated `Sort` node runs first.
-2. **Streaming Execution**: As sorted tuples enter `WindowAgg`, it tracks partition boundaries. When the `PARTITION BY` key changes, the internal state resets.
-
----
-
-### 4.2 Memory Allocation: `work_mem` vs. `tuplestore`
-
-- **In-Memory Buffering**: `WindowAgg` buffers rows in memory using a structure called a **`tuplestore`** to support backward/forward access (e.g. `LEAD`, `LAG`, `LAST_VALUE`, frame sliding).
-- **RAM Limits**: If the tuples in a single partition or frame fit within **`work_mem`**, the tuplestore resides entirely in RAM.
-- **Disk Spill**: If the partition size exceeds `work_mem`, PostgreSQL spills the tuplestore to temporary files on disk (`pgsql_tmp`), drastically degrading query performance.
-
----
-
-### 4.3 Multi-Window Query Planning & Chaining
-
-When a query contains multiple window functions with **different** `PARTITION BY` or `ORDER BY` clauses, PostgreSQL cannot compute them in a single pass. It must sort and chain multiple `WindowAgg` nodes:
-
-```mermaid
-flowchart TD
-    Scan["Seq Scan on sales"]
-    --> Sort1["Sort by (region, sales_date)"]
-    --> WAgg1["WindowAgg: SUM(amount) OVER (PARTITION BY region ORDER BY sales_date)"]
-    --> Sort2["Sort by (product_category, amount DESC)"]
-    --> WAgg2["WindowAgg: RANK() OVER (PARTITION BY product_category ORDER BY amount DESC)"]
-    --> Output["Emit Result"]
-```
-
-> [!TIP]
-> **Optimization Rule**: Try to harmonize `PARTITION BY` and `ORDER BY` specifications across window functions in the same query. When specifications match, PostgreSQL evaluates all window functions inside a single `WindowAgg` node with a single sort pass.
-
----
-
-### 4.4 PostgreSQL 15+ Optimization: Window RunCondition Pushdown
-
-Historically, queries fetching the Top-N rows per partition:
+- **PostgreSQL 15+ `RunCondition` Pushdown**: For Top-N queries filtering monotonic window functions (`ROW_NUMBER()`, `RANK()`, `DENSE_RANK()`) with an outer `<= N`, `< N`, or `= 1` predicate, PG 15+ pushes a **`RunCondition`** directly into `WindowAgg`—immediately skipping remaining rows in a partition once the threshold is exceeded instead of ranking every row:
 
 ```sql
 WITH ranked AS (
@@ -310,26 +218,19 @@ WITH ranked AS (
     FROM employees
 )
 SELECT * FROM ranked WHERE rn <= 3;
+
+-- EXPLAIN output (PostgreSQL 15+):
+-- ->  WindowAgg  (cost=120.50..180.00 rows=100 width=36)
+--       RunCondition: (row_number() OVER (?) <= 3)
 ```
-
-required PostgreSQL to evaluate `ROW_NUMBER()` across **every single row** in every department before discarding rows with `rn > 3`.
-
-Starting in **PostgreSQL 15**, the planner detects monotonic window functions (`ROW_NUMBER()`, `RANK()`, `DENSE_RANK()`) constrained by an outer condition (`<= N` or `< N`) and pushes a **`RunCondition`** into the `WindowAgg` node:
-
-```text
-->  WindowAgg  (cost=120.50..180.00 rows=100 width=36)
-      RunCondition: (row_number() OVER (?) <= 3)
-```
-
-As soon as `row_number()` exceeds 3, `WindowAgg` immediately skips the remaining tuples of that partition and jumps directly to the next partition, yielding orders of magnitude faster execution on large datasets.
 
 ---
 
-## 5. Production Patterns & Real-World Use Cases
+### 5. Production Patterns & Real-World Use Cases
 
-### Pattern 1: Deduplication & Top-N Per Category
+#### a. Deduplication & Top-N Per Category
 
-**Problem**: Retrieve the most recent order for every customer from a table of millions of orders.
+Retrieve the most recent order per customer using `ROW_NUMBER()` with a deterministic tie-breaker (`order_id DESC`) so identical timestamps always yield reproducible output (see [advance_query.md](./advance_query.md) for when `DISTINCT ON` or `LATERAL` is faster):
 
 ```sql
 WITH ranked_orders AS (
@@ -353,45 +254,32 @@ FROM ranked_orders
 WHERE row_num = 1;
 ```
 
-- **Why `ROW_NUMBER()`**: Deterministic single-row selection. The tie-breaker `order_id DESC` guarantees consistent output even if timestamps collide.
+#### b. Financial Ledger Running Balances & Rolling Averages
 
----
-
-### Pattern 2: Financial Ledger Running Balances
-
-**Problem**: Compute a running account balance after every transaction while keeping track of total historical volume.
+Combine a cumulative running sum (`ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`) with a full-partition lifetime aggregate (`OVER (PARTITION BY account_id)`), or compute a 7-row moving average:
 
 ```sql
+-- Running ledger balance + lifetime volume per account
 SELECT
     transaction_id,
     account_id,
     transaction_time,
     amount,
-    -- Running ledger balance:
     SUM(amount) OVER (
         PARTITION BY account_id
         ORDER BY transaction_time
         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
     ) AS current_balance,
-    -- Total transaction volume across the account's entire history:
     SUM(ABS(amount)) OVER (
         PARTITION BY account_id
     ) AS total_lifetime_volume
 FROM account_transactions
 ORDER BY account_id, transaction_time;
-```
 
----
-
-### Pattern 3: Rolling Moving Averages
-
-**Problem**: Smooth out volatile daily revenue data by calculating a 7-day moving average.
-
-```sql
+-- 7-day rolling moving average (current day + 6 preceding rows)
 SELECT
     sale_date,
     daily_revenue,
-    -- 7-row moving average (current day + 6 previous days):
     ROUND(
         AVG(daily_revenue) OVER (
             ORDER BY sale_date
@@ -401,11 +289,9 @@ SELECT
 FROM daily_sales_summary;
 ```
 
----
+#### c. Period-over-Period Delta Analysis (MoM / DoD)
 
-### Pattern 4: Period-over-Period Delta Analysis (MoM / DoD)
-
-**Problem**: Calculate Month-over-Month (MoM) revenue growth percentage.
+Compare each month's revenue against the previous month with `LAG()` and guard division with `NULLIF(..., 0)`:
 
 ```sql
 WITH monthly_metrics AS (
@@ -428,13 +314,9 @@ FROM monthly_metrics
 ORDER BY sales_month;
 ```
 
----
+#### d. Gaps and Islands (Consecutive Streaks / Sessionization)
 
-### Pattern 5: Gaps and Islands (Streaks / Sessionization)
-
-**Problem**: Identify consecutive login streaks for users.
-
-If a user logs in on consecutive dates `[2026-03-01, 2026-03-02, 2026-03-03, 2026-03-05]`, we want to group days 1–3 into one streak ("island") and day 5 into another.
+Group consecutive login dates (e.g., `[2026-03-01, 2026-03-02, 2026-03-03, 2026-03-05]` → island 1: days 1–3, island 2: day 5) by subtracting `ROW_NUMBER() * INTERVAL '1 day'` from `login_day`—producing a constant anchor timestamp for every contiguous streak:
 
 ```sql
 WITH distinct_logins AS (
@@ -443,8 +325,7 @@ WITH distinct_logins AS (
     FROM user_logins
 ),
 numbered_logins AS (
-    -- Step 2: Subtract ROW_NUMBER() days from login_day.
-    -- For consecutive days, (login_day - row_number * 1 day) produces a CONSTANT date!
+    -- Step 2: Consecutive days yield a constant (login_day - row_number * 1 day)
     SELECT
         user_id,
         login_day,
@@ -465,69 +346,32 @@ ORDER BY user_id, streak_start;
 
 ---
 
-## 6. Performance Traps, Anti-Patterns & Optimization
+### 6. Performance Traps, Optimization & Quick Reference
 
-### 6.1 `ROWS` vs. `RANGE` Performance Trap
-
-When calculating running aggregates with an `ORDER BY` clause, never omit the frame specification if physical row counts suffice:
+- **`ROWS` vs. Default `RANGE` Speedup (2×–10× Faster)**:
+  - Default `RANGE` inspects peer ties on `ORDER BY` at every row, whereas explicit `ROWS` advances a physical row pointer directly.
+  - Always specify `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` for running aggregates when physical row order suffices:
 
 ```sql
--- SLOW (Default RANGE mode):
+-- SLOW (Default RANGE mode — peer-tie checks on every row):
 SUM(amount) OVER (ORDER BY created_at)
 
--- FAST (Explicit ROWS mode):
+-- FAST (Explicit ROWS mode — direct physical pointer advance):
 SUM(amount) OVER (ORDER BY created_at ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
 ```
 
-**Why**:
-
-- Under **`RANGE`**, PostgreSQL must check for duplicate peer values of `created_at` at every single row to determine if future rows share the same value.
-- Under **`ROWS`**, PostgreSQL simply advances a physical pointer by one row without inspecting tie conditions, avoiding thousands of peer equality comparisons. Benchmarks on large datasets show `ROWS` executing **2x to 10x faster** than default `RANGE`.
-
----
-
-### 6.2 Index Optimization for Window Queries
-
-A query with window functions often spends 80%+ of its total execution time in the `Sort` node.
-
-To achieve optimal performance:
+- **Eliminating the `Sort` Node via Composite B-Tree Indexes**:
+  - Window queries frequently spend 80%+ of runtime inside `Sort`. Creating a composite B-Tree index matching `(PARTITION BY, ORDER BY)` in exact order lets PostgreSQL stream pre-ordered tuples via an `Index Scan` or `Index-Only Scan` in `O(N)` time with zero sort buffers (see [indexing.md](./indexing.md)):
 
 ```sql
-SELECT *
-FROM customer_orders
-WINDOW w AS (PARTITION BY customer_id ORDER BY order_date DESC);
-```
-
-Create a composite B-Tree index matching the `(PARTITION BY, ORDER BY)` columns in exact order:
-
-```sql
+-- Target window: WINDOW w AS (PARTITION BY customer_id ORDER BY order_date DESC)
 CREATE INDEX idx_orders_cust_date
 ON customer_orders (customer_id, order_date DESC);
 ```
 
-#### The Architectural Effect
-
-With this index:
-
-1. PostgreSQL performs an **Index Scan** or **Index Only Scan**.
-2. Tuples are read off disk already pre-partitioned and pre-sorted.
-3. The query planner completely **eliminates the `Sort` node**.
-4. Execution streams directly from the index into `WindowAgg` in $O(N)$ time with minimal RAM usage.
-
----
-
-### 6.3 Memory Configuration: `work_mem`
-
-For analytical queries processing millions of rows across wide partitions:
-
-- Check `EXPLAIN (ANALYZE, BUFFERS)` for:
-
-  ```text
-  Sort Method: external merge  Disk: 45200kB
-  ```
-
-- An external merge indicates sorting spilled to disk because `work_mem` was exhausted.
-- Temporarily scale `work_mem` for the analytical session or transaction:
+- **Preventing Disk Spills (`work_mem`)**:
+  - Inspect `EXPLAIN (ANALYZE, BUFFERS)` for `Sort Method: external merge  Disk: 45200kB` (see [explain_analyze.md](./explain_analyze.md)).
+  - Temporarily raise `work_mem` for heavy analytical sessions/transactions:
 
 ```sql
 SET work_mem = '256MB';
@@ -535,12 +379,9 @@ SET work_mem = '256MB';
 RESET work_mem;
 ```
 
----
-
-## 7. Summary Reference Card
+- **Summary Reference Template**:
 
 ```sql
--- General Template
 SELECT
     col1, col2,
     -- 1. Numbering:

@@ -1,108 +1,78 @@
-# PostgreSQL JSON & JSONB: Architecture, Querying, and Indexing
+# PostgreSQL JSON & JSONB: Architecture, Querying & Indexing
 
-PostgreSQL provides first-class support for storing and querying semi-structured documents through two distinct data types: **`json`** and **`jsonb`**. While both accept valid RFC 7159 JSON strings, their underlying storage architecture, ingestion mechanics, query capabilities, and indexing characteristics differ fundamentally.
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 13, 2026               |
+| Last Updated  | Dec 14, 2026               |
 
----
+## References
 
-## 1. The Core Architecture: `json` vs `jsonb`
+- [PostgreSQL Official Documentation: JSON Types](https://www.postgresql.org/docs/current/datatype-json.html): `json` vs. `jsonb` storage, containment semantics, and GIN indexing (`jsonb_ops` vs. `jsonb_path_ops`)
+- [PostgreSQL Official Documentation: JSON Functions and Operators](https://www.postgresql.org/docs/current/functions-json.html): Extraction operators, containment/existence operators, constructors, aggregates, SQL/JSON path (`@?`, `@@`), and SQL:2016 functions
+- [indexing.md](./indexing.md): GIN inverted index internals, `jsonb_ops` vs. `jsonb_path_ops`, and B-Tree expression indexes on `jsonb`
+- [array.md](./array.md): Comparing native PostgreSQL arrays against `jsonb` arrays (1-based vs. 0-based indexing)
+- [advance_query.md](./advance_query.md): `LATERAL` joins and CTEs used to unnest and re-aggregate `jsonb` payloads
+- [explain_analyze.md](./explain_analyze.md): Verifying GIN / B-Tree expression index usage and diagnosing TOAST or heap recheck overhead
+- [row_oriented_heap.md](./row_oriented_heap.md): 8 KB heap pages and TOAST out-of-line storage for oversized JSONB columns
+- [mvcc.md](./mvcc.md): Full-row tuple copies on `UPDATE` and why frequent updates to large JSONB documents cause table bloat
 
-PostgreSQL implements two distinct internal engines to handle JSON:
+## Description
+
+PostgreSQL provides first-class semi-structured document storage via **`json`** (raw validated text) and **`jsonb`** (decomposed binary format). Choosing `jsonb` with the right extraction, unnesting, aggregation, JSONPath, and indexing patterns lets relational schemas handle variable or third-party payloads without sacrificing query speed.
+
+## Concepts
+
+### 1. Core Storage Architecture: `json` vs. `jsonb`
+
+Both types accept valid RFC 7159 / RFC 8259 JSON strings, but their internal engines differ fundamentally in storage layout, ingestion cost, query speed, and indexability.
 
 ![json_vs_jsonb_storage.svg](./attachments/json_vs_jsonb_storage.svg)
 
-### Architectural Breakdown
-
-### A. `json` (Textual)
-
-- **Storage**: Stored as a raw text string (similar to `text` or `varchar`).
-- **Write Cost**: Minimal. PostgreSQL only checks that the string is valid JSON syntax before writing it straight to disk.
-- **Read Cost**: High. Every time you query a key or array element, PostgreSQL must re-parse the raw text from scratch.
-- **Key Characteristics**:
-  - Preserves exact whitespace and indentation.
-  - Preserves duplicate keys (does not remove them).
-  - Preserves original key order.
-  - **No GIN indexing** support for keys or values.
-
-### B. `jsonb` (Decomposed Binary)
-
-- **Storage**: Stored in a decomposed binary format (`jsonb` header, element count, array of header metadata/offsets, followed by sorted keys and values).
-- **Write Cost**: Higher ingestion overhead because PostgreSQL parses the string, sorts keys, and encodes it into binary.
-- **Read Cost**: Extremely fast. Fetching a nested key uses binary search over pre-sorted keys without re-parsing.
-- **Key Characteristics**:
-  - Strips insignificant whitespace.
-  - Removes duplicate keys (the **last** encountered value wins).
-  - Keys are sorted lexicographically.
-  - Full support for **GIN (Generalized Inverted Index)** indexing, containment operators (`@>`), and JSONPath queries.
-
-### Feature Comparison Matrix
-
-| Feature                          | `json`                              | `jsonb`                                        |
-| :------------------------------- | :---------------------------------- | :--------------------------------------------- |
-| **Physical Storage**             | Raw text string                     | Decomposed binary tree                         |
-| **Ingestion (INSERT) Speed**     | Faster (validates syntax only)      | Slightly slower (parses, deduplicates, sorts)  |
-| **Query / Extraction Speed**     | Slower ($O(N)$ re-parse on access)  | Fast ($O(\log N)$ binary search lookup)        |
-| **Whitespace Preservation**      | Yes                                 | No                                             |
-| **Duplicate Keys**               | Preserved                           | Eliminated (last value wins)                   |
-| **Key Ordering**                 | Preserved exactly as written        | Re-ordered lexicographically                   |
-| **Indexability**                 | Expression B-Tree only              | **GIN**, GiST, B-Tree expressions              |
-| **Containment Operators (`@>`)** | No                                  | Yes                                            |
-| **Primary Use Case**             | Raw audit logs, exact format replay | Production application state, document queries |
+| Feature                           | `json` (Textual)                            | `jsonb` (Decomposed Binary)                                                                  |
+| :-------------------------------- | :------------------------------------------ | :------------------------------------------------------------------------------------------- |
+| **Physical Storage**              | Raw text string (like `text` / `varchar`)   | Decomposed binary (`jsonb` header, element count, metadata/offset table, sorted keys/values) |
+| **Ingestion (`INSERT`) Speed**    | Faster (validates JSON syntax only)         | Slightly slower (parses, deduplicates keys, sorts keys, encodes binary)                      |
+| **Query / Extraction Speed**      | Slow (`O(N)` full re-parse on every access) | Fast (`O(log N)` binary search over pre-sorted keys without re-parsing)                      |
+| **Whitespace Preservation**       | Yes (exact whitespace & indentation kept)   | No (strips insignificant whitespace)                                                         |
+| **Duplicate Keys**                | Preserved                                   | Eliminated (**last** encountered value wins)                                                 |
+| **Key Ordering**                  | Preserved exactly as written                | Re-ordered (by key length, then lexicographically)                                           |
+| **Indexability**                  | B-Tree expression index only                | **GIN**, B-Tree (full-value & expression), Hash                                              |
+| **Containment (`@>`) & JSONPath** | No                                          | Yes                                                                                          |
+| **Primary Use Case**              | Raw audit logs, byte-for-byte format replay | Production application state, dynamic document queries                                       |
 
 ---
 
-## 2. Selecting and Extracting Data: Fundamental Operators
+### 2. Selecting & Extracting Data (`->`, `->>`, `#>`, `#>>`)
 
-PostgreSQL provides dedicated operators to navigate and extract data from JSON and JSONB structures.
+PostgreSQL provides four navigation operators—differing by whether they return a **JSON/JSONB fragment** or **unquoted scalar `text`**:
+
+#### Interaction
 
 ```mermaid
 flowchart LR
-    Root["JSON Document"] -->|'->' Returns JSON/JSONB| SubDoc["Sub-Document / Sub-Array"]
-    Root -->|'->>' Returns TEXT| Scalar["Scalar Value (text)"]
-    Root -->|'#>' Returns JSON/JSONB| DeepDoc["Deep Nested Path"]
-    Root -->|'#>>' Returns TEXT| DeepScalar["Deep Scalar Value (text)"]
+    Root["JSON Document"] -->|"'->' Returns JSON/JSONB"| SubDoc["Sub-Document / Sub-Array"]
+    Root -->|"'->>' Returns TEXT"| Scalar["Scalar Value (text)"]
+    Root -->|"'#>' Returns JSON/JSONB"| DeepDoc["Deep Nested Path"]
+    Root -->|"'#>>' Returns TEXT"| DeepScalar["Deep Scalar Value (text)"]
 ```
 
-### The Operator Reference
+| Operator  | Left Operand     | Right Operand     | Return Type      | Description                                                        |
+| :-------- | :--------------- | :---------------- | :--------------- | :----------------------------------------------------------------- |
+| **`->`**  | `json` / `jsonb` | `text` (key)      | `json` / `jsonb` | Extract JSON object field by key (JSON quotes preserved).          |
+| **`->`**  | `json` / `jsonb` | `integer` (index) | `json` / `jsonb` | Extract JSON array element by 0-based index (negative = from end). |
+| **`->>`** | `json` / `jsonb` | `text` (key)      | `text`           | Extract JSON object field as **unquoted scalar `text`**.           |
+| **`->>`** | `json` / `jsonb` | `integer` (index) | `text`           | Extract JSON array element as **unquoted scalar `text`**.          |
+| **`#>`**  | `json` / `jsonb` | `text[]` (path)   | `json` / `jsonb` | Extract nested object/array along path as JSON.                    |
+| **`#>>`** | `json` / `jsonb` | `text[]` (path)   | `text`           | Extract nested object/array along path as **scalar `text`**.       |
 
-| Operator  | Left Operand     | Right Operand     | Return Type      | Description                                                |
-| :-------- | :--------------- | :---------------- | :--------------- | :--------------------------------------------------------- |
-| **`->`**  | `json` / `jsonb` | `text` (key)      | `json` / `jsonb` | Extract JSON object field by key. Quotes preserved.        |
-| **`->`**  | `json` / `jsonb` | `integer` (index) | `json` / `jsonb` | Extract JSON array element by 0-based index.               |
-| **`->>`** | `json` / `jsonb` | `text` (key)      | `text`           | Extract JSON object field as **scalar text**.              |
-| **`->>`** | `json` / `jsonb` | `integer` (index) | `text`           | Extract JSON array element as **scalar text**.             |
-| **`#>`**  | `json` / `jsonb` | `text[]` (path)   | `json` / `jsonb` | Extract nested object/array along path as JSON.            |
-| **`#>>`** | `json` / `jsonb` | `text[]` (path)   | `text`           | Extract nested object/array along path as **scalar text**. |
+#### a. `->` vs. `->>` & JSON `null` vs. SQL `NULL` Pitfalls
 
----
-
-### The #1 Beginner Pitfall: `->` vs `->>`
-
-- **`->` returns a JSON value**: If the target is string `"admin"`, `->` returns `'"admin"'` (including the JSON quotes).
-- **`->>` returns scalar text**: It returns `'admin'` (plain SQL string without quotes).
-
-```sql
--- GIVEN: payload = '{"role": "admin", "age": 30}'::jsonb
-
--- PITFALL: This comparison FAILS (false) because '"admin"'::jsonb != 'admin'::text
-SELECT payload->'role' = 'admin'; -- FALSE
-
--- CORRECT: Use ->> when comparing against text literals
-SELECT payload->>'role' = 'admin'; -- TRUE
-```
-
-> [!WARNING]
->
-> **Casting `->` with `::text` Still Fails**
->
-> Writing `(co.payload -> 'customer' -> 'tier')::text = 'vip'` will always evaluate to `FALSE`:
->
-> - `co.payload -> 'customer' -> 'tier'` returns a `jsonb` string value: `'"vip"'`.
-> - Casting `jsonb` to `text` with `::text` serializes it as JSON, **keeping the double quotes**, so `(co.payload -> 'customer' -> 'tier')::text` produces `'"vip"'`, not `'vip'`.
-> - `'"vip"' = 'vip'` is `FALSE`. Use `->>` / `#>>` to extract unquoted text instead.
-
-#### JSON `null` vs SQL `NULL`: `->` vs `->>`
-
-Given `payload = '{"a": null}'::jsonb`, `->` (and `#>`) distinguishes between a **JSON `null` value** and a **missing key**, whereas `->>` (and `#>>`) collapses both to SQL `NULL`:
+- **`->` keeps JSON typing and quotes**: Extracting `"admin"` with `->` returns `'"admin"'::jsonb`, not `'admin'::text`.
+  - Writing `payload->'role' = 'admin'` raises `ERROR: invalid input syntax for type json` because PostgreSQL tries to parse `'admin'` as `jsonb`.
+  - Casting `(payload->'role')::text = 'admin'` silently returns **`FALSE`** because serializing `jsonb` to `text` preserves the double quotes (`'"admin"' != 'admin'`).
+  - Use `->>` / `#>>` when comparing against SQL `text` literals (or compare `jsonb` against `'"admin"'::jsonb`).
+- **JSON `null` vs. Missing Key**: Given `payload = '{"a": null}'::jsonb`, `->` / `#>` distinguishes an explicit JSON `null` from a missing key, whereas `->>` / `#>>` collapses both to SQL `NULL`:
 
 | Expression                    | Return Value    | `IS NULL` | `= 'null'::jsonb` |
 | :---------------------------- | :-------------- | :-------- | :---------------- |
@@ -112,25 +82,28 @@ Given `payload = '{"a": null}'::jsonb`, `->` (and `#>`) distinguishes between a 
 | `payload ->> 'missing'`       | SQL `NULL`      | `TRUE`    | N/A (`text`)      |
 
 ```sql
--- GIVEN: payload = '{"a": null}'::jsonb
+-- GIVEN: payload = '{"role": "admin", "age": 30, "a": null}'::jsonb
 
--- PITFALL: JSON null is NOT SQL NULL when extracted with ->
-SELECT (payload -> 'a') IS NULL;          -- FALSE (it is 'null'::jsonb)
-SELECT (payload -> 'a') = 'null'::jsonb;  -- TRUE  (explicit JSON null)
+-- PITFALL 1: jsonb = 'admin' tries to parse 'admin' as jsonb -> syntax error!
+-- SELECT payload->'role' = 'admin';          -- ERROR: invalid input syntax for type json
 
--- Using ->> converts JSON null to SQL NULL (same as a missing key)
-SELECT (payload ->> 'a') IS NULL;         -- TRUE
-SELECT (payload ->> 'missing') IS NULL;   -- TRUE
+-- PITFALL 2: Casting -> with ::text keeps JSON double quotes -> always FALSE!
+SELECT (payload->'role')::text = 'admin';     -- FALSE ('"admin"' != 'admin')
 
--- Distinguish missing key vs explicit JSON null:
-SELECT (payload -> 'missing') IS NULL;    -- TRUE  (key does not exist)
+-- CORRECT: Use ->> for scalar text comparison (or compare jsonb literals)
+SELECT payload->>'role' = 'admin';            -- TRUE
+SELECT payload->'role' = '"admin"'::jsonb;    -- TRUE
+
+-- Distinguishing JSON null vs. missing key:
+SELECT (payload -> 'a') IS NULL;              -- FALSE ('null'::jsonb)
+SELECT (payload -> 'a') = 'null'::jsonb;      -- TRUE  (explicit JSON null)
+SELECT (payload ->> 'a') IS NULL;             -- TRUE  (converted to SQL NULL)
+SELECT (payload -> 'missing') IS NULL;        -- TRUE  (key does not exist)
 ```
 
----
+#### b. Extraction, Array Indexing & Type Casting Examples
 
-### Concrete Query Examples
-
-Given the following sample table:
+Sample schema used across examples below:
 
 ```sql
 CREATE TABLE customer_orders (
@@ -161,135 +134,90 @@ INSERT INTO customer_orders (reference, payload) VALUES
 );
 ```
 
-#### 1. Extracting Top-Level and Nested Fields
-
 ```sql
+-- 1. Top-level, nested fields, and direct path extraction (#>>)
 SELECT
     reference,
-    -- Extract object as JSONB
     payload->'customer' AS customer_json,
-
-    -- Extract scalar field as text
     payload->'customer'->>'name' AS customer_name,
-
-    -- Extract deep path directly using #>>
     payload#>>'{customer,address,city}' AS city,
     payload#>>'{customer,address,zipcode}' AS zipcode
 FROM customer_orders;
+
+-- 2. Array elements by 0-based index (and negative index from end)
+SELECT
+    reference,
+    payload->'items'->0->>'name' AS first_item_name,
+    (payload->'items'->0->>'price')::numeric AS first_item_price,
+    payload->'items'->-1->>'name' AS last_item_name
+FROM customer_orders;
+
+-- 3. Filtering & explicit type casting in WHERE (since ->> returns text)
+SELECT reference, payload#>>'{customer,name}' AS customer_name
+FROM customer_orders
+WHERE (payload->>'is_paid')::boolean = true
+  AND (payload->>'total')::numeric >= 100.00
+  AND payload->'customer'->>'tier' = 'vip';
 ```
 
 > [!TIP]
->
-> **Performance: `#>>` vs Chained `->` / `->>` on `jsonb`**
->
-> - **`#>>` (`jsonb_extract_path_text`)**: Single function call. It walks the binary `jsonb` structure **in-place** (`customer` → `address` → `city`) and only allocates the final `text` value.
-> - **Chained `->` / `->>`**: Multiple separate operator calls. Each `->` materializes and copies an **intermediate `jsonb` sub-document** (`customer`, then `address`) into memory just to pass it to the next operator.
-> - **Impact**: For small objects, the difference is tiny (microseconds). For **deep paths** or **large intermediate objects** (e.g., `customer` contains many fields you don't need), `#>>` avoids copying large sub-trees on every row and is noticeably faster.
-
-#### 2. Querying Array Elements by Index
-
-```sql
-SELECT
-    reference,
-    -- First item in the array (0-based index)
-    payload->'items'->0->>'name' AS first_item_name,
-    (payload->'items'->0->>'price')::numeric AS first_item_price,
-
-    -- Negative index: extracts from the end (-1 is the last item)
-    payload->'items'->-1->>'name' AS last_item_name
-FROM customer_orders;
-```
-
-#### 3. Filtering and Casting Types in `WHERE` Clauses
-
-Because `->>` returns `text`, you must explicitly cast to numeric, boolean, or timestamp for arithmetic or boolean comparisons:
-
-```sql
-SELECT reference, payload#>>'{customer,name}' AS customer_name
-FROM customer_orders
-WHERE
-    -- Boolean casting
-    (payload->>'is_paid')::boolean = true
-
-    -- Numeric casting for range queries
-    AND (payload->>'total')::numeric >= 100.00
-
-    -- String comparison
-    AND payload->'customer'->>'tier' = 'vip';
-```
+> **Performance: `#>>` vs. Chained `->` / `->>` on `jsonb`**:
+> `#>>` (`jsonb_extract_path_text`) makes a single function call that walks binary `jsonb` **in-place** (`customer` → `address` → `city`) and only allocates the final `text` value. Chained `->` calls materialize and copy each intermediate `jsonb` sub-document (`customer`, then `address`)—noticeably slower on deep paths or large intermediate objects.
 
 ---
 
-## 3. Containment & Existence Operators (`jsonb` Superpowers)
+### 3. Containment & Existence Operators (`@>`, `<@`, `?`, `?|`, `?&`)
 
-PostgreSQL provides containment and existence operators that allow declarative matching against JSON sub-structures without writing verbose path expressions.
+Declarative `jsonb` operators match nested sub-structures or top-level keys directly and integrate with GIN indexes.
 
 ![jsonb_operators_gin_mapping.svg](./attachments/jsonb_operators_gin_mapping.svg)
 
-### Operator Summary
-
-| Operator  | Left Type | Right Type | Description                                       | GIN Indexable                        |
-| :-------- | :-------- | :--------- | :------------------------------------------------ | :----------------------------------- |
-| **`@>`**  | `jsonb`   | `jsonb`    | Does left JSONB contain right JSONB?              | Yes (`jsonb_ops` & `jsonb_path_ops`) |
-| **`<@`**  | `jsonb`   | `jsonb`    | Is left JSONB contained within right?             | Yes (`jsonb_ops` & `jsonb_path_ops`) |
-| **`?`**   | `jsonb`   | `text`     | Does the top-level string/key exist?              | Yes (`jsonb_ops` only)               |
-| **`?\|`** | `jsonb`   | `text[]`   | Do **any** of these top-level strings/keys exist? | Yes (`jsonb_ops` only)               |
-| **`?&`**  | `jsonb`   | `text[]`   | Do **all** of these top-level strings/keys exist? | Yes (`jsonb_ops` only)               |
-
----
-
-### Practical Containment Queries
-
-#### Check If an Object Contains Specific Attributes (`@>`)
+| Operator  | Left Type | Right Type | Description                                       | GIN Indexable                                         |
+| :-------- | :-------- | :--------- | :------------------------------------------------ | :---------------------------------------------------- |
+| **`@>`**  | `jsonb`   | `jsonb`    | Does left `jsonb` contain right `jsonb`?          | Yes (`jsonb_ops` & `jsonb_path_ops`)                  |
+| **`<@`**  | `jsonb`   | `jsonb`    | Is left `jsonb` contained within right?           | No (unless commuted: `const <@ col` → `col @> const`) |
+| **`?`**   | `jsonb`   | `text`     | Does the top-level string/key exist?              | Yes (`jsonb_ops` only)                                |
+| **`?\|`** | `jsonb`   | `text[]`   | Do **any** of these top-level strings/keys exist? | Yes (`jsonb_ops` only)                                |
+| **`?&`**  | `jsonb`   | `text[]`   | Do **all** of these top-level strings/keys exist? | Yes (`jsonb_ops` only)                                |
 
 ```sql
--- Find orders where the customer tier is 'vip'
+-- 1. Nested object containment (@>) — uses GIN index on payload
 SELECT reference
 FROM customer_orders
 WHERE payload @> '{"customer": {"tier": "vip"}}';
-```
 
-> [!TIP]
->
-> **Performance: `@>` (GIN) vs `#>>` / `->>` (B-Tree)**
->
-> - **B-Tree expression index (`#>>` / `->>`)**: Faster lookups (no heap recheck), smaller index, cheaper writes, and supports range queries & `ORDER BY` — but only accelerates that **exact** path expression.
-> - **GIN index (`@>`)**: Slightly slower lookups and higher write/storage overhead — but a single index covers **any** dynamic `@>` path or attribute query on `payload`.
-> - **Rule of thumb**: Use `#>>` with a **B-Tree expression index** for hot, fixed fields; use `@>` with a **GIN index** (`jsonb_path_ops` if you only need `@>`) for dynamic or ad-hoc filters across many keys.
+-- 2. Array element containment
+-- Uses GIN index on (payload) directly:
+SELECT reference
+FROM customer_orders
+WHERE payload @> '{"items": [{"sku": "SKU-A1"}]}';
 
-#### Check If an Array Contains a Specific Element
-
-```sql
--- Find orders containing an item with SKU 'SKU-A1'
+-- Works on an extracted sub-array (uses GIN only if indexed on (payload->'items')):
 SELECT reference
 FROM customer_orders
 WHERE payload->'items' @> '[{"sku": "SKU-A1"}]';
-```
 
-#### Key Existence Queries (`?`, `?|`, `?&`)
-
-```sql
--- 1. Check if top-level key 'is_paid' exists
+-- 3. Top-level key existence (?, ?|, ?&)
 SELECT reference FROM customer_orders WHERE payload ? 'is_paid';
-
--- 2. Check if ANY of the listed keys exist (OR logic)
 SELECT reference FROM customer_orders WHERE payload ?| array['discount_code', 'voucher'];
-
--- 3. Check if ALL of the listed keys exist (AND logic)
 SELECT reference FROM customer_orders WHERE payload ?& array['customer', 'items', 'total'];
 ```
 
+> [!TIP]
+> **`@>` (GIN) vs. `#>>` / `->>` (B-Tree Expression Index)**:
+> Use `#>>` with a **B-Tree expression index** for hot, fixed scalar fields (faster lookups, no heap recheck, smaller index, cheaper writes, supports `<`/`>`/`ORDER BY`). Use `@>` with a **GIN index** (`jsonb_path_ops` if you don't need `?`/`?|`/`?&`) for dynamic or ad-hoc filters across many keys.
+
 ---
 
-## 4. Expanding & Unnesting JSON Data into Relational Rows
+### 4. Unnesting JSON into Rows & Re-Aggregating Rows into JSON
 
-JSON documents often encapsulate one-to-many relationships (e.g., items within an order). PostgreSQL provides set-returning functions to normalize JSON structures into relational rows and columns.
+PostgreSQL seamlessly bridges nested JSON documents and relational tables in both directions using set-returning functions (`LATERAL`) and JSON constructors/aggregates.
+
+#### a. Expanding & Unnesting JSON into Relational Rows
 
 ![jsonb_unnesting_rows.svg](./attachments/jsonb_unnesting_rows.svg)
 
-### A. Unnesting Arrays: `jsonb_array_elements()` and `CROSS JOIN LATERAL`
-
-Use `jsonb_array_elements()` to expand a JSON array into a set of JSONB rows. Combine it with `CROSS JOIN LATERAL` to correlate array elements back to the parent row:
+- **Arrays (`jsonb_array_elements()`)**: Expands a JSON array into one `jsonb` row per element when paired with `CROSS JOIN LATERAL` (use `LEFT JOIN LATERAL ... ON true` to keep parent rows whose array is empty or `NULL`; see [advance_query.md](./advance_query.md)):
 
 ```sql
 SELECT
@@ -303,27 +231,17 @@ FROM customer_orders o
 CROSS JOIN LATERAL jsonb_array_elements(o.payload->'items') AS item;
 ```
 
-**Result Output:**
-
 | reference      | sku      | item_name           | quantity | unit_price | line_total |
 | :------------- | :------- | :------------------ | :------- | :--------- | :--------- |
 | `ORD-2026-001` | `SKU-A1` | Mechanical Keyboard | 1        | 120.00     | 120.00     |
 | `ORD-2026-001` | `SKU-B2` | USB-C Cable         | 2        | 15.50      | 31.00      |
 
-> [!TIP]
->
-> Use `LEFT JOIN LATERAL ... ON true` instead of `CROSS JOIN LATERAL` if some rows might have an empty or `NULL` items array, ensuring parent orders are not filtered out.
+- **Dynamic Key-Value Pairs (`jsonb_each()` vs. `jsonb_each_text()`)**: Expands top-level object entries into `(key, value)` rows with the same `->` vs. `->>` semantics:
 
----
-
-### B. Unnesting Dynamic Key-Value Pairs: `jsonb_each()` / `jsonb_each_text()`
-
-When a JSON object has arbitrary, dynamic keys, both functions expand top-level entries into `(key, value)` rows — with the same `->` vs `->>` distinction for `value`:
-
-| Function                     | Return Signature                | `value` for `"Los Angeles"`         | `value` for JSON `null`          | Best For                                                     |
-| :--------------------------- | :------------------------------ | :---------------------------------- | :------------------------------- | :----------------------------------------------------------- |
-| **`jsonb_each(jsonb)`**      | `SETOF (key text, value jsonb)` | `'"Los Angeles"'` (`jsonb`, quoted) | `'null'::jsonb` (not SQL `NULL`) | Nested objects/arrays you want to keep querying as `jsonb`   |
-| **`jsonb_each_text(jsonb)`** | `SETOF (key text, value text)`  | `'Los Angeles'` (`text`, unquoted)  | SQL `NULL`                       | Scalar values you want to compare, display, or cast directly |
+| Function                     | Return Signature                | `value` for `"Los Angeles"`         | `value` for JSON `null`          | Best For                                                   |
+| :--------------------------- | :------------------------------ | :---------------------------------- | :------------------------------- | :--------------------------------------------------------- |
+| **`jsonb_each(jsonb)`**      | `SETOF (key text, value jsonb)` | `'"Los Angeles"'` (`jsonb`, quoted) | `'null'::jsonb` (not SQL `NULL`) | Nested objects/arrays kept as `jsonb` for further querying |
+| **`jsonb_each_text(jsonb)`** | `SETOF (key text, value text)`  | `'Los Angeles'` (`text`, unquoted)  | SQL `NULL`                       | Scalar values compared, displayed, or cast directly        |
 
 ```sql
 -- GIVEN: payload->'customer'->'address' = '{"city": "Los Angeles", "zipcode": "90001"}'
@@ -335,23 +253,15 @@ FROM customer_orders o
 CROSS JOIN LATERAL jsonb_each_text(o.payload#>'{customer,address}') AS kv;
 ```
 
-**Result Output:**
-
 | reference      | address_field | address_val |
 | :------------- | :------------ | :---------- |
 | `ORD-2026-001` | `city`        | Los Angeles |
 | `ORD-2026-001` | `zipcode`     | 90001       |
 
----
-
-### C. Projecting JSON to Strongly-Typed Columns: `jsonb_to_recordset()`
-
-`jsonb_to_recordset()` flattens an array of objects directly into a predefined relational schema without manually parsing each field:
+- **Strongly-Typed Recordset Projection (`jsonb_to_recordset()`)**: Flattens an array of objects directly into typed SQL columns without per-field extraction:
 
 ```sql
-SELECT
-    o.reference,
-    items.*
+SELECT o.reference, items.*
 FROM customer_orders o
 CROSS JOIN LATERAL jsonb_to_recordset(o.payload->'items') AS items(
     sku text,
@@ -361,31 +271,21 @@ CROSS JOIN LATERAL jsonb_to_recordset(o.payload->'items') AS items(
 );
 ```
 
----
+#### b. Re-Aggregating Relational Rows into JSON
 
-### D. Re-Aggregating Relational Rows into JSON
+Assembling nested JSON payloads inside PostgreSQL eliminates client-side stitching and N+1 query loops.
 
-PostgreSQL provides a rich suite of functions and aggregate operators to transform scalar columns, composite records, and multi-row relational result sets back into structured JSON and JSONB documents. This allows applications to assemble complex hierarchical documents, API payloads, and dynamic dictionaries directly within the database engine—eliminating client-side transformation overhead and avoiding the dreaded N+1 query problem.
-
-> [!NOTE]
->
-> **What is a composite record?**
->
-> In PostgreSQL, a composite record is a single value bundling multiple fields (like a `struct` in Go/C) rather than a single scalar. It appears in three common forms:
->
-> 1. **A table row** — every table automatically defines a composite type (`to_jsonb(o)` → `{"id": 1, ...}`).
-> 2. **A user-defined composite type** — `CREATE TYPE address_t AS (city text, zipcode text)` (`to_jsonb(ROW('Los Angeles', '90001')::address_t)` → `{"city": "Los Angeles", "zipcode": "90001"}`).
-> 3. **A subquery or `ROW(...)` record** — subquery aliases keep column names (`to_jsonb(sub)`), while anonymous `ROW(1, 'ORD-2026-001')` falls back to generic keys (`{"f1": 1, "f2": "ORD-2026-001"}`).
+##### Interaction
 
 ```mermaid
 flowchart TD
     Rows["Relational Source Rows"] --> Target{"Aggregation Target & Strategy"}
 
-    Target -->|"Row to JSON Object"| RowConstruct["Row-Level Constructors<br/>- to_jsonb(row)<br/>- jsonb_build_object()<br/>- jsonb_build_array()"]
-    Target -->|"Group of Rows to Array"| ArrayAgg["Array Aggregation<br/>- jsonb_agg(expr)<br/>- ORDER BY / FILTER"]
-    Target -->|"Key-Value Rows to Object"| ObjectAgg["Key-Value Aggregation<br/>- jsonb_object_agg(key, value)"]
-    Target -->|"Hierarchical Master-Detail (1-to-N)"| Nested["Hierarchical Composition<br/>- Correlated Subqueries<br/>- JOIN + GROUP BY"]
-    Target -->|"Standard SQL:2016 (PG 16+)"| SQLStd["SQL/JSON Standard<br/>- JSON_ARRAYAGG()<br/>- JSON_OBJECTAGG()"]
+    Target -->|"Row to JSON Object"| RowConstruct["Row-Level Constructors<br/>to_jsonb(row), jsonb_build_object(), jsonb_build_array()"]
+    Target -->|"Group of Rows to Array"| ArrayAgg["Array Aggregation<br/>jsonb_agg(expr) with ORDER BY / FILTER"]
+    Target -->|"Key-Value Rows to Object"| ObjectAgg["Key-Value Aggregation<br/>jsonb_object_agg(key, value)"]
+    Target -->|"Hierarchical Master-Detail (1-to-N)"| Nested["Hierarchical Composition<br/>Correlated Subqueries / JOIN + GROUP BY"]
+    Target -->|"Standard SQL:2016 (PG 16+)"| SQLStd["SQL/JSON Standard<br/>JSON_ARRAYAGG() / JSON_OBJECTAGG()"]
 
     RowConstruct --> Out["Structured JSON / JSONB Output"]
     ArrayAgg --> Out
@@ -394,198 +294,97 @@ flowchart TD
     SQLStd --> Out
 ```
 
----
-
-#### 1. Row-Level JSON Constructors (The Building Blocks)
-
-Before aggregating across multiple rows, individual rows or specific columns can be transformed into JSON objects or arrays:
-
-##### A. `to_jsonb(record)`: Whole-Row Serialization
-
-Serializes an entire table row, composite record, or subquery alias directly into a JSONB object using column names as keys:
+- **Row-Level Constructors**:
+  - `to_jsonb(record)`: Serializes any **composite record**—(1) a table row (`to_jsonb(o)`), (2) a user-defined `CREATE TYPE` composite (`to_jsonb(ROW('Los Angeles', '90001')::address_t)`), or (3) a subquery alias (`to_jsonb(sub)`; anonymous `ROW(1, 'ORD')` falls back to `f1`, `f2` keys).
+  - `jsonb_build_object(k, v, ...)`: Explicit alternating key-value object construction (keys coerced to `text`).
+  - `jsonb_build_array(v1, v2, ...)`: Builds a JSONB array from arbitrary SQL expressions.
+  - `jsonb_object(text[])` / `jsonb_object(keys[], values[])`: Builds a JSONB object from alternating or parallel 1D text arrays.
+  - `jsonb_strip_nulls(jsonb)`: Recursively removes object keys whose values are JSON `null` (leaves array elements intact by default).
 
 ```sql
--- 1. Serialize entire table row into a JSONB object
+-- Whole-row & subquery serialization
 SELECT to_jsonb(o) FROM customer_orders o;
--- Result: {"id": 1, "reference": "ORD-2026-001", "payload": {...}}
-
--- 2. Serialize a subquery projection to select specific columns
 SELECT to_jsonb(sub)
 FROM (
     SELECT id, reference, (payload->>'total')::numeric AS total
     FROM customer_orders
 ) sub;
--- Result: {"id": 1, "reference": "ORD-2026-001", "total": 151.00}
-```
+-- Output: {"id": 1, "reference": "ORD-2026-001", "total": 151.00}
 
-##### B. `jsonb_build_object(key, value, ...)`: Explicit Field Mapping
-
-Constructs a JSONB object from alternating key-value arguments. Keys are automatically coerced to `text`, and values are converted to their JSON representation:
-
-```sql
+-- Explicit field mapping + nested objects
 SELECT jsonb_build_object(
     'order_ref', reference,
     'billed_total', (payload->>'total')::numeric,
     'is_paid', (payload->>'is_paid')::boolean,
-    'meta', jsonb_build_object(
-        'generated_at', now(),
-        'customer_tier', payload->'customer'->>'tier'
-    )
+    'meta', jsonb_build_object('generated_at', now(), 'customer_tier', payload->'customer'->>'tier')
 ) AS custom_order_json
 FROM customer_orders;
-```
 
-##### C. `jsonb_build_array(val1, val2, ...)`: Constructing JSON Arrays
+-- Array construction & object from text arrays
+SELECT jsonb_build_array(id, reference, (payload->>'total')::numeric) FROM customer_orders;
+-- Output: [1, "ORD-2026-001", 151.00]
 
-Builds a JSONB array from an arbitrary list of arguments:
-
-```sql
-SELECT jsonb_build_array(id, reference, (payload->>'total')::numeric)
-FROM customer_orders;
--- Result: [1, "ORD-2026-001", 151.00]
-```
-
-##### D. `jsonb_object(keys[], values[])`: Constructing from Arrays
-
-Constructs a JSONB object from two parallel 1D text arrays (keys and values) or a single 1D array of alternating keys and values:
-
-```sql
--- Alternating key/value array
 SELECT jsonb_object('{region, "North America", status, "active"}'::text[]);
--- Result: {"region": "North America", "status": "active"}
+SELECT jsonb_object(ARRAY['category', 'tier', 'currency'], ARRAY['electronics', 'vip', 'USD']);
+-- Output: {"category": "electronics", "tier": "vip", "currency": "USD"}
 
--- Separate keys array and values array
-SELECT jsonb_object(
-    ARRAY['category', 'tier', 'currency'],
-    ARRAY['electronics', 'vip', 'USD']
+-- Recursively strip keys with null values
+SELECT jsonb_strip_nulls(
+    jsonb_build_object('order_id', 1, 'coupon_code', NULL::text, 'discount_applied', NULL::numeric, 'status', 'completed')
 );
--- Result: {"category": "electronics", "tier": "vip", "currency": "USD"}
+-- Output: {"order_id": 1, "status": "completed"}
 ```
 
----
-
-#### 2. Aggregating Multiple Rows into an Array: `jsonb_agg()`
-
-`jsonb_agg()` is an aggregate function that gathers values or objects across multiple rows into a single JSONB array (`[...]`).
-
-##### A. Basic Aggregation with Object Construction
-
-Combine `jsonb_agg()` with `jsonb_build_object()` to project relational rows into an array of JSON objects:
+- **Row-to-Array Aggregation (`jsonb_agg()`)**: Supports deterministic `ORDER BY` inside the aggregate and conditional `FILTER (WHERE ...)`:
+  - **Empty Set Gotcha**: Zero matching rows return SQL **`NULL`** (not `[]`)—always wrap with `COALESCE(jsonb_agg(...), '[]'::jsonb)`.
+  - **`NULL` Elements Gotcha**: SQL `NULL` values become `[null]` inside the array—strip with `FILTER (WHERE col IS NOT NULL)`.
 
 ```sql
-SELECT jsonb_agg(
-    jsonb_build_object(
-        'ref', reference,
-        'customer', payload->'customer'->>'name',
-        'total', (payload->>'total')::numeric
-    )
-) AS orders_array
-FROM customer_orders;
-```
-
-##### B. Ordering Inside the Aggregate (`ORDER BY`)
-
-Because JSON array order matters, you can enforce deterministic sorting inside the aggregate call:
-
-```sql
-SELECT jsonb_agg(
-    jsonb_build_object('ref', reference, 'total', (payload->>'total')::numeric)
-    ORDER BY (payload->>'total')::numeric DESC
-) AS ranked_orders
-FROM customer_orders;
-```
-
-##### C. Conditional Aggregation (`FILTER (WHERE ...)`)
-
-Filter elements included in the aggregated array without filtering rows from the outer query:
-
-```sql
+-- Aggregating objects with deterministic ORDER BY & conditional FILTER
 SELECT
     payload->'customer'->>'tier' AS tier,
     COUNT(*) AS total_orders,
-    jsonb_agg(reference) FILTER (WHERE (payload->>'total')::numeric > 100) AS high_value_orders
+    COALESCE(
+        jsonb_agg(
+            jsonb_build_object('ref', reference, 'total', (payload->>'total')::numeric)
+            ORDER BY (payload->>'total')::numeric DESC
+        ) FILTER (WHERE (payload->>'total')::numeric > 100),
+        '[]'::jsonb
+    ) AS high_value_orders
 FROM customer_orders
 GROUP BY payload->'customer'->>'tier';
 ```
 
-##### D. Handling `NULL` Values & Empty Sets
-
-> [!IMPORTANT]
->
-> - **Empty Result Set**: If a query matches zero rows, `jsonb_agg()` returns a SQL `NULL`, **not** an empty JSON array `[]`. Always wrap with `COALESCE` when an empty array is expected by clients:
->
->   ```sql
->   SELECT COALESCE(jsonb_agg(to_jsonb(o)), '[]'::jsonb) FROM customer_orders o WHERE false;
->   -- Returns: [] (instead of NULL)
->   ```
-
-> - **NULL Values**: If the aggregated expression evaluates to SQL `NULL`, `jsonb_agg` inserts a JSON `null` literal into the array (`[null]`). Use `FILTER (WHERE ... IS NOT NULL)` to exclude them:
->
->   ```sql
->   SELECT jsonb_agg(item_id) FILTER (WHERE item_id IS NOT NULL) FROM order_items;
->   ```
-
----
-
-#### 3. Aggregating Key-Value Rows into a JSON Object: `jsonb_object_agg()`
-
-`jsonb_object_agg(key, value)` aggregates pairs of key-value expressions from multiple rows into a single JSONB object (`{ "key1": val1, "key2": val2 }`).
-
-##### A. Pivoting Dynamic Key-Value / Attributes Tables (EAV)
-
-When working with settings tables, dynamic tags, or metric dictionaries:
+- **Key-Value Aggregation (`jsonb_object_agg(key, value)`)**: Pivots **EAV (Entity–Attribute–Value)** rows `(entity, attribute, value)` or group summaries into a JSON object (`{"vip": 120, "standard": 450}`). _(In modern PostgreSQL, a `jsonb` column often replaces EAV tables altogether.)_
+  - **Duplicate Keys**: Last processed row overwrites earlier rows.
+  - **`NULL` Keys Prohibited**: Raises `ERROR: field name must not be null`—guard with `WHERE key IS NOT NULL` or `COALESCE(key, 'default')`.
 
 ```sql
--- Given a relational table: user_settings(user_id int, setting_key text, setting_val text)
-SELECT
-    user_id,
-    jsonb_object_agg(setting_key, setting_val) AS settings_map
+-- Pivot EAV settings table into one JSON object per user
+SELECT user_id, jsonb_object_agg(setting_key, setting_val) AS settings_map
 FROM user_settings
+WHERE setting_key IS NOT NULL
 GROUP BY user_id;
+-- Output: 42 | {"theme": "dark", "email_alerts": "true", "timezone": "PST"}
 
--- Output:
--- user_id | settings_map
--- --------+-------------------------------------------------------------
--- 42      | {"theme": "dark", "email_alerts": "true", "timezone": "PST"}
-```
-
-> [!NOTE]
->
-> **What is EAV (Entity–Attribute–Value)?**
->
-> EAV is a modeling pattern that stores each dynamic property as a separate row `(entity, attribute, value)`—like `(user_id, setting_key, setting_val)`—instead of adding a new column per attribute. It supports sparse or user-defined fields without `ALTER TABLE` migrations, and `jsonb_object_agg()` cleanly pivots those rows back into a single JSON object per entity. _(In modern PostgreSQL, a `jsonb` column often replaces EAV tables altogether.)_
-
-##### B. Aggregating Group Summaries into a Dictionary
-
-```sql
--- Produce a dictionary of customer tier counts: {"vip": 120, "standard": 450}
+-- Pivot grouped counts into a dictionary
 SELECT jsonb_object_agg(tier, order_count) AS orders_by_tier
 FROM (
-    SELECT
-        payload->'customer'->>'tier' AS tier,
-        COUNT(*) AS order_count
+    SELECT payload->'customer'->>'tier' AS tier, COUNT(*) AS order_count
     FROM customer_orders
     GROUP BY payload->'customer'->>'tier'
 ) sub;
 ```
 
-> [!WARNING]
->
-> - **Duplicate Keys**: In `jsonb_object_agg()`, if multiple rows yield the same key string, the **last processed row overwrites earlier rows** (since `jsonb` keys are unique).
-> - **NULL Keys Prohibited**: JSON object keys cannot be `NULL`. If the key expression evaluates to `NULL`, PostgreSQL raises an error: `ERROR: field name must not be null`. Guard with `WHERE key IS NOT NULL` or `COALESCE(key, 'default')`.
+- **Master-Detail (1-to-N) Hierarchical Patterns & API Envelopes**:
+  - **Correlated Subquery (Recommended)**: Avoids outer `GROUP BY` and eliminates Cartesian explosion when assembling multiple child collections.
+  - **`LEFT JOIN` + `GROUP BY` + `FILTER`**: Works cleanly for a _single_ 1-to-N child table (`FILTER (WHERE i.id IS NOT NULL)` prevents `[null]` on unmatched parents).
 
----
-
-#### 4. Master-Detail (1-to-N) Hierarchical Aggregation Patterns
-
-Aggregating child records into nested JSON arrays attached to a parent record is the standard pattern for single-roundtrip relational fetching without N+1 query loops.
-
-##### Pattern A: Correlated Subquery with `jsonb_agg()` (Recommended)
-
-Using a correlated subquery in the `SELECT` projection avoids outer `GROUP BY` clauses and eliminates Cartesian product row multiplication when joining multiple independent 1-to-N child tables:
+> [!CAUTION]
+> **Cartesian Explosion Pitfall**: `LEFT JOIN`-ing two independent 1-to-N child tables (e.g., `orders LEFT JOIN order_items` AND `LEFT JOIN order_payments`) multiplies rows ($M \times N$), duplicating elements inside both `jsonb_agg()` arrays. Always use **correlated subqueries** or **pre-aggregated CTEs** for multiple child collections.
 
 ```sql
--- Re-aggregating unnested order items into a nested JSONB array on the parent order:
+-- Pattern A (Recommended): Correlated subquery (no outer GROUP BY, no Cartesian blowup)
 SELECT
     o.id,
     o.reference,
@@ -603,23 +402,14 @@ SELECT
         WHERE (item->>'price')::numeric >= 20.00
     ), '[]'::jsonb) AS filtered_items
 FROM customer_orders o;
-```
 
-##### Pattern B: `LEFT JOIN` + `GROUP BY` with `FILTER`
-
-When working with normalized relational tables (e.g., parent `orders` and child `order_items`):
-
-```sql
+-- Pattern B: Single 1-to-N relational child with LEFT JOIN + FILTER
 SELECT
     o.id AS order_id,
     o.reference,
     COALESCE(
         jsonb_agg(
-            jsonb_build_object(
-                'sku', i.sku,
-                'qty', i.quantity,
-                'price', i.unit_price
-            )
+            jsonb_build_object('sku', i.sku, 'qty', i.quantity, 'price', i.unit_price)
             ORDER BY i.sku
         ) FILTER (WHERE i.id IS NOT NULL),
         '[]'::jsonb
@@ -627,24 +417,10 @@ SELECT
 FROM orders o
 LEFT JOIN order_items i ON i.order_id = o.id
 GROUP BY o.id, o.reference;
-```
 
-> [!CAUTION]
-> **Cartesian Explosion Pitfall**: If you `LEFT JOIN` two independent 1-to-N tables (e.g., `orders LEFT JOIN order_items` AND `LEFT JOIN order_payments`), rows multiply ($M \times N$, where $M$ is the number of `order_items` rows and $N$ is the number of `order_payments` rows for an order). Running `jsonb_agg()` across this join will produce duplicate entries in both arrays. Always prefer **Correlated Subqueries** or **pre-aggregated CTEs** when assembling multiple child collections.
-
----
-
-#### 5. Constructing Full API Envelope Payloads Directly in SQL
-
-Combine Common Table Expressions (CTEs), `jsonb_build_object()`, and `jsonb_agg()` to output a production-ready REST or GraphQL response envelope in a single query:
-
-```sql
+-- Full REST / GraphQL API Envelope in one round-trip
 WITH paged_orders AS (
-    SELECT
-        id,
-        reference,
-        payload->'customer'->>'name' AS customer_name,
-        (payload->>'total')::numeric AS total
+    SELECT id, reference, payload->'customer'->>'name' AS customer_name, (payload->>'total')::numeric AS total
     FROM customer_orders
     ORDER BY id
     LIMIT 20 OFFSET 0
@@ -654,10 +430,7 @@ meta_stats AS (
 )
 SELECT jsonb_build_object(
     'status', 'success',
-    'data', COALESCE(
-        (SELECT jsonb_agg(to_jsonb(paged_orders)) FROM paged_orders),
-        '[]'::jsonb
-    ),
+    'data', COALESCE((SELECT jsonb_agg(to_jsonb(paged_orders)) FROM paged_orders), '[]'::jsonb),
     'meta', jsonb_build_object(
         'total_count', (SELECT total_records FROM meta_stats),
         'limit', 20,
@@ -666,8 +439,6 @@ SELECT jsonb_build_object(
     )
 ) AS api_response;
 ```
-
-**JSON Output:**
 
 ```json
 {
@@ -689,14 +460,10 @@ SELECT jsonb_build_object(
 }
 ```
 
----
-
-#### 6. SQL:2016 Standard SQL/JSON Aggregates (PostgreSQL 16+)
-
-Starting in PostgreSQL 16, standard SQL:2016 / SQL:2023 JSON constructor and aggregate functions are supported alongside PostgreSQL's native functions:
+- **SQL:2016 / SQL:2023 Standard JSON Functions (PostgreSQL 16+)**:
+  - `JSON_OBJECT(...)`, `JSON_ARRAYAGG(...)`, and `JSON_OBJECTAGG(...)` support explicit `RETURNING jsonb`, `ABSENT ON NULL` (default for `JSON_ARRAYAGG`), and `NULL ON NULL` (default for `JSON_OBJECT` / `JSON_OBJECTAGG`):
 
 ```sql
--- Standard JSON_ARRAYAGG and JSON_OBJECT
 SELECT JSON_ARRAYAGG(
     JSON_OBJECT(
         KEY 'order_ref' VALUE reference,
@@ -709,210 +476,113 @@ SELECT JSON_ARRAYAGG(
 FROM customer_orders;
 ```
 
-Key benefits of SQL:2016 standard functions:
-
-- **`ABSENT ON NULL`**: Automatically strips keys or array entries where the value is SQL `NULL` without needing manual filters or post-processing.
-- **`NULL ON NULL`**: Explicitly includes JSON `null` literals for null expressions (the default).
-- **`RETURNING jsonb`**: Directly specifies whether the output type is `json` or `jsonb`.
-
 ---
 
-#### 7. Cleaning Output: Stripping NULL Values with `jsonb_strip_nulls()`
+### 5. SQL/JSON Path Expressions (PostgreSQL 12+)
 
-When constructing JSON objects from nullable columns using `jsonb_build_object('k', col)`, null values produce `{"k": null}`. To strip out keys with null values recursively:
+SQL/JSON Path provides compact wildcard navigation and predicate filtering without unnesting:
 
-```sql
-SELECT jsonb_strip_nulls(
-    jsonb_build_object(
-        'order_id', 1,
-        'coupon_code', NULL::text,
-        'discount_applied', NULL::numeric,
-        'status', 'completed'
-    )
-);
--- Result: {"order_id": 1, "status": "completed"}
-```
-
----
-
-## 5. SQL/JSON Path Expressions (PostgreSQL 12+)
-
-PostgreSQL 12 introduced support for the SQL/JSON standard path specification. JSONPath allows complex navigation, wildcards, and filter predicates in a compact syntax.
-
-### Path Syntax Overview
-
-- `$` represents the root JSON document.
-- `.` navigates to a child element (`$.customer.name`).
-- `[*]` represents array elements wildcard.
-- `? (...)` denotes a filter predicate evaluated against the current item (`@`).
+- `$`: Root JSON document; `.`: Child key (`$.customer.name`); `[*]`: Array wildcard; `? (...)`: Filter predicate evaluated against current item `@`.
 
 ![jsonpath_syntax_anatomy.svg](./attachments/jsonpath_syntax_anatomy.svg)
 
-### JSONPath Query Functions & Operators
-
-| Function / Operator                   | Description                                                           |
-| :------------------------------------ | :-------------------------------------------------------------------- |
-| **`jsonb_path_query(target, path)`**  | Extracts all JSONB values matching the path expression (returns set). |
-| **`jsonb_path_exists(target, path)`** | Returns `boolean`: does any element match the path?                   |
-| **`@?` (Path exists operator)**       | Boolean operator: checks if path matches anywhere in JSONB.           |
-| **`@@` (Path predicate operator)**    | Boolean operator: evaluates a boolean predicate expression.           |
-
-### Practical JSONPath Examples
-
-#### 1. Extract All Items with Price Greater than 50
+| Function / Operator                   | Return Type   | GIN Indexable | Description                                                        |
+| :------------------------------------ | :------------ | :------------ | :----------------------------------------------------------------- |
+| **`jsonb_path_query(target, path)`**  | `SETOF jsonb` | No            | Extracts all `jsonb` values matching the path expression.          |
+| **`jsonb_path_exists(target, path)`** | `boolean`     | No            | Returns `true` if any item matches the path.                       |
+| **`jsonb_path_match(target, path)`**  | `boolean`     | No            | Evaluates a boolean predicate expression against the document.     |
+| **`@?` (Path exists operator)**       | `boolean`     | Yes           | Operator form of `jsonb_path_exists()`—**use in `WHERE` for GIN**. |
+| **`@@` (Path predicate operator)**    | `boolean`     | Yes           | Operator form of `jsonb_path_match()`—**use in `WHERE` for GIN**.  |
 
 ```sql
-SELECT
-    reference,
-    jsonb_path_query(payload, '$.items[*] ? (@.price > 50).name') AS expensive_item
+-- Extract names of all items priced above 50
+SELECT reference, jsonb_path_query(payload, '$.items[*] ? (@.price > 50).name') AS expensive_item
 FROM customer_orders;
--- Returns: "Mechanical Keyboard"
-```
+-- Output: ORD-2026-001 | "Mechanical Keyboard"
 
-#### 2. Boolean Filtering Using `@?` and `@@`
-
-```sql
--- Check if the order contains an item with qty > 1
-SELECT reference
-FROM customer_orders
-WHERE payload @? '$.items[*] ? (@.qty > 1)';
-
--- Check if total is greater than 100 using @@
-SELECT reference
-FROM customer_orders
-WHERE payload @@ '$.total > 100';
+-- Filter using @? (exists) and @@ (predicate)
+SELECT reference FROM customer_orders WHERE payload @? '$.items[*] ? (@.qty > 1)';
+SELECT reference FROM customer_orders WHERE payload @@ '$.total > 100';
 ```
 
 > [!TIP]
->
-> **Performance & Indexing with `@?` and `@@`**
->
-> - **Equality checks inside arrays/nested paths** (e.g., `$.items[*] ? (@.sku == "SKU-A1")`): `@?` / `@@` + **GIN** works great and is much cleaner than unnesting.
-> - **Range filters on a known scalar field** (like `$.total > 100`): GIN indexes cannot accelerate range comparisons (`>`, `<`, `>=`, `<=`)—use `(payload->>'total')::numeric > 100` with a **B-Tree expression index** instead of `@@` + GIN.
-> - **Prefer `@?` / `@@` over functions**: Always use `@?` / `@@` in `WHERE` clauses rather than `jsonb_path_exists()` / `jsonb_path_match()` if you want GIN index support.
+> **JSONPath Indexing Rules**:
+> Always use `@?` / `@@` (not `jsonb_path_exists()` / `jsonb_path_match()`) in `WHERE` clauses so GIN indexes (`jsonb_ops` or `jsonb_path_ops`) can accelerate equality checks inside arrays (e.g., `$.items[*] ? (@.sku == "SKU-A1")`). For **range filters** on known scalars (like `$.total > 100`), GIN cannot accelerate `<`/`>`—use `(payload->>'total')::numeric > 100` with a **B-Tree expression index** instead.
 
 ---
 
-## 6. Indexing Strategies for JSONB
+### 6. Indexing Strategies for `jsonb`
 
-Querying non-indexed JSON columns forces PostgreSQL to execute a **Sequential Scan**, reading every single 8 KB heap page from disk and evaluating the JSON structure on every row.
+Unindexed JSONB filters force full `Seq Scan`s across every 8 KB heap page. Match the index type to your query access pattern (see [indexing.md](./indexing.md) for GIN internals and pending lists):
 
-PostgreSQL provides two primary indexing strategies for JSONB:
+#### Interaction
 
 ```mermaid
 flowchart TD
-    Start["How do you query your JSONB column?"] --> Q1{"Is it a known, fixed field<br/>(e.g., metadata->>'user_id')?"}
+    Start["How do you query your JSONB column?"] --> Q1{"Is it a known, fixed field<br/>(e.g., payload->>'user_id')?"}
 
     Q1 -->|"Yes"| BTree["B-Tree Expression Index<br/>CREATE INDEX ... ((payload->>'user_id'))"]
-    Q1 -->|"No, dynamic/ad-hoc fields"| Q2{"Do you need top-level key existence (?, ?&#124;, ?&)<br/>or only containment (@>)?"}
+    Q1 -->|"No, dynamic/ad-hoc fields"| Q2{"Need top-level key existence (?, ?|, ?&)<br/>or only containment / JSONPath (@>, @?, @@)?"}
 
-    Q2 -->|"Only containment (@>)"| PathOps["GIN (jsonb_path_ops)<br/>- 40-60% smaller index<br/>- Faster containment lookups"]
-    Q2 -->|"Need existence (?, ?&#124;, ?&) AND containment"| DefaultOps["GIN (jsonb_ops - default)<br/>- Complete operator coverage<br/>- Larger index footprint"]
+    Q2 -->|"Only @>, @?, @@"| PathOps["GIN (jsonb_path_ops)<br/>40-60% smaller • Faster containment lookups"]
+    Q2 -->|"Need key existence AND containment"| DefaultOps["GIN (jsonb_ops - default)<br/>Full operator coverage • Larger footprint"]
 ```
 
----
-
-### Strategy 1: B-Tree on Extracted Expression (Targeted Indexing)
-
-If your queries consistently filter on a specific JSON key, create a standard **B-Tree index on the extracted expression**. This is smaller, faster, and cheaper to maintain than a GIN index.
+| Index Type                 | Definition                           | Supported Operators                            | Size / Write Cost          | Best Used For                                                       |
+| :------------------------- | :----------------------------------- | :--------------------------------------------- | :------------------------- | :------------------------------------------------------------------ |
+| **B-Tree Expression**      | `ON t (((payload->>'k')::type))`     | `=`, `<`, `>`, `BETWEEN`, `ORDER BY`, `UNIQUE` | Minimal / Very Low         | Known high-frequency scalar fields and range/sort queries           |
+| **GIN (`jsonb_ops`)**      | `USING GIN (payload)`                | `@>`, `?`, `?\|`, `?&`, `@?`, `@@`             | Large / High               | Ad-hoc queries needing containment, JSONPath, **and** key existence |
+| **GIN (`jsonb_path_ops`)** | `USING GIN (payload jsonb_path_ops)` | `@>`, `@?`, `@@` (no `?`, `?\|`, `?&`)         | ~40–60% smaller / Moderate | Dynamic containment & JSONPath queries with lower disk/write cost   |
 
 ```sql
--- Note the extra parentheses: required for expression indexes in PostgreSQL
+-- 1. B-Tree Expression Index (double parentheses required around expressions)
 CREATE INDEX idx_orders_customer_tier
-ON customer_orders (((payload->'customer'->>'tier')));
+ON customer_orders ((payload->'customer'->>'tier'));
 
--- Fully indexed lookup:
+-- WHERE expression MUST match the indexed expression & cast exactly
 EXPLAIN ANALYZE
 SELECT reference
 FROM customer_orders
 WHERE payload->'customer'->>'tier' = 'vip';
-```
 
-> [!IMPORTANT]
->
-> The `WHERE` clause expression must **exactly match** the index expression. If the index is built on `((payload->>'total')::numeric)`, querying with `WHERE payload->>'total' = '151.00'` will **not** use the index.
-
----
-
-### Strategy 2: GIN Index with Default `jsonb_ops`
-
-A GIN index maps every single key and value inside the JSON document into an inverted index structure.
-
-```sql
--- Default operator class is jsonb_ops
+-- 2. GIN with default jsonb_ops (indexes every key, value, and array element separately)
 CREATE INDEX idx_orders_payload_gin
 ON customer_orders USING GIN (payload);
-```
 
-- **Supported Operators**: `@>`, `?`, `?|`, `?&`.
-- **Index Structure**: Creates an index entry for every individual key, value, and array element.
-- **Trade-off**: Larger disk size and higher write overhead on `INSERT`/`UPDATE`.
-
-```sql
--- Uses idx_orders_payload_gin:
 SELECT reference FROM customer_orders WHERE payload @> '{"is_paid": true}';
 SELECT reference FROM customer_orders WHERE payload ? 'customer';
-```
 
----
-
-### Strategy 3: GIN Index with `jsonb_path_ops` (Optimized Containment)
-
-`jsonb_path_ops` hashes the entire path and value together (e.g., `hash("customer" -> "address" -> "city" -> "Los Angeles")`).
-
-```sql
+-- 3. GIN with jsonb_path_ops (hashes full root-to-value path into a single entry)
 CREATE INDEX idx_orders_payload_path_ops
 ON customer_orders USING GIN (payload jsonb_path_ops);
 ```
 
-- **Supported Operators**: **Only `@>`** (containment). Does NOT support `?`, `?|`, or `?&`.
-- **Advantages**:
-  - **~40% to 60% smaller disk footprint** than standard `jsonb_ops`.
-  - **Faster searches** for containment queries because single hash matches replace multi-key intersection lookups.
+> [!IMPORTANT]
+> **Exact Expression Match Requirement**: If a B-Tree expression index is defined on `((payload->>'total')::numeric)`, querying `WHERE payload->>'total' = '151.00'` (without `::numeric`) will **not** use the index.
 
 ---
 
-### Index Selection Summary
+### 7. Data Modeling Guidelines & Anti-Patterns
 
-| Index Type                 | Definition                          | Supports Operators                   | Size / Write Cost   | Best Used For                                             |
-| :------------------------- | :---------------------------------- | :----------------------------------- | :------------------ | :-------------------------------------------------------- |
-| **B-Tree Expression**      | `ON table (((data->>'key')::type))` | `=`, `<`, `>`, `BETWEEN`, `ORDER BY` | Minimal / Very Low  | Known high-frequency query fields                         |
-| **GIN (`jsonb_ops`)**      | `USING GIN (data)`                  | `@>`, `?`, `?\|`, `?&`               | Large / High        | Ad-hoc queries needing containment + key existence checks |
-| **GIN (`jsonb_path_ops`)** | `USING GIN (data jsonb_path_ops)`   | `@>` only                            | Moderate / Moderate | Arbitrary containment queries with lower storage overhead |
+Use `jsonb` selectively where schemas genuinely vary; normalize core relational entities.
 
----
-
-## 7. Architectural Guidelines & Anti-patterns
-
-While PostgreSQL's JSONB is exceptionally fast, misapplying document storage in a relational database introduces significant architectural debt.
+#### Interaction
 
 ```mermaid
 flowchart TD
     Decision{"Data Structure Nature"}
-    Decision -->|"Strict schema, relational joins, foreign keys, constraints"| Relational["Use Relational Columns<br/>(Normalized tables, FKs, CHECK constraints)"]
-    Decision -->|"Variable schema, third-party payloads, dynamic attributes"| JSONB_Select["Use JSONB"]
-    Decision -->|"Exact text preservation, byte-for-byte replay, audit logging"| JSON_Select["Use JSON"]
+    Decision -->|"Strict schema, relational joins, FKs, constraints"| Relational["Use Relational Columns<br/>(Normalized tables, FKs, CHECK constraints)"]
+    Decision -->|"Variable schema, third-party payloads, sparse attributes"| JSONB_Select["Use JSONB"]
+    Decision -->|"Exact text preservation, byte-for-byte replay, audit logs"| JSON_Select["Use JSON"]
 ```
 
-### When to Use JSONB
-
-1. **Third-Party API Payloads**: Storing external responses (e.g., Stripe webhooks, partner telemetry) where schemas evolve outside your control.
-2. **Dynamic / User-Defined Attributes**: E-commerce product variants with hundreds of sporadic specifications (e.g., screen refresh rate, torque, fabric type).
-3. **Sparse Properties**: Datasets where 90% of attributes are empty for any given record.
-
-### Anti-Patterns to Avoid
-
-> [!WARNING]
->
-> **1. The "EAV in JSON" Escape Hatch**: Do not move relational attributes into JSONB just to bypass migrations. JSON columns cannot enforce foreign key constraints, primary keys, or column-level check constraints without trigger overhead.
-
-> [!WARNING]
->
-> **2. Frequent In-Place Updates on Large Documents**: In PostgreSQL, every `UPDATE` writes a **brand new version of the entire row** (due to MVCC). Updating a 50 KB JSONB document 100 times creates 5 MB of dead tuples, driving table bloat and high write amplification.
-
-> [!WARNING]
->
-> **3. Selecting Unneeded Massive JSON Columns**: When a row exceeds ~2 KB, PostgreSQL compresses large values and moves them out-of-line into a hidden **TOAST** (_The Oversized-Attribute Storage Technique_) table, leaving an 18-byte pointer in the main row. Running `SELECT *` forces PostgreSQL to fetch and decompress all TOAST chunks from disk and send megabytes over the network.
->
-> - **Omit the JSONB column** (`SELECT id, reference FROM ...`) whenever you don't need it so PostgreSQL never follows the TOAST pointer.
-> - **Subtle caveat**: Extracting a single key (`SELECT id, payload->>'status'`) avoids sending the full blob over the network, **but** still detoasts/decompresses `payload` on disk/CPU. For frequently queried fields on large documents, promote them to regular (or generated) columns.
+- **Ideal `jsonb` Use Cases**:
+  - **Third-Party API Payloads**: External webhooks (e.g., Stripe events, partner telemetry) whose schemas evolve outside your control.
+  - **Dynamic / User-Defined Attributes**: E-commerce product variants with hundreds of category-specific specs (refresh rate, torque, fabric type).
+  - **Sparse Properties**: Records where ~90% of optional attributes are empty.
+- **Anti-Patterns to Avoid**:
+  - **The "EAV in JSON" Escape Hatch**: Do not dump relational columns into `jsonb` to skip migrations—JSON columns cannot enforce foreign keys, primary keys, or native column constraints without trigger/expression overhead.
+  - **Frequent In-Place Updates on Large Documents**: Under PostgreSQL MVCC (see [mvcc.md](./mvcc.md)), every `UPDATE` writes a **brand-new copy of the entire row**. Updating a 50 KB `jsonb` document 100 times creates 5 MB of dead tuples, driving severe table bloat and write amplification.
+  - **Selecting Unneeded Massive JSON Columns (TOAST Overhead)**: Values pushing a row past ~2 KB are compressed and stored out-of-line in a hidden **TOAST** (_The Oversized-Attribute Storage Technique_) table behind an 18-byte pointer (see [row_oriented_heap.md](./row_oriented_heap.md)):
+    - Running `SELECT *` forces PostgreSQL to fetch and decompress every TOAST chunk from disk and transfer megabytes over the network—omit the `jsonb` column (`SELECT id, reference FROM ...`) whenever it isn't needed.
+    - Extracting a single key (`SELECT id, payload->>'status'`) avoids sending the full blob over the network, **but still detoasts and decompresses `payload` on disk/CPU**. Promote hot scalar fields on large documents to regular (or generated) columns.

@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 644" width="1280" height="644">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="card1-clip">
+      <rect x="40" y="108" width="1200" height="162" rx="12"/>
+    </clipPath>
+    <clipPath id="card2-clip">
+      <rect x="40" y="286" width="1200" height="172" rx="12"/>
+    </clipPath>
+    <clipPath id="card3-clip">
+      <rect x="40" y="474" width="1200" height="148" rx="12"/>
+    </clipPath>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="644" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="46" text-anchor="middle" class="sans" font-size="26" font-weight="700" fill="#0F172A">PgBouncer Pooling Modes: Session vs. Transaction vs. Statement</text>
+  <rect x="300" y="60" width="680" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="80" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">How One PostgreSQL Backend Process Is Assigned &amp; Released Across Concurrent Clients</text>
+
+  <!-- ==================== CARD 1: SESSION POOLING ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="108" width="1200" height="162" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card1-clip)">
+    <rect x="40" y="108" width="6" height="162" fill="#3B82F6"/>
+  </g>
+
+  <!-- Card 1 Header -->
+  <text x="68" y="140" class="sans" font-size="17" font-weight="700" fill="#0F172A">1. Session Pooling <tspan font-size="13" font-weight="400" fill="#64748B">— Backend pinned for the client's entire TCP connection</tspan></text>
+  <rect x="920" y="121" width="296" height="26" rx="13" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="1068" y="138" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#1D4ED8">1 Client = 1 Backend • Low Multiplexing</text>
+
+  <!-- Card 1 Timeline Label -->
+  <rect x="68" y="160" width="144" height="48" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="140" y="181" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#0F172A">PG Backend #1</text>
+  <text x="140" y="198" text-anchor="middle" class="sans" font-size="11" fill="#64748B">Slot Timeline →</text>
+
+  <!-- Card 1 Timeline Track -->
+  <rect x="228" y="160" width="988" height="48" rx="8" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Client A pinned entire session -->
+  <rect x="234" y="166" width="152" height="36" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="310" y="182" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#1E40AF">Client A: Tx 1</text>
+  <text x="310" y="196" text-anchor="middle" class="mono" font-size="10" fill="#1D4ED8">BEGIN..COMMIT</text>
+
+  <rect x="388" y="166" width="320" height="36" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="548" y="182" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#3B82F6">Client A: Idle / App Think Time</text>
+  <text x="548" y="196" text-anchor="middle" class="sans" font-size="10" fill="#64748B">Backend #1 sits idle — Client B still blocked!</text>
+
+  <rect x="710" y="166" width="152" height="36" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="786" y="182" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#1E40AF">Client A: Tx 2</text>
+  <text x="786" y="196" text-anchor="middle" class="mono" font-size="10" fill="#1D4ED8">DISCONNECT</text>
+
+  <!-- Client B only gets slot after A disconnects -->
+  <rect x="872" y="166" width="144" height="36" rx="6" fill="#DCFCE7" stroke="#10B981" stroke-width="1.3"/>
+  <text x="944" y="182" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#065F46">Client B: Tx 1</text>
+  <text x="944" y="196" text-anchor="middle" class="mono" font-size="10" fill="#047857">Finally runs</text>
+
+  <rect x="1018" y="166" width="192" height="36" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="1114" y="188" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#059669">Client B: Idle (pinned)</text>
+
+  <!-- Card 1 Footer Note -->
+  <rect x="68" y="222" width="1148" height="32" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="84" y="242" class="sans" font-size="12" fill="#334155"><tspan font-weight="700" fill="#0F172A">Trade-off:</tspan> 100% compatible with session features (<tspan class="mono" font-size="11" fill="#1E40AF">SET</tspan>, temp tables, <tspan class="mono" font-size="11" fill="#1E40AF">LISTEN/NOTIFY</tspan>, advisory locks), but max concurrency equals server pool size.</text>
+
+  <!-- ==================== CARD 2: TRANSACTION POOLING ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="286" width="1200" height="172" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
+  </g>
+  <g clip-path="url(#card2-clip)">
+    <rect x="40" y="286" width="6" height="172" fill="#10B981"/>
+  </g>
+
+  <!-- Card 2 Header -->
+  <text x="68" y="318" class="sans" font-size="17" font-weight="700" fill="#065F46">2. Transaction Pooling <tspan font-size="13" font-weight="400" fill="#64748B">— Assigned on BEGIN, returned on COMMIT / ROLLBACK</tspan></text>
+  <rect x="920" y="299" width="296" height="26" rx="13" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="1068" y="316" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#047857">Recommended • High Multiplexing</text>
+
+  <!-- Card 2 Timeline Label -->
+  <rect x="68" y="338" width="144" height="48" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="140" y="359" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#065F46">PG Backend #1</text>
+  <text x="140" y="376" text-anchor="middle" class="sans" font-size="11" fill="#047857">100% Utilized →</text>
+
+  <!-- Card 2 Timeline Track -->
+  <rect x="228" y="338" width="988" height="48" rx="8" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+
+  <rect x="234" y="344" width="188" height="36" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="328" y="360" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#1E40AF">Client A: Tx 1</text>
+  <text x="328" y="374" text-anchor="middle" class="mono" font-size="10" fill="#1D4ED8">BEGIN..COMMIT</text>
+
+  <rect x="430" y="344" width="188" height="36" rx="6" fill="#DCFCE7" stroke="#10B981" stroke-width="1.4"/>
+  <text x="524" y="360" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#065F46">Client B: Tx 1</text>
+  <text x="524" y="374" text-anchor="middle" class="mono" font-size="10" fill="#047857">Runs while A thinks</text>
+
+  <rect x="626" y="344" width="188" height="36" rx="6" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+  <text x="720" y="360" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#5B21B6">Client C: Tx 1</text>
+  <text x="720" y="374" text-anchor="middle" class="mono" font-size="10" fill="#6D28D9">BEGIN..COMMIT</text>
+
+  <rect x="822" y="344" width="188" height="36" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="916" y="360" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#1E40AF">Client A: Tx 2</text>
+  <text x="916" y="374" text-anchor="middle" class="mono" font-size="10" fill="#1D4ED8">Re-assigned slot</text>
+
+  <rect x="1018" y="344" width="192" height="36" rx="6" fill="#DCFCE7" stroke="#10B981" stroke-width="1.4"/>
+  <text x="1114" y="360" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#065F46">Client B: Tx 2</text>
+  <text x="1114" y="374" text-anchor="middle" class="mono" font-size="10" fill="#047857">BEGIN..COMMIT</text>
+
+  <!-- Card 2 Footer Note (2 lines for rich caveat clarity) -->
+  <rect x="68" y="400" width="1148" height="44" rx="8" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="84" y="419" class="sans" font-size="12" fill="#065F46"><tspan font-weight="700">Best Balance:</tspan> Serves thousands of idle client sockets with dozens of active Postgres backends — zero wasted idle backend time.</text>
+  <text x="84" y="436" class="sans" font-size="11.5" fill="#047857"><tspan font-weight="700">Caveat:</tspan> Session-scoped state (<tspan class="mono" font-size="10.5">SET timezone</tspan>, <tspan class="mono" font-size="10.5">LISTEN/NOTIFY</tspan>, temp tables) resets between transactions; named prepared statements need PgBouncer 1.21+ or disable.</text>
+
+  <!-- ==================== CARD 3: STATEMENT POOLING ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="474" width="1200" height="148" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#card3-clip)">
+    <rect x="40" y="474" width="6" height="148" fill="#EF4444"/>
+  </g>
+
+  <!-- Card 3 Header -->
+  <text x="68" y="506" class="sans" font-size="17" font-weight="700" fill="#0F172A">3. Statement Pooling <tspan font-size="13" font-weight="400" fill="#64748B">— Backend returned after every single SQL statement</tspan></text>
+  <rect x="920" y="487" width="296" height="26" rx="13" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+  <text x="1068" y="504" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#B91C1C">Autocommit Only • Rarely Used</text>
+
+  <!-- Card 3 Timeline Label -->
+  <rect x="68" y="526" width="144" height="44" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="140" y="545" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#0F172A">PG Backend #1</text>
+  <text x="140" y="561" text-anchor="middle" class="sans" font-size="11" fill="#64748B">Per-Statement →</text>
+
+  <!-- Card 3 Timeline Track -->
+  <rect x="228" y="526" width="988" height="44" rx="8" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+
+  <rect x="234" y="532" width="140" height="32" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="304" y="552" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#1E40AF">A: SELECT</text>
+
+  <rect x="380" y="532" width="140" height="32" rx="6" fill="#DCFCE7" stroke="#10B981" stroke-width="1.3"/>
+  <text x="450" y="552" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#065F46">B: INSERT</text>
+
+  <rect x="526" y="532" width="140" height="32" rx="6" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+  <text x="596" y="552" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#5B21B6">C: SELECT</text>
+
+  <rect x="672" y="532" width="140" height="32" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="742" y="552" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#1E40AF">A: UPDATE</text>
+
+  <rect x="818" y="532" width="140" height="32" rx="6" fill="#DCFCE7" stroke="#10B981" stroke-width="1.3"/>
+  <text x="888" y="552" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#065F46">B: SELECT</text>
+
+  <rect x="966" y="532" width="244" height="32" rx="6" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.4"/>
+  <text x="1088" y="552" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#B91C1C">BEGIN ... COMMIT ✕ ABORT</text>
+
+  <!-- Card 3 Footer Note -->
+  <rect x="68" y="580" width="1148" height="30" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+  <text x="84" y="599" class="sans" font-size="12" fill="#991B1B"><tspan font-weight="700">Limitation:</tspan> Multi-statement transactions are disallowed because consecutive statements may land on different PostgreSQL backends.</text>
+</svg>

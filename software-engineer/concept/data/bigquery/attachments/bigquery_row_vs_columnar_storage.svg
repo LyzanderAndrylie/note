@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 610" width="1280" height="610">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="left-clip">
+      <rect x="40" y="114" width="585" height="464" rx="12"/>
+    </clipPath>
+    <clipPath id="right-clip">
+      <rect x="655" y="114" width="585" height="464" rx="12"/>
+    </clipPath>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="610" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Storage Layout: Row-Oriented Heap vs. Columnar Capacitor</text>
+  <rect x="310" y="64" width="660" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#334155">Query: SELECT AVG(age) FROM users  (1 Column Needed Out of 5)</text>
+
+  <!-- ==================== LEFT CARD: POSTGRESQL ROW-ORIENTED ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="585" height="464" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-clip)">
+    <rect x="40" y="114" width="585" height="5" fill="#EF4444"/>
+  </g>
+
+  <text x="68" y="152" class="sans" font-size="18" font-weight="700" fill="#0F172A">PostgreSQL (Row-Oriented Heap)</text>
+  <rect x="415" y="133" width="184" height="26" rx="13" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+  <text x="507" y="150" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#B91C1C">OLTP • 8 KB Heap Pages</text>
+
+  <!-- Heap Page Container -->
+  <rect x="68" y="176" width="529" height="218" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="86" y="199" class="sans" font-size="12.5" font-weight="700" fill="#334155">8 KB Heap Page (All Attributes of Each Row Co-Located)</text>
+
+  <!-- Row 1 -->
+  <text x="86" y="232" class="mono" font-size="11" font-weight="600" fill="#64748B">Row 1</text>
+  <rect x="132" y="213" width="60" height="30" rx="5" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="162" y="232" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">id: 1</text>
+  <rect x="198" y="213" width="96" height="30" rx="5" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="246" y="232" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">name: Alice</text>
+  <rect x="300" y="213" width="76" height="30" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6"/>
+  <text x="338" y="232" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#1E40AF">age: 31</text>
+  <rect x="382" y="213" width="98" height="30" rx="5" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="431" y="232" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">email: a@x</text>
+  <rect x="486" y="213" width="96" height="30" rx="5" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="534" y="232" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">meta: {...}</text>
+
+  <!-- Row 2 -->
+  <text x="86" y="274" class="mono" font-size="11" font-weight="600" fill="#64748B">Row 2</text>
+  <rect x="132" y="255" width="60" height="30" rx="5" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="162" y="274" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">id: 2</text>
+  <rect x="198" y="255" width="96" height="30" rx="5" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="246" y="274" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">name: Bob</text>
+  <rect x="300" y="255" width="76" height="30" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6"/>
+  <text x="338" y="274" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#1E40AF">age: 42</text>
+  <rect x="382" y="255" width="98" height="30" rx="5" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="431" y="274" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">email: b@x</text>
+  <rect x="486" y="255" width="96" height="30" rx="5" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="534" y="274" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">meta: {...}</text>
+
+  <!-- Row 3 -->
+  <text x="86" y="316" class="mono" font-size="11" font-weight="600" fill="#64748B">Row 3</text>
+  <rect x="132" y="297" width="60" height="30" rx="5" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="162" y="316" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">id: 3</text>
+  <rect x="198" y="297" width="96" height="30" rx="5" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="246" y="316" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">name: Cara</text>
+  <rect x="300" y="297" width="76" height="30" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6"/>
+  <text x="338" y="316" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#1E40AF">age: 29</text>
+  <rect x="382" y="297" width="98" height="30" rx="5" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="431" y="316" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">email: c@x</text>
+  <rect x="486" y="297" width="96" height="30" rx="5" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="534" y="316" text-anchor="middle" class="mono" font-size="11" fill="#991B1B">meta: {...}</text>
+
+  <!-- Legend inside box -->
+  <rect x="86" y="346" width="14" height="14" rx="3" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="108" y="358" class="sans" font-size="11.5" font-weight="600" fill="#1E40AF">Requested column (age)</text>
+  <rect x="275" y="346" width="14" height="14" rx="3" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="297" y="358" class="sans" font-size="11.5" font-weight="600" fill="#991B1B">Unused columns still loaded into RAM</text>
+
+  <!-- Trade-off Summary Box -->
+  <rect x="68" y="410" width="529" height="144" rx="10" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2"/>
+  <text x="88" y="436" class="sans" font-size="13.5" font-weight="700" fill="#9A3412">I/O Characteristics for Row-Oriented Storage</text>
+  <text x="88" y="462" class="sans" font-size="12" fill="#7C2D12">✓  Fast single-row CRUD: SELECT * WHERE id = 123 reads 1 heap page</text>
+  <text x="88" y="486" class="sans" font-size="12" fill="#7C2D12">✕  Analytical scan penalty: Reads 100% of every row just to sum 1 column</text>
+  <text x="88" y="510" class="sans" font-size="12" fill="#7C2D12">✕  Mixed data types per page limit compression ratio across adjacent fields</text>
+  <text x="88" y="534" class="mono" font-size="11.5" font-weight="600" fill="#9A3412">Scan Efficiency: Reads ~100% of table bytes (all 5 columns)</text>
+
+  <!-- ==================== RIGHT CARD: BIGQUERY COLUMNAR CAPACITOR ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="655" y="114" width="585" height="464" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-clip)">
+    <rect x="655" y="114" width="585" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="683" y="152" class="sans" font-size="18" font-weight="700" fill="#0F172A">BigQuery (Columnar Capacitor)</text>
+  <rect x="1014" y="133" width="200" height="26" rx="13" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="1114" y="150" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#047857">OLAP • Colossus Column Files</text>
+
+  <!-- Capacitor Container -->
+  <rect x="683" y="176" width="529" height="218" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="701" y="199" class="sans" font-size="12.5" font-weight="700" fill="#334155">Separate Compressed Column Blocks on Colossus</text>
+
+  <!-- 5 Column Files -->
+  <!-- id (skipped) -->
+  <rect x="701" y="214" width="88" height="122" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="745" y="236" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#64748B">id</text>
+  <text x="745" y="260" text-anchor="middle" class="mono" font-size="11" fill="#94A3B8">1</text>
+  <text x="745" y="279" text-anchor="middle" class="mono" font-size="11" fill="#94A3B8">2</text>
+  <text x="745" y="298" text-anchor="middle" class="mono" font-size="11" fill="#94A3B8">3</text>
+  <text x="745" y="324" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#64748B">SKIPPED</text>
+
+  <!-- name (skipped) -->
+  <rect x="802" y="214" width="88" height="122" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="846" y="236" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#64748B">name</text>
+  <text x="846" y="260" text-anchor="middle" class="mono" font-size="11" fill="#94A3B8">Alice</text>
+  <text x="846" y="279" text-anchor="middle" class="mono" font-size="11" fill="#94A3B8">Bob</text>
+  <text x="846" y="298" text-anchor="middle" class="mono" font-size="11" fill="#94A3B8">Cara</text>
+  <text x="846" y="324" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#64748B">SKIPPED</text>
+
+  <!-- age (SCANNED!) -->
+  <rect x="903" y="214" width="90" height="122" rx="7" fill="#ECFDF5" stroke="#10B981" stroke-width="2.2"/>
+  <text x="948" y="236" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#047857">age ✓</text>
+  <text x="948" y="260" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#065F46">31</text>
+  <text x="948" y="279" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#065F46">42</text>
+  <text x="948" y="298" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#065F46">29</text>
+  <rect x="912" y="310" width="72" height="19" rx="9.5" fill="#10B981"/>
+  <text x="948" y="323" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#FFFFFF">READ ONLY</text>
+
+  <!-- email (skipped) -->
+  <rect x="1006" y="214" width="88" height="122" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="1050" y="236" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#64748B">email</text>
+  <text x="1050" y="260" text-anchor="middle" class="mono" font-size="11" fill="#94A3B8">a@x</text>
+  <text x="1050" y="279" text-anchor="middle" class="mono" font-size="11" fill="#94A3B8">b@x</text>
+  <text x="1050" y="298" text-anchor="middle" class="mono" font-size="11" fill="#94A3B8">c@x</text>
+  <text x="1050" y="324" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#64748B">SKIPPED</text>
+
+  <!-- meta (skipped) -->
+  <rect x="1107" y="214" width="88" height="122" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="1151" y="236" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#64748B">meta</text>
+  <text x="1151" y="260" text-anchor="middle" class="mono" font-size="11" fill="#94A3B8">{...}</text>
+  <text x="1151" y="279" text-anchor="middle" class="mono" font-size="11" fill="#94A3B8">{...}</text>
+  <text x="1151" y="298" text-anchor="middle" class="mono" font-size="11" fill="#94A3B8">{...}</text>
+  <text x="1151" y="324" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#64748B">SKIPPED</text>
+
+  <!-- Legend inside box -->
+  <rect x="701" y="352" width="494" height="28" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="948" y="370" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#1E40AF">Same-type values per file → RLE, Dictionary, Bit-Packing + Zone Maps</text>
+
+  <!-- Trade-off Summary Box -->
+  <rect x="683" y="410" width="529" height="144" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="703" y="436" class="sans" font-size="13.5" font-weight="700" fill="#065F46">I/O &amp; Cost Characteristics for Columnar Storage</text>
+  <text x="703" y="462" class="sans" font-size="12" fill="#047857">✓  Zero I/O on unreferenced columns: Opens only the age column blocks</text>
+  <text x="703" y="486" class="sans" font-size="12" fill="#047857">✓  High compression &amp; Zone Map block skipping accelerate petabyte scans</text>
+  <text x="703" y="510" class="sans" font-size="12" fill="#B91C1C">⚠  SELECT * Trap: Selecting all columns forces reading every file (max bill)</text>
+  <text x="703" y="534" class="mono" font-size="11.5" font-weight="700" fill="#065F46">Scan Efficiency: Reads only ~2–5% of table bytes (age INT64 only)</text>
+</svg>

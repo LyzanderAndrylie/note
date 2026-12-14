@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 430" width="1280" height="430">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="s1-clip"><rect x="40" y="112" width="272" height="204" rx="12"/></clipPath>
+    <clipPath id="s2-clip"><rect x="348" y="112" width="272" height="204" rx="12"/></clipPath>
+    <clipPath id="s3-clip"><rect x="656" y="112" width="272" height="204" rx="12"/></clipPath>
+    <clipPath id="s4-clip"><rect x="964" y="112" width="276" height="204" rx="12"/></clipPath>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="430" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">DLQ Post-Failure Remediation Lifecycle</text>
+  <rect x="330" y="64" width="620" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">A DLQ Is a Temporary Holding Pen — Not a Black Hole</text>
+
+  <!-- Stage 1 -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="112" width="272" height="204" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#s1-clip)">
+    <rect x="40" y="112" width="272" height="5" fill="#EF4444"/>
+  </g>
+  <rect x="62" y="132" width="84" height="22" rx="11" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+  <text x="104" y="147" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#B91C1C">STAGE 1</text>
+  <text x="62" y="178" class="sans" font-size="16" font-weight="700" fill="#0F172A">Inspect &amp; Alert</text>
+  <text x="62" y="204" class="sans" font-size="12" fill="#334155">• Alert fires on QueueDepth &gt; 0</text>
+  <text x="62" y="227" class="sans" font-size="12" fill="#334155">• Page via PagerDuty / CloudWatch</text>
+  <text x="62" y="250" class="sans" font-size="12" fill="#334155">• Inspect payload &amp; error headers</text>
+  <rect x="62" y="268" width="228" height="30" rx="6" fill="#FEF2F2"/>
+  <text x="176" y="287" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#991B1B">Retention ≥ 14d (holiday buffer)</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="312" y1="214" x2="342" y2="214" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Stage 2 -->
+  <g filter="url(#card-shadow)">
+    <rect x="348" y="112" width="272" height="204" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#s2-clip)">
+    <rect x="348" y="112" width="272" height="5" fill="#D97706"/>
+  </g>
+  <rect x="370" y="132" width="84" height="22" rx="11" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+  <text x="412" y="147" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#B45309">STAGE 2</text>
+  <text x="370" y="178" class="sans" font-size="16" font-weight="700" fill="#0F172A">Root Cause Analysis</text>
+  <text x="370" y="204" class="sans" font-size="12" fill="#334155">• <tspan font-weight="700">Code bug:</tspan> NPE / regression</text>
+  <text x="370" y="227" class="sans" font-size="12" fill="#334155">• <tspan font-weight="700">Outage:</tspan> Downstream DB / API</text>
+  <text x="370" y="250" class="sans" font-size="12" fill="#334155">• <tspan font-weight="700">Bad data:</tspan> Schema / invalid JSON</text>
+  <rect x="370" y="268" width="228" height="30" rx="6" fill="#FFFBEB"/>
+  <text x="484" y="287" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#92400E">Reproduce without log hunting</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="620" y1="214" x2="650" y2="214" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Stage 3 -->
+  <g filter="url(#card-shadow)">
+    <rect x="656" y="112" width="272" height="204" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#s3-clip)">
+    <rect x="656" y="112" width="272" height="5" fill="#2563EB"/>
+  </g>
+  <rect x="678" y="132" width="84" height="22" rx="11" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="720" y="147" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#1D4ED8">STAGE 3</text>
+  <text x="678" y="178" class="sans" font-size="16" font-weight="700" fill="#0F172A">Fix &amp; Remediate</text>
+  <text x="678" y="204" class="sans" font-size="12" fill="#334155">• Deploy consumer hotfix / patch</text>
+  <text x="678" y="227" class="sans" font-size="12" fill="#334155">• Confirm downstream recovery</text>
+  <text x="678" y="250" class="sans" font-size="12" fill="#334155">• Sanitize or drop malformed msg</text>
+  <rect x="678" y="268" width="228" height="30" rx="6" fill="#EFF6FF"/>
+  <text x="792" y="287" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#1E40AF">Never blind-replay before fix!</text>
+
+  <!-- Arrow 3->4 -->
+  <line x1="928" y1="214" x2="958" y2="214" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Stage 4 -->
+  <g filter="url(#card-shadow)">
+    <rect x="964" y="112" width="276" height="204" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#s4-clip)">
+    <rect x="964" y="112" width="276" height="5" fill="#10B981"/>
+  </g>
+  <rect x="986" y="132" width="84" height="22" rx="11" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="1028" y="147" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#047857">STAGE 4</text>
+  <text x="986" y="178" class="sans" font-size="16" font-weight="700" fill="#0F172A">Redrive &amp; Verify</text>
+  <text x="986" y="204" class="sans" font-size="12" fill="#334155">• Replay to main or staging queue</text>
+  <text x="986" y="227" class="sans" font-size="12" fill="#334155">• Throttle replay rate if backlog big</text>
+  <text x="986" y="250" class="sans" font-size="12" fill="#334155">• Verify consumer completes cleanly</text>
+  <rect x="986" y="268" width="232" height="30" rx="6" fill="#ECFDF5"/>
+  <text x="1102" y="287" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#065F46">Zero data loss • QueueDepth → 0</text>
+
+  <!-- Bottom Guardrail Banner -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="340" width="1200" height="62" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  </g>
+  <text x="640" y="366" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#92400E">Non-Negotiable Requirement: Downstream Consumers MUST Be Idempotent</text>
+  <text x="640" y="388" text-anchor="middle" class="sans" font-size="12" fill="#78350F">Messages in a DLQ may have partially succeeded before failing — replaying them must never trigger double charges, duplicate emails, or duplicate DB rows.</text>
+</svg>

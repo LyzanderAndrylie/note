@@ -1,133 +1,64 @@
 # Transactional Outbox Pattern in Distributed Systems
 
-The **Transactional Outbox Pattern** is an architectural pattern that enables microservices and distributed applications to **reliably publish domain events and update local database state atomically**, without resorting to costly, fragile distributed transactions (such as Two-Phase Commit / 2PC).
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 24, 2026               |
+| Last Updated  | Dec 14, 2026               |
 
+## References
+
+- [Microservices.io: Transactional Outbox Pattern](https://microservices.io/patterns/data/transactional-outbox.html): Canonical pattern definition, Polling Publisher, and Transaction Log Tailing
+- [Debezium Documentation: Outbox Event Router SMT](https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html): Transforming WAL-decoded outbox inserts directly into routed Kafka events
+- [PostgreSQL Official Documentation: `SELECT` Locking Clause (`SKIP LOCKED`)](https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE): Non-blocking concurrent batch claiming for polling workers
+- [logical_replication.md](../data/postgres/logical_replication.md): PostgreSQL publications, logical replication slots, and `pgoutput` WAL decoding for CDC
+- [lock.md](../data/postgres/lock.md): PostgreSQL row-level locking and `FOR UPDATE SKIP LOCKED` mechanics
+- [connection_pool.md](../data/postgres/connection_pool.md): Connection pool sizing and avoiding polling-induced pool exhaustion
+- [dlq.md](./dlq.md): Quarantining poison outbox events after bounded publish retries
+- [backpressure.md](./backpressure.md): Applying bounded queues and flow control to outbox event publishers
+- [kafka.md](./kafka.md): Per-aggregate partition ordering using `aggregate_id` as the message key
+- [nats.md](./nats.md): Reliable event streaming and deduplication with NATS JetStream
+- [lock.md](../data/redis/lock.md): Coordinating external side effects across stateless replicas
+
+## Description
+
+The **Transactional Outbox Pattern** allows microservices to **update local database state and publish domain events atomically** without using fragile, high-latency distributed transactions (Two-Phase Commit / XA). Instead of performing an unsafe dual write across a database and message broker, the service persists the event into an **outbox table** inside the same local ACID transaction and relays it asynchronously.
+
+> [!IMPORTANT]
 > **Guiding Principle**: _"Never attempt a dual write across two independent distributed systems. Commit the event locally within the database transaction, then publish asynchronously."_
 
----
+## Concepts
 
-## 1. The Core Problem: The Dual-Write Problem
+### 1. The Dual-Write Problem vs. Transactional Outbox
 
-In event-driven architectures and microservices, an operation often requires two distinct side effects:
+When a service sequentially updates a database and emits a broker message (**Dual Write**), networks, brokers, and processes can fail independently—producing irreversible state drift:
 
-1. Updating local application state in the **Database** (e.g., creating an order, updating account balance).
-2. Emitting an event or message to a **Message Broker** (e.g., Apache Kafka, RabbitMQ, AWS SQS) to notify downstream services.
+- **Scenario A — Publish Fails After DB Commit**: The database commits, then the network drops or the broker is down. Downstream services never receive the event (inventory is never reserved, confirmation emails are lost, billing never triggers).
+- **Scenario B — DB Rollback After Publish**: The event is published before commit (or publish-first), then the database transaction aborts. Consumers execute a **phantom event** (charging a credit card or decrementing stock for an order that was never saved).
+- **Why Not Two-Phase Commit (2PC / XA)?**: Requires every participant (database, broker, coordinator) to support XA, introduces heavy lock contention, high latency, and a coordinator single point of failure—and modern brokers like Kafka and AWS SQS do not support XA.
 
-When an application attempts to write to both systems sequentially—known as a **Dual Write**—data consistency cannot be guaranteed because networks, brokers, and processes fail independently.
+![outbox_dual_write_vs_transactional.svg](./attachments/outbox_dual_write_vs_transactional.svg)
 
-```mermaid
-flowchart LR
-    App["Application Service"]
-
-    subgraph NaivePattern ["Naive Dual-Write (Anti-Pattern)"]
-        direction TB
-        Step1["1. Update DB<br/><code>BEGIN ... COMMIT</code>"]
-        Step2["2. Publish Event<br/><code>broker.Send(event)</code>"]
-    end
-
-    DB[("Primary Database<br/>(e.g., PostgreSQL)")]
-    Broker["Message Broker<br/>(e.g., Kafka / RabbitMQ)"]
-
-    subgraph FailureScenarios ["What Can Go Wrong? 💥"]
-        direction TB
-        F1["❌ <b>Scenario A: Publish Fails</b><br/>• DB commits successfully.<br/>• Network drops / broker down.<br/>• <i>Result:</i> DB updated, but event is never sent.<br/>• Downstream never processes action."]
-        F2["❌ <b>Scenario B: DB Rollback After Publish</b><br/>• Event published first or sent before commit.<br/>• DB transaction fails/aborts.<br/>• <i>Result:</i> Phantom event processed by consumers;<br/>DB has no record of the entity."]
-    end
-
-    App --> Step1 -->|"Write Row"| DB
-    App --> Step2 -->|"Push Message"| Broker
-    NaivePattern -.-> FailureScenarios
-
-    style App fill:#f0f5ff,stroke:#2f54eb,stroke-width:1.5px
-    style DB fill:#e6f7ff,stroke:#1890ff,stroke-width:1.5px
-    style Broker fill:#fff1f0,stroke:#cf1322,stroke-width:1.5px
-    style FailureScenarios fill:#fffbe6,stroke:#fa8c16,stroke-width:2px
-```
-
-### Consequences of Inconsistent State
-
-- **Downstream Services Miss Events**: Inventory is never reserved, confirmation emails are lost, or billing pipelines fail to trigger.
-- **Phantom State Execution**: Downstream consumers charge credit cards or decrement stock for an order that rolled back and was never saved in the database.
-- **Why Not Two-Phase Commit (2PC / XA)?**: Distributed transactions require all participants (DB, broker, coordinator) to support XA transactions. 2PC introduces heavy lock contention, high latency, operational fragility, and creates a single point of failure if the coordinator stalls. Most modern distributed message brokers (like Kafka or SQS) do not support XA transactions.
+| Outbox Advantage      | Technical Rationale                                                                                                               |
+| :-------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
+| **Strict Atomicity**  | Business mutations and outbox rows commit or roll back together in one local ACID transaction—no partial failure is possible      |
+| **Zero Message Loss** | If the network drops or the broker is temporarily unreachable, events persist safely in the outbox table awaiting retry           |
+| **Decoupled Latency** | User-facing HTTP requests return immediately after local commit without blocking on broker roundtrips or partition elections      |
+| **No 2PC Overhead**   | Uses native single-database ACID guarantees with zero distributed lock coordination; proven across banking, e-commerce, and audit |
 
 ---
 
-## 2. The Solution: Transactional Outbox Pattern
+### 2. End-to-End Transactional Outbox Lifecycle
 
-The solution is to **eliminate the dual write**. Instead of publishing directly to the message broker during request execution, the application writes the domain event into an **Outbox Table** located inside the **same database and within the exact same ACID transaction** as the business data.
+Every state mutation flows through five decoupled stages:
 
-A separate, dedicated asynchronous process (**Outbox Publisher**) reads unpublished events from the outbox table and dispatches them to the message broker.
+1. **Write Data & Event**: Application inserts or updates the business table (`orders`) and inserts the corresponding event row into `outbox_events` within one local transaction.
+2. **Atomic Commit**: PostgreSQL commits both writes atomically; the service immediately returns `HTTP 201 Created` to the caller.
+3. **Poll or Tail Log**: An asynchronous **Outbox Publisher / Relay** reads pending rows (polling or WAL CDC).
+4. **Publish to Broker**: The relay publishes the event to Kafka, RabbitMQ, or SQS using `aggregate_id` as the message/partition key.
+5. **Ack & Cleanup**: The relay marks the row `PUBLISHED` (or deletes/archives it), while downstream consumers deduplicate by event UUID.
 
-```mermaid
-flowchart LR
-    App["Application Service"]
-
-    subgraph DatabaseBoundary ["Primary Database (Single ACID Boundary)"]
-        direction TB
-        subgraph LocalTx ["Single Atomic Transaction"]
-            BizTable[("Business Table<br/>(e.g., <code>orders</code>)")]
-            OutboxTable[("Outbox Table<br/>(e.g., <code>outbox_events</code>)")]
-        end
-        CommitNode["Atomic Commit ✅<br/><i>(All-or-Nothing)</i>"]
-        BizTable --- CommitNode
-        OutboxTable --- CommitNode
-    end
-
-    subgraph AsynchronousPipeline ["Asynchronous Delivery Pipeline"]
-        direction TB
-        Publisher["Outbox Publisher / Relay<br/><i>(Polling Worker or CDC / Debezium)</i>"]
-        Broker["Message Broker<br/>(Kafka / RabbitMQ / AWS SQS)"]
-    end
-
-    Downstream["Downstream Consumers<br/>(Payment, Shipping, Analytics)"]
-
-    App -->|"1. Save business data + event<br/>in OUTBOX table"| LocalTx
-    LocalTx -->|"2. Commit Transaction<br/>(Atomic)"| CommitNode
-    Publisher -->|"3. Read unpublished events"| OutboxTable
-    Publisher -->|"4. Publish event"| Broker
-    Publisher -.->|"5. Mark as published / Delete<br/>(Idempotent Ack)"| OutboxTable
-    Broker -->|"Deliver"| Downstream
-
-    style App fill:#f0f5ff,stroke:#2f54eb,stroke-width:1.5px
-    style DatabaseBoundary fill:#e6f7ff,stroke:#1890ff,stroke-width:2px
-    style BizTable fill:#f6ffed,stroke:#52c41a,stroke-width:1.5px
-    style OutboxTable fill:#fff7e6,stroke:#fa8c16,stroke-width:1.5px
-    style Publisher fill:#f9f0ff,stroke:#722ed1,stroke-width:2px
-    style Broker fill:#fff1f0,stroke:#cf1322,stroke-width:1.5px
-    style Downstream fill:#f0f5ff,stroke:#2f54eb,stroke-width:1.5px
-```
-
-### Why the Outbox Pattern Works
-
-| Advantage             | Technical Rationale                                                                                                                              |
-| :-------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Strict Atomicity**  | Both business mutations and event records commit or rollback together within local database transactions (ACID). No partial failure is possible. |
-| **Zero Message Loss** | If the network drops or the message broker is temporarily down, the event safely resides in the persistent outbox table awaiting retry.          |
-| **Decoupled Latency** | User-facing HTTP requests do not block on external broker roundtrips, partition leader elections, or network delays.                             |
-| **No 2PC Overhead**   | Relies solely on native database engine consistency guarantees without distributed lock coordination.                                            |
-
----
-
-## 3. Step-by-Step Flow
-
-```mermaid
-flowchart LR
-    Step1["1. Write Data & Event<br/>App writes entity + outbox<br/>in local transaction"]
-    Step2["2. Atomic Commit<br/>Both rows committed<br/>atomically to DB"]
-    Step3["3. Poll / Tail Log<br/>Outbox Publisher reads<br/>pending events"]
-    Step4["4. Publish to Broker<br/>Publisher pushes event<br/>to Message Broker"]
-    Step5["5. Ack & Cleanup<br/>Mark as published or<br/>delete/archive row"]
-
-    Step1 --> Step2 --> Step3 --> Step4 --> Step5
-
-    style Step1 fill:#f0f5ff,stroke:#2f54eb,stroke-width:1.5px
-    style Step2 fill:#e6f7ff,stroke:#1890ff,stroke-width:1.5px
-    style Step3 fill:#fffbe6,stroke:#fa8c16,stroke-width:1.5px
-    style Step4 fill:#fff1f0,stroke:#cf1322,stroke-width:1.5px
-    style Step5 fill:#f6ffed,stroke:#52c41a,stroke-width:1.5px
-```
-
-### Detailed Sequence Lifecycle
+#### Interaction
 
 ```mermaid
 sequenceDiagram
@@ -142,60 +73,88 @@ sequenceDiagram
     Client->>App: POST /orders (Create Order)
     activate App
 
-    Note over App,DB: Phase 1: Local Transaction Execution
-    App->>DB: BEGIN TRANSACTION;
-    App->>DB: INSERT INTO orders (id, user_id, amount, status) VALUES ('ord_101', 'u_42', 250, 'PENDING');
-    App->>DB: INSERT INTO outbox_events (id, aggregate_type, aggregate_id, event_type, payload, status) VALUES ('evt_901', 'Order', 'ord_101', 'OrderCreated', '{...}', 'PENDING');
-    App->>DB: COMMIT;
+    Note over App,DB: Phase 1 - Single Local ACID Transaction
+    App->>DB: BEGIN TRANSACTION
+    activate DB
+    App->>DB: INSERT INTO orders (ord_101, u_42, 250, PENDING)
+    App->>DB: INSERT INTO outbox_events (evt_901, Order, ord_101, OrderCreated, PENDING)
+    App->>DB: COMMIT
     deactivate DB
 
     App-->>Client: HTTP 201 Created (Order ord_101)
     deactivate App
 
-    Note over DB,Relay: Phase 2: Asynchronous Outbox Event Relay
-    Relay->>DB: SELECT * FROM outbox_events WHERE status = 'PENDING' FOR UPDATE SKIP LOCKED LIMIT 50;
-    DB-->>Relay: Return batch of events (evt_901)
+    Note over DB,Relay: Phase 2 - Asynchronous Outbox Relay
+    Relay->>DB: SELECT ... FROM outbox_events WHERE status = PENDING FOR UPDATE SKIP LOCKED LIMIT 50
+    DB-->>Relay: Batch of pending events (evt_901)
 
-    Relay->>Broker: Publish Message (Topic: order-events, Key: ord_101, Payload: {...})
+    Relay->>Broker: Publish (Topic: order-events, Key: ord_101, Payload)
     Broker-->>Relay: ACK (Partition Offset 40812)
 
-    Note over Relay,DB: Phase 3: Status Update / Deletion
-    Relay->>DB: UPDATE outbox_events SET status = 'PUBLISHED', published_at = NOW() WHERE id = 'evt_901';
+    Note over Relay,DB: Phase 3 - Mark Published / Cleanup
+    Relay->>DB: UPDATE outbox_events SET status = PUBLISHED, published_at = NOW() WHERE id = evt_901
 
-    Note over Broker,Consumer: Phase 4: Downstream Ingestion
+    Note over Broker,Consumer: Phase 4 - Idempotent Downstream Ingestion
     Broker->>Consumer: Deliver OrderCreated (evt_901)
-    Consumer->>Consumer: Deduplicate by evt_901 & Process Payment
+    Consumer->>Consumer: Deduplicate by evt_901 and Process Payment
 ```
 
 ---
 
-## 4. Implementation Approaches
+### 3. Outbox Schema Design (PostgreSQL)
 
-There are two primary architectural strategies for relaying events from the outbox table to the message broker:
-
-```mermaid
-flowchart TD
-    Root["Outbox Publishing Strategies"]
-
-    Root --> S1["1. Polling Publisher Pattern<br/>(Application-level Scheduled Poller)"]
-    Root --> S2["2. Change Data Capture (CDC) / Log Miner<br/>(Transaction Log Tailing via Debezium)"]
-
-    style S1 fill:#fff7e6,stroke:#fa8c16,stroke-width:1.5px
-    style S2 fill:#e6f7ff,stroke:#1890ff,stroke-width:1.5px
-```
-
----
-
-### Strategy 1: Polling Publisher (Scheduled Query Worker)
-
-A background worker periodically executes a query against the outbox table to discover rows with `status = 'PENDING'`, publishes them to the broker, and updates their status.
-
-#### Safe Concurrent Polling with PostgreSQL `SKIP LOCKED`
-
-To allow multiple publisher worker instances to poll the outbox in parallel without lock collisions or duplicate processing, use `FOR UPDATE SKIP LOCKED` (see [lock.md](../data/postgres/lock.md)):
+Keep the outbox in a **dedicated, generic table** separate from business entity tables, capturing routing, tracing, ordering, and retry metadata:
 
 ```sql
--- Fetch and lock up to 100 pending events without waiting on other workers
+CREATE TABLE outbox_events (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    aggregate_type VARCHAR(100) NOT NULL,          -- e.g., 'Order', 'User', 'Payment'
+    aggregate_id VARCHAR(100) NOT NULL,            -- e.g., 'ord_101928' (Kafka partition key)
+    event_type VARCHAR(100) NOT NULL,              -- e.g., 'OrderCreated', 'OrderCancelled'
+    payload JSONB NOT NULL,                        -- Domain event payload in JSON
+    headers JSONB DEFAULT '{}'::jsonb,             -- Tracing context (traceparent, correlation_id)
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING', -- 'PENDING', 'PROCESSING', 'PUBLISHED', 'FAILED'
+    retry_count INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    published_at TIMESTAMPTZ,
+    last_error TEXT
+);
+
+-- Partial index keeps pending-event polling fast even as published history grows
+CREATE INDEX idx_outbox_pending_events
+ON outbox_events (created_at ASC)
+WHERE status = 'PENDING';
+
+-- Aggregate lookup index for debugging and auditing
+CREATE INDEX idx_outbox_aggregate
+ON outbox_events (aggregate_type, aggregate_id);
+```
+
+- **`aggregate_id`**: Used as the Kafka message/partition key so all events for the same aggregate land in the same partition, guaranteeing **strict per-aggregate ordering** (see [kafka.md](./kafka.md)).
+- **`headers`**: Carries distributed tracing metadata (`traceparent`, OpenTelemetry spans, `correlation_id`) across asynchronous broker boundaries.
+- **Partial Index (`WHERE status = 'PENDING'`)**: Keeps the polling index compact and avoids sequential scans as published rows accumulate.
+
+---
+
+### 4. Relay Implementation Strategies: Polling Publisher vs. CDC
+
+Two architectures relay committed outbox rows to the message broker: **Polling Publisher** and **Change Data Capture (CDC) / Transaction Log Tailing**.
+
+![outbox_polling_vs_cdc.svg](./attachments/outbox_polling_vs_cdc.svg)
+
+| Dimension               | Polling Publisher (`SKIP LOCKED`)                      | CDC / Transaction Log Tailing (Debezium)                           |
+| :---------------------- | :----------------------------------------------------- | :----------------------------------------------------------------- |
+| **Delivery Latency**    | Bounded by poll interval (~500 ms–2 s)                 | Sub-millisecond real-time upon WAL flush                           |
+| **DB Read / Pool Load** | Repeated `SELECT` queries & connection pool usage      | Zero `SELECT` heap queries; streams sequentially from WAL / binlog |
+| **Write / Bloat Cost**  | `UPDATE status = 'PUBLISHED'` creates MVCC dead tuples | Append-only `INSERT`; archive or drop partitions in bulk           |
+| **Infrastructure**      | None—runs inside existing app workers on any RDBMS     | Requires Kafka Connect, Debezium, and replication slot monitoring  |
+| **Best Fit**            | Modest throughput, simple stacks without Kafka Connect | High-throughput, mission-critical, sub-second event streaming      |
+
+#### a. Polling Publisher (`FOR UPDATE SKIP LOCKED`)
+
+Scheduled background workers query pending rows in batches (e.g., **50–500 rows**), publish to the broker, and mark them published. Use `FOR UPDATE SKIP LOCKED` so concurrent poller instances claim disjoint batches without blocking or duplicating work (see [lock.md](../data/postgres/lock.md)):
+
+```sql
 BEGIN;
 
 SELECT id, aggregate_type, aggregate_id, event_type, payload
@@ -205,226 +164,94 @@ ORDER BY created_at ASC
 LIMIT 100
 FOR UPDATE SKIP LOCKED;
 
--- (Worker publishes the batch to the broker here)
+-- Publish the claimed batch to the message broker here
 
 UPDATE outbox_events
 SET status = 'PUBLISHED',
     published_at = NOW()
-WHERE id IN ('evt_1', 'evt_2', ...);
+WHERE id IN ('evt_1', 'evt_2');
 
 COMMIT;
 ```
 
-#### Polling Publisher Trade-offs
+> [!TIP]
+> Because holding a database transaction open across external broker network I/O holds row locks and a pool connection (see [connection_pool.md](../data/postgres/connection_pool.md)), keep poll batches bounded with strict broker publish timeouts—or transition rows to `status = 'PROCESSING'` with a lease reaper before publishing outside the transaction.
 
-- **Pros**: Simple to implement, requires no external infrastructure, works on any relational database.
-- **Cons**:
-  - **Polling Overhead**: Frequent polling queries impose constant read load and connection pool pressure (see [connection_pool.md](../data/postgres/connection_pool.md)).
-  - **Latency Floor**: Publishing delay is bounded by the polling frequency (e.g., 500ms–2s).
-  - **Table Bloat**: High write/update frequency generates dead tuples requiring frequent vacuuming in Postgres.
+#### b. Change Data Capture (CDC) & Transaction Log Tailing
 
----
+An external CDC agent (**Debezium**, **AWS DMS**, or Kafka Connect) tails the database transaction log (**WAL** in PostgreSQL, **binlog** in MySQL) directly via a logical replication slot.
 
-### Strategy 2: Change Data Capture (CDC) & Transaction Log Tailing
-
-Instead of running polling queries against the database engine, an external agent (such as **Debezium**, **AWS DMS**, or native CDC connectors) tails the database's Write-Ahead Log (**WAL** in PostgreSQL, **binlog** in MySQL) directly.
-
-When an `INSERT` into `outbox_events` is committed to disk, the CDC tool decodes the logical change record from the WAL and streams it straight to Kafka in sub-millisecond real time.
-
-```mermaid
-flowchart LR
-    App["Application"] -->|"1. Local Transaction"| PG[("PostgreSQL")]
-    PG -->|"2. Append WAL Records"| WAL["Write-Ahead Log<br/>(WAL)"]
-
-    subgraph CDC ["CDC Engine (e.g. Debezium / Kafka Connect)"]
-        Slot["Replication Slot<br/><i>(Streams Logical WAL)</i>"]
-        SMT["Outbox Event Router SMT<br/><i>(Extracts payload, routes to topic)</i>"]
-        Slot --> SMT
-    end
-
-    WAL --> Slot
-    SMT -->|"3. Stream to Kafka"| Kafka["Kafka Topic"]
-
-    style App fill:#f0f5ff,stroke:#2f54eb,stroke-width:1.5px
-    style PG fill:#e6f7ff,stroke:#1890ff,stroke-width:1.5px
-    style WAL fill:#fffbe6,stroke:#fa8c16,stroke-width:1.5px
-    style CDC fill:#f9f0ff,stroke:#722ed1,stroke-width:1.5px
-    style Kafka fill:#fff1f0,stroke:#cf1322,stroke-width:1.5px
-```
-
-For an in-depth breakdown of replication slots, publications, and WAL stream decoding, see [logical_replication.md](../data/postgres/logical_replication.md).
-
-#### CDC Trade-offs
-
-- **Pros**:
-  - **Zero Query Overhead**: No repeated `SELECT` queries hitting the database heap.
-  - **Ultra-low Latency**: Events are streamed instantly as soon as WAL records are flushed to disk.
-  - **No Update Contention**: No need for `UPDATE ... SET status = 'PUBLISHED'` queries on the source table. Rows can simply be inserted and later archived or truncated in bulk.
-- **Cons**: Requires additional infrastructure (Kafka Connect, Debezium clusters, replication slot monitoring) and stricter operational maintenance.
+- When an `INSERT` into `outbox_events` commits, PostgreSQL's `pgoutput` plugin decodes the row change and streams it through Debezium's **Outbox Event Router SMT**, which extracts the payload and routes it directly to the target Kafka topic.
+- Eliminates `SELECT` polling overhead and `UPDATE` contention; monitor logical replication slot lag closely so a stalled connector never causes unbounded WAL disk growth (see [logical_replication.md](../data/postgres/logical_replication.md)).
 
 ---
 
-## 5. Recommended Database Schema Design
+### 5. At-Least-Once Delivery & Idempotent Consumers
 
-A robust outbox schema must capture essential metadata for routing, traceability, ordering, and failure recovery:
+The Transactional Outbox Pattern guarantees **At-Least-Once Delivery**, not distributed Exactly-Once Delivery. If the relay crashes **after** receiving a broker `ACK` but **before** marking the row `PUBLISHED`, the restarted relay picks up the same `PENDING` row and republishes a duplicate.
+
+Consumers must therefore implement the **Idempotent Consumer Pattern**:
+
+- **Global Deduplication Key**: Use `outbox_events.id` (UUID) as the message's unique idempotency key.
+- **Atomic Deduplication Table**: Inside the consumer's own local database transaction (alongside its business update), insert into `processed_messages`; if **0 rows** are inserted, skip business execution safely and acknowledge the message:
 
 ```sql
-CREATE TABLE outbox_events (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    aggregate_type VARCHAR(100) NOT NULL,       -- e.g., 'Order', 'User', 'Payment'
-    aggregate_id VARCHAR(100) NOT NULL,         -- e.g., 'ord_101928' (Partition key for Kafka)
-    event_type VARCHAR(100) NOT NULL,           -- e.g., 'OrderCreated', 'OrderCancelled'
-    payload JSONB NOT NULL,                     -- Domain event payload in JSON format
-    headers JSONB DEFAULT '{}'::jsonb,          -- Tracing context (traceparent, correlation_id)
-    status VARCHAR(20) NOT NULL DEFAULT 'PENDING', -- 'PENDING', 'PROCESSING', 'PUBLISHED', 'FAILED'
-    retry_count INT NOT NULL DEFAULT 0,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    published_at TIMESTAMPTZ,
-    last_error TEXT
-);
-
--- Crucial: Partial index for lightning-fast polling of pending events
-CREATE INDEX idx_outbox_pending_events
-ON outbox_events (created_at ASC)
-WHERE status = 'PENDING';
-
--- Aggregate lookup index for debugging / audit
-CREATE INDEX idx_outbox_aggregate
-ON outbox_events (aggregate_type, aggregate_id);
+INSERT INTO processed_messages (message_id, processed_at)
+VALUES (:messageId, NOW())
+ON CONFLICT (message_id) DO NOTHING;
+-- Output: 0 rows affected => duplicate delivery, skip business logic safely
 ```
 
-### Key Field Responsibilities
-
-- **`aggregate_id`**: Serves as the Kafka message key / partition key. Ensuring all events for a given aggregate share the same key guarantees **per-aggregate event ordering** inside partition logs.
-- **`headers`**: Encapsulates distributed tracing context (`traceparent`, OpenTelemetry spans) so observability is preserved across asynchronous boundaries.
-- **Partial Index (`WHERE status = 'PENDING'`)**: Keeps index depth minimal. As published rows accumulate, the index remains small, preventing sequential table scans.
-
----
-
-## 6. Delivery Semantics & Consumer Idempotency
-
-The Transactional Outbox Pattern guarantees **At-Least-Once Delivery**. It does **not** provide "Exactly-Once Delivery" across the entire distributed system.
+#### Interaction
 
 ```mermaid
 flowchart TD
     Relay["Outbox Publisher"] -->|"1. Publish Event"| Broker["Message Broker"]
-    Broker -->>|"2. ACK Received"| Relay
-    Relay -.->|"💥 Crash Before DB Update!"| Fail["Publisher Process Dies"]
-    Fail -.->|"3. Restarted / Next Poller"| Replay["Picks Up Same Row (Still 'PENDING')"]
+    Broker -->|"2. ACK Received"| Relay
+    Relay -.->|"Crash Before DB Update"| Fail["Publisher Process Dies"]
+    Fail -.->|"3. Restart / Next Poller"| Replay["Picks Up Same Row (Still PENDING)"]
     Replay -->|"4. Republish Duplicate Event"| Broker
     Broker -->|"Duplicate Deliveries"| Consumer["Downstream Consumer"]
-
-    Consumer --> Check{"Seen Event ID Before?<br/><i>(Idempotency Check)</i>"}
-    Check -->|No / New| Execute["Process Message & Store Event ID"]
-    Check -->|Yes / Duplicate| Discard["Acknowledge & Discard (Skip)"]
-
-    style Relay fill:#f0f5ff,stroke:#2f54eb,stroke-width:1.5px
-    style Broker fill:#fff1f0,stroke:#cf1322,stroke-width:1.5px
-    style Fail fill:#fff1f0,stroke:#cf1322,stroke-width:1.5px
-    style Consumer fill:#e6f7ff,stroke:#1890ff,stroke-width:1.5px
-    style Check fill:#fffbe6,stroke:#fa8c16,stroke-width:1.5px
-    style Execute fill:#f6ffed,stroke:#52c41a,stroke-width:1.5px
-    style Discard fill:#f9f0ff,stroke:#722ed1,stroke-width:1.5px
+    Consumer --> Check{"Seen Event ID Before?"}
+    Check -->|"No (New)"| Execute["Process Message & Store Event ID"]
+    Check -->|"Yes (Duplicate)"| Discard["Acknowledge & Discard"]
 ```
-
-### Handling Duplicate Deliveries
-
-Because the publisher can fail after publishing to the broker but before updating the database status, **consumers MUST implement the Idempotent Consumer Pattern**:
-
-1. **Unique Message Deduplication Key**: Use `outbox_events.id` (UUID) as the global message deduplication key.
-2. **Processed Messages Table**: Downstream consumers record processed message IDs inside their own database transaction:
-   ```sql
-   INSERT INTO processed_messages (message_id, processed_at)
-   VALUES (:messageId, NOW())
-   ON CONFLICT (message_id) DO NOTHING;
-   ```
-3. If zero rows are inserted, the consumer detects a duplicate and skips business logic execution safely.
 
 ---
 
-## 7. Handling Failures and Poison Events
+### 6. Handling Publish Failures, Poison Events & Backpressure
 
-When an event contains corrupt data, an invalid schema, or an unreachable partition key, the publisher may repeatedly fail to dispatch it, creating head-of-line blocking for subsequent events.
+A corrupt payload, invalid schema, or unreachable partition key can cause repeated publish failures and Head-of-Line block subsequent outbox rows:
+
+- **Exponential Backoff with Jitter**: Retry transient broker or network errors with bounded exponential backoff and randomized jitter to avoid thundering herds.
+- **Dead Letter Quarantine**: Once an event breaches the retry cap (e.g., `retry_count >= 5`), set `status = 'FAILED'`, record `last_error`, and divert it to a Dead Letter Queue or dead outbox table for forensic triage (see [dlq.md](./dlq.md)).
+- **Publisher Flow Control**: Enforce bounded batching and backpressure on relays so backlog drains do not saturate broker ingress (see [backpressure.md](./backpressure.md)).
+
+#### Interaction
 
 ```mermaid
 flowchart LR
-    Outbox["Outbox Events<br/>[Evt 1, Evt 2 (Poison ⚠️), Evt 3]"]
-    Publisher["Outbox Publisher"]
-
-    subgraph Retries ["Retry & Backoff Circuit"]
-        direction TB
-        Try["Attempt Publish"]
-        Count{"Retry Count > Max Limit?<br/>(e.g., > 5)"}
-        Backoff["Exponential Backoff"]
-    end
-
-    DLQ["Dead Letter Queue (DLQ) /<br/>Dead Outbox Table<br/><b>[ ⚠️ Poison Event Isolated ]</b>"]
-    Broker["Primary Message Broker"]
-
-    Outbox --> Publisher --> Try
-    Try -->|"Failed"| Count
-    Count -->|"No"| Backoff --> Try
-    Count -->|"Yes (Poison)"| DLQ
-    Try -->|"Success"| Broker
-
-    style Outbox fill:#e6f7ff,stroke:#1890ff,stroke-width:1.5px
-    style Publisher fill:#f0f5ff,stroke:#2f54eb,stroke-width:1.5px
-    style Retries fill:#fffbe6,stroke:#fa8c16,stroke-width:1.5px
-    style DLQ fill:#fff1f0,stroke:#cf1322,stroke-width:2px
-    style Broker fill:#f6ffed,stroke:#52c41a,stroke-width:1.5px
+    Outbox["Outbox Events (Evt 1, Poison Evt 2, Evt 3)"] --> Publisher["Outbox Publisher"]
+    Publisher --> Try["Attempt Publish"]
+    Try -->|"Success"| Broker["Primary Message Broker"]
+    Try -->|"Failed"| Count{"retry_count >= Max (e.g., 5)?"}
+    Count -->|"No"| Backoff["Exponential Backoff + Jitter"]
+    Backoff --> Try
+    Count -->|"Yes (Poison)"| DLQ["Mark FAILED / Route to DLQ"]
 ```
-
-- **Exponential Backoff**: Transient network outages should be retried with exponential backoff and randomized jitter to avoid thundering herds.
-- **Dead Letter Quarantine**: When an event exceeds maximum retry attempts (e.g., `retry_count >= 5`), mark `status = 'FAILED'`, record `last_error`, and divert the event to a Dead Letter Queue for forensic analysis (see [dlq.md](./dlq.md)).
-- **Publisher Rate Limiting**: Ensure outbox dispatchers apply bounded queueing and flow control so they do not saturate broker ingress (see [backpressure.md](./backpressure.md)).
 
 ---
 
-## 8. Best Practices & Production Checklist
+### 7. Production Best Practices
 
-```mermaid
-mindmap
-  root((Outbox Pattern<br/>Best Practices))
-    Database Design
-      Separate OUTBOX table
-      Include aggregate_id for partitioning
-      Partial index on status and created_at
-      Use JSONB for flexible payload schema
-    Publishing Reliability
-      Batch publishing for throughput
-      Use SKIP LOCKED for concurrent pollers
-      CDC / Debezium for low latency
-      Bounded backoff on broker errors
-    Consumer Safety
-      At-least-once delivery assumption
-      Idempotent consumer deduplication
-      Message key for strict ordering
-    Maintenance & Ops
-      Periodic purge / table partitioning
-      Monitor outbox queue lag
-      Isolate poison pills to DLQ
-```
-
-### Production Checklist
-
-- [x] **Separate Dedicated Table**: Never combine outbox fields directly onto business domain entity tables. Keep the outbox generic and decoupled.
-- [x] **Essential Schema Columns**: Always store `id`, `aggregate_type`, `aggregate_id`, `event_type`, `payload`, `status`, and `created_at`.
-- [x] **Partitioning Keys for Ordering**: Use `aggregate_id` as the message key to maintain sequence ordering within Kafka partitions.
-- [x] **Partial Indexing**: Ensure `CREATE INDEX ... WHERE status = 'PENDING'` is in place to keep polling index size small.
-- [x] **Batch Publishing**: Read and transmit events in batches (e.g., 50–500 rows) to amortize network round-trips.
-- [x] **Non-Blocking Locks**: When using multiple poller workers, always query with `SELECT ... FOR UPDATE SKIP LOCKED` to avoid worker lock contention.
-- [x] **Table Purge & Retention Strategy**: Implement a retention policy (e.g., deleting published records after 7 days, or utilizing PostgreSQL declarative table partitioning by month) to avoid unbounded table bloat.
-- [x] **Outbox Lag Monitoring**: Alert when `COUNT(*) WHERE status = 'PENDING'` exceeds normal operational thresholds or oldest pending event age exceeds SLA (e.g., > 10 seconds).
-- [x] **Poison Pill Handling**: Route unpublishable messages to a [dlq.md](./dlq.md) after $N$ failed retries rather than blocking the worker thread indefinitely.
-
----
-
-## 9. Key Takeaways
-
-1. **Solves the Dual-Write Problem**: Eliminates inconsistent states where database commits succeed but event broadcasts fail (or vice versa).
-2. **Local ACID Atomicity**: Trades complex, fragile distributed two-phase commits (2PC) for reliable local database transaction atomicity.
-3. **At-Least-Once Delivery**: The outbox pattern guarantees delivery to the broker, but network restarts may re-emit messages. Downstream consumers must be idempotent.
-4. **Choose the Right Publisher**:
-   - Use **Polling with `SKIP LOCKED`** for simple setups, modest throughput, or environments without Kafka Connect infrastructure.
-   - Use **Change Data Capture (Debezium / WAL log tailing)** for mission-critical, high-throughput, sub-second event streaming requirements.
-5. **Simple, Resilient, Production-Proven**: Widely adopted in microservices across banking, e-commerce order management, inventory control, and audit trail pipelines.
+- **Database Design & Retention**:
+  - Keep a dedicated `outbox_events` table with `id`, `aggregate_type`, `aggregate_id`, `event_type`, `payload` (`JSONB`), `headers`, `status`, and `created_at`.
+  - Add a partial index (`WHERE status = 'PENDING'`) for polling and use `aggregate_id` as the message key for per-aggregate ordering.
+  - Prevent unbounded table bloat via periodic purge jobs (e.g., delete `PUBLISHED` rows after **7 days**) or PostgreSQL **declarative table partitioning** (e.g., monthly partitions dropped cleanly in bulk).
+- **Publishing Reliability**:
+  - Relay events in batches (**50–500 rows**) to amortize network roundtrips, using `FOR UPDATE SKIP LOCKED` for concurrent pollers or Debezium CDC for sub-second high-throughput pipelines.
+  - Apply bounded backoff on broker errors, isolate poison events to a [dlq.md](./dlq.md) after $N$ retries, and enforce [backpressure.md](./backpressure.md) during backlog drains.
+- **Consumer Safety**:
+  - Treat delivery as **at-least-once** everywhere and deduplicate every consumer using `outbox_events.id` inside the consumer's local transaction.
+- **Observability & Alerting**:
+  - Monitor pending outbox lag (`COUNT(*) WHERE status = 'PENDING'`) and oldest pending event age, alerting when lag breaches SLA (e.g., oldest pending event **> 10 seconds**).

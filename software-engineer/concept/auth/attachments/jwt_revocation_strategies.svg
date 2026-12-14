@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="c1-clip"><rect x="40" y="110" width="380" height="422" rx="12"/></clipPath>
+    <clipPath id="c2-clip"><rect x="450" y="110" width="380" height="422" rx="12"/></clipPath>
+    <clipPath id="c3-clip"><rect x="860" y="110" width="380" height="422" rx="12"/></clipPath>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10B981"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="560" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="46" text-anchor="middle" class="sans" font-size="26" font-weight="700" fill="#0F172A">Solving JWT Revocation: Stateless vs. Denylist vs. Phantom Token</text>
+  <rect x="250" y="62" width="780" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="82" text-anchor="middle" class="sans" font-size="13" font-weight="500" fill="#334155">Trading Off Per-Request Network I/O, Revocation Speed, and Claim Exposure Across Trust Boundaries</text>
+
+  <!-- ==================== CARD 1: SHORT TTL (STATELESS) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="110" width="380" height="422" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#c1-clip)">
+    <rect x="40" y="110" width="380" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="62" y="144" class="sans" font-size="16.5" font-weight="700" fill="#0F172A">1. Short-Lived Stateless JWT</text>
+  <rect x="62" y="156" width="186" height="22" rx="11" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="155" y="171" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#1D4ED8">0ms I/O • 5–15m Delay</text>
+
+  <!-- Flow -->
+  <rect x="70" y="196" width="320" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="230" y="216" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">Client holds Signed JWT</text>
+  <text x="230" y="233" text-anchor="middle" class="mono" font-size="10.5" fill="#64748B">Authorization: Bearer eyJhbG...</text>
+
+  <line x1="230" y1="242" x2="230" y2="274" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <rect x="70" y="278" width="320" height="62" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+  <text x="230" y="300" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#1E40AF">API / Microservices</text>
+  <text x="230" y="319" text-anchor="middle" class="sans" font-size="11.5" fill="#1D4ED8">Verify signature via cached JWKS</text>
+  <text x="230" y="334" text-anchor="middle" class="mono" font-size="10.5" fill="#2563EB">No DB / Redis lookup</text>
+
+  <!-- Summary bullets -->
+  <rect x="62" y="362" width="336" height="150" rx="9" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="78" y="385" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">Trade-offs:</text>
+  <text x="78" y="408" class="sans" font-size="11.5" fill="#047857">✓  Pure O(1) CPU verification, max scale</text>
+  <text x="78" y="430" class="sans" font-size="11.5" fill="#047857">✓  No runtime Auth Server dependency</text>
+  <text x="78" y="452" class="sans" font-size="11.5" fill="#B45309">!   Stale roles valid until exp (5–15 min)</text>
+  <text x="78" y="474" class="sans" font-size="11.5" fill="#B45309">!   Claims visible in client DevTools</text>
+  <text x="78" y="499" class="sans" font-size="11" font-weight="600" fill="#334155">Best for: Standard B2B / B2C web apps</text>
+
+  <!-- ==================== CARD 2: JTI DENYLIST / EPOCH ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="450" y="110" width="380" height="422" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#c2-clip)">
+    <rect x="450" y="110" width="380" height="5" fill="#F59E0B"/>
+  </g>
+
+  <text x="472" y="144" class="sans" font-size="16.5" font-weight="700" fill="#0F172A">2. jti Denylist / Epoch Version</text>
+  <rect x="472" y="156" width="224" height="22" rx="11" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="584" y="171" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#B45309">Instant Revoke • 1 Cache Hop</text>
+
+  <!-- Flow -->
+  <rect x="480" y="196" width="320" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="640" y="216" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">Client holds JWT (jti / ver)</text>
+  <text x="640" y="233" text-anchor="middle" class="mono" font-size="10.5" fill="#64748B">{sub:"u99", jti:"b47c..", ver:1}</text>
+
+  <line x1="640" y1="242" x2="640" y2="274" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+  <rect x="480" y="278" width="152" height="62" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.3"/>
+  <text x="556" y="302" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#1E40AF">API / Gateway</text>
+  <text x="556" y="320" text-anchor="middle" class="sans" font-size="10.5" fill="#1D4ED8">1. Verify Sig</text>
+  <text x="556" y="334" text-anchor="middle" class="sans" font-size="10.5" fill="#1D4ED8">2. Check Redis</text>
+
+  <line x1="632" y1="309" x2="660" y2="309" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+
+  <rect x="664" y="278" width="136" height="62" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="732" y="300" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#92400E">Redis Store</text>
+  <text x="732" y="318" text-anchor="middle" class="mono" font-size="10" fill="#B45309">blacklist:jti</text>
+  <text x="732" y="333" text-anchor="middle" class="mono" font-size="10" fill="#B45309">user:ver / min_iat</text>
+
+  <!-- Summary bullets -->
+  <rect x="472" y="362" width="336" height="150" rx="9" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="488" y="385" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">Trade-offs:</text>
+  <text x="488" y="408" class="sans" font-size="11.5" fill="#047857">✓  Instant 0ms revocation &amp; logout</text>
+  <text x="488" y="430" class="sans" font-size="11.5" fill="#047857">✓  Compact 36B jti or per-user ver</text>
+  <text x="488" y="452" class="sans" font-size="11.5" fill="#B45309">!   Adds ~0.5ms Redis lookup / request</text>
+  <text x="488" y="474" class="sans" font-size="11.5" fill="#B45309">!   401 triggers transparent refresh</text>
+  <text x="488" y="499" class="sans" font-size="11" font-weight="600" fill="#334155">Best for: Finance, healthcare, high-sec</text>
+
+  <!-- ==================== CARD 3: PHANTOM TOKEN PATTERN ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="860" y="110" width="380" height="422" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#c3-clip)">
+    <rect x="860" y="110" width="380" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="882" y="144" class="sans" font-size="16.5" font-weight="700" fill="#0F172A">3. Phantom Token Pattern</text>
+  <rect x="882" y="156" width="256" height="22" rx="11" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="1010" y="171" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#047857">Instant Revoke • 0 Claim Leakage</text>
+
+  <!-- Public edge -->
+  <rect x="890" y="196" width="320" height="42" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="1050" y="214" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0F172A">Public Client (Opaque Token Only)</text>
+  <text x="1050" y="230" text-anchor="middle" class="mono" font-size="10.5" fill="#64748B">Bearer ref_7f9b8c2d-e5a1...</text>
+
+  <line x1="1050" y1="238" x2="1050" y2="262" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Perimeter Gateway -->
+  <rect x="890" y="266" width="320" height="48" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="1050" y="286" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#065F46">API Gateway (Edge Translation)</text>
+  <text x="1050" y="303" text-anchor="middle" class="sans" font-size="10.5" fill="#047857">Introspect opaque → Mint 30–60s internal JWT</text>
+
+  <line x1="1050" y1="314" x2="1050" y2="334" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Internal Microservices -->
+  <rect x="890" y="338" width="320" height="36" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.3"/>
+  <text x="1050" y="361" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#1E40AF">Microservices A → B (Stateless Internal JWT)</text>
+
+  <!-- Summary bullets -->
+  <rect x="882" y="388" width="336" height="124" rx="9" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text x="898" y="410" class="sans" font-size="12.5" font-weight="700" fill="#065F46">Trade-offs:</text>
+  <text x="898" y="431" class="sans" font-size="11.5" fill="#047857">✓  Zero internal claims exposed externally</text>
+  <text x="898" y="451" class="sans" font-size="11.5" fill="#047857">✓  1 edge lookup; 0ms inside service mesh</text>
+  <text x="898" y="471" class="sans" font-size="11.5" fill="#047857">✓  Instant revocation at gateway perimeter</text>
+  <text x="898" y="497" class="sans" font-size="11" font-weight="600" fill="#065F46">Best for: Enterprise gateways (Kong/Envoy)</text>
+</svg>
