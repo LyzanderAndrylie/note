@@ -464,13 +464,16 @@ PostgreSQL's **append-only heap MVCC** contrasts sharply with **undo-log MVCC** 
 | **Where Old Versions Live** | Inline inside 8 KB heap pages alongside live tuples                | Separate rollback segments (**undo logs**)                          |
 | **Updates**                 | Append new tuple copy; mark old `t_xmax`                           | Mutate clustered PK row in place; copy previous image to undo log   |
 | **Secondary Indexes**       | Point to physical `ctid` (updated on every non-HOT write)          | Point to logical primary key (untouched when non-PK columns change) |
+| **Secondary Index Reads**   | Single lookup: index → direct heap `ctid` fetch                    | Double B-Tree lookup: secondary index → PK → clustered PK B-Tree    |
 | **Garbage Collection**      | `VACUUM` / autovacuum scans heap & indexes; needs XID freezing     | Background purge thread truncates undo logs                         |
 | **Rollback Cost**           | $O(1)$ instant (abort bit in `pg_xact`; dead tuples cleaned later) | Must replay undo log entries to restore previous row state          |
 
+- **`INSERT`-Heavy vs. `UPDATE`-Heavy**: PostgreSQL handles append-only / `INSERT`-heavy workloads well—even outperforming InnoDB on random-PK (e.g., UUID) inserts, which trigger clustered B-Tree page splits in InnoDB. PostgreSQL's worst case is specifically **`UPDATE`-heavy workloads on wide, heavily indexed tables** where non-HOT updates cannot be avoided.
 - **Uber (2016 Migration from PostgreSQL to MySQL InnoDB)**:
-  - **Secondary Index Write Amplification**: Non-HOT updates on heavily indexed tables forced every secondary index to write new `ctid` entries on disk.
-  - **Buffer Pool Pressure**: Continuous full-tuple copies dirtied large volumes of `shared_buffers` pages, saturating disk write bandwidth.
+  - **Secondary Index Write Amplification**: Frequent non-HOT `UPDATE`s on heavily indexed tables forced every secondary index to write new `ctid` entries on disk—even for indexes whose columns did not change.
+  - **Buffer Pool Pressure**: Continuous full-tuple copies dirtied large volumes of `shared_buffers` pages, saturating disk write bandwidth and WAL replication.
   - **Why InnoDB Helped**: Secondary indexes store primary keys instead of physical disk offsets, isolating non-PK updates to the clustered index and undo log buffers.
+  - **Modern PostgreSQL Context**: Uber ran PostgreSQL 9.2 in 2016; B-Tree deduplication (PG 13) and bottom-up index deletion (PG 14) significantly reduced non-HOT index bloat, though the underlying `ctid` vs. clustered-PK trade-off remains.
 - **Notion (Horizontal PostgreSQL Sharding)**:
   - Scaled PostgreSQL to hundreds of millions of users by sharding horizontally into dozens of physical PostgreSQL instances.
   - Keeping individual table sizes bounded ensured `autovacuum` workers kept pace with high write velocity without falling behind and triggering table bloat spikes.
