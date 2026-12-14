@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 590" width="1280" height="590">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="left-clip">
+      <rect x="40" y="114" width="585" height="444" rx="12"/>
+    </clipPath>
+    <clipPath id="right-clip">
+      <rect x="655" y="114" width="585" height="444" rx="12"/>
+    </clipPath>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#EF4444"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#94A3B8"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="590" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Multi-Replica Coordination: Without vs. With Redis Distributed Lock</text>
+  <rect x="336" y="64" width="608" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Preventing Concurrent Duplicate Execution Across Stateless Application Instances</text>
+
+  <!-- ==================== LEFT CARD: WITHOUT DISTRIBUTED LOCK ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="585" height="444" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-clip)">
+    <rect x="40" y="114" width="585" height="5" fill="#EF4444"/>
+  </g>
+
+  <text x="68" y="152" class="sans" font-size="18" font-weight="700" fill="#0F172A">Without Distributed Lock</text>
+  <rect x="404" y="133" width="195" height="26" rx="13" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+  <text x="501.5" y="150" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#B91C1C">Race Condition • Duplicates</text>
+
+  <!-- 3 Replicas -->
+  <rect x="74" y="182" width="150" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="149" y="206" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">Replica 1</text>
+  <text x="149" y="224" text-anchor="middle" class="mono" font-size="11" fill="#64748B">Local Mutex Only</text>
+
+  <rect x="257" y="182" width="150" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="332" y="206" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">Replica 2</text>
+  <text x="332" y="224" text-anchor="middle" class="mono" font-size="11" fill="#64748B">Local Mutex Only</text>
+
+  <rect x="440" y="182" width="150" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="515" y="206" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">Replica 3</text>
+  <text x="515" y="224" text-anchor="middle" class="mono" font-size="11" fill="#64748B">Local Mutex Only</text>
+
+  <!-- 3 Red Arrows converging on Shared Resource -->
+  <line x1="149" y1="236" x2="264" y2="300" stroke="#EF4444" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <line x1="332" y1="236" x2="332" y2="298" stroke="#EF4444" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <line x1="515" y1="236" x2="400" y2="300" stroke="#EF4444" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <!-- Concurrent Execution Box -->
+  <rect x="74" y="304" width="516" height="72" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.6"/>
+  <text x="332" y="331" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#B91C1C">All 3 Replicas Execute Critical Section Simultaneously</text>
+  <text x="332" y="355" text-anchor="middle" class="sans" font-size="12" fill="#991B1B">Billing DB • Payment API • Inventory Stock • Cache Rebuild</text>
+
+  <!-- Consequences Box -->
+  <rect x="74" y="400" width="516" height="132" rx="10" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2"/>
+  <text x="94" y="426" class="sans" font-size="13.5" font-weight="700" fill="#9A3412">Failure Modes Without Coordination:</text>
+  <text x="94" y="451" class="sans" font-size="12" fill="#7C2D12">✕  Duplicate API mutations (double card charges, duplicate emails)</text>
+  <text x="94" y="474" class="sans" font-size="12" fill="#7C2D12">✕  Corrupted state and oversold inventory / seat reservations</text>
+  <text x="94" y="497" class="sans" font-size="12" fill="#7C2D12">✕  Redundant cron reports and wasted cloud compute / API quota</text>
+  <text x="94" y="520" class="sans" font-size="12" fill="#7C2D12">✕  Simultaneous cache-miss rebuilds triggering DB stampedes</text>
+
+  <!-- ==================== RIGHT CARD: WITH REDIS LOCK ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="655" y="114" width="585" height="444" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-clip)">
+    <rect x="655" y="114" width="585" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="683" y="152" class="sans" font-size="18" font-weight="700" fill="#0F172A">With Redis Distributed Lock</text>
+  <rect x="1028" y="133" width="186" height="26" rx="13" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="1121" y="150" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#047857">Mutual Exclusion • Safe</text>
+
+  <!-- 3 Replicas -->
+  <rect x="689" y="182" width="150" height="54" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.6"/>
+  <text x="764" y="206" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#047857">Replica 1 (Winner)</text>
+  <text x="764" y="224" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#065F46">Gets OK ✓</text>
+
+  <rect x="872" y="182" width="150" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="947" y="206" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#475569">Replica 2</text>
+  <text x="947" y="224" text-anchor="middle" class="mono" font-size="11" fill="#64748B">Gets nil → Skip/Retry</text>
+
+  <rect x="1055" y="182" width="150" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="1130" y="206" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#475569">Replica 3</text>
+  <text x="1130" y="224" text-anchor="middle" class="mono" font-size="11" fill="#64748B">Gets nil → Skip/Retry</text>
+
+  <!-- Arrows to Redis Arbitrator -->
+  <line x1="764" y1="236" x2="865" y2="294" stroke="#10B981" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <line x1="947" y1="236" x2="947" y2="292" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow-slate)"/>
+  <line x1="1130" y1="236" x2="1030" y2="294" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow-slate)"/>
+
+  <!-- Redis Lock Store Box -->
+  <rect x="720" y="298" width="455" height="72" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+  <text x="947.5" y="324" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#1E40AF">Redis Lock Arbitrator (Single-Threaded Atomic Gate)</text>
+  <text x="947.5" y="349" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#1D4ED8">SET lock:task uuid_1 NX EX 10  →  Only 1st wins</text>
+
+  <!-- Single Green Arrow to Shared Resource -->
+  <line x1="947.5" y1="370" x2="947.5" y2="410" stroke="#10B981" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <rect x="962" y="378" width="174" height="22" rx="11" fill="#ECFDF5"/>
+  <text x="1049" y="393" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#047857">Only Replica 1 proceeds</text>
+
+  <!-- Shared Resource Box -->
+  <rect x="720" y="414" width="455" height="62" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="947.5" y="440" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#065F46">Shared Resource (DB / Payment API / Cache)</text>
+  <text x="947.5" y="461" text-anchor="middle" class="sans" font-size="12" fill="#047857">Executed cleanly once → Atomic Lua release unlocks next worker</text>
+
+  <!-- Bottom Guarantee Pill -->
+  <rect x="689" y="496" width="516" height="36" rx="18" fill="#DCFCE7" stroke="#10B981" stroke-width="1.2"/>
+  <text x="947" y="519" text-anchor="middle" class="sans" font-size="13" font-weight="600" fill="#065F46">✓  One active owner across all nodes — zero duplicate work or races</text>
+</svg>

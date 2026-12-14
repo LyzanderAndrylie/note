@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="main-clip">
+      <rect x="40" y="114" width="1200" height="274" rx="12"/>
+    </clipPath>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="420" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">Cache Warming: Decoupling User Reads From Database Refreshes</text>
+  <rect x="358" y="64" width="564" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Scheduled Workers Pre-Populate Hot Keys Before TTL Ever Reaches Zero</text>
+
+  <!-- Main Card -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="1200" height="274" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#main-clip)">
+    <rect x="40" y="114" width="1200" height="5" fill="#10B981"/>
+  </g>
+
+  <!-- Top Lane: User Read Path -->
+  <rect x="68" y="138" width="1144" height="104" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text x="90" y="162" class="sans" font-size="13" font-weight="700" fill="#047857">USER HOT PATH — Zero Cache Misses, Never Touches Primary DB</text>
+
+  <rect x="90" y="176" width="230" height="50" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5"/>
+  <text x="205" y="198" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#0F172A">Client Traffic (10K+ RPS)</text>
+  <text x="205" y="216" text-anchor="middle" class="mono" font-size="11" fill="#047857">GET /products/top-50</text>
+
+  <line x1="320" y1="201" x2="466" y2="201" stroke="#10B981" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <text x="393" y="192" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#047857">Always Warm Hit</text>
+
+  <rect x="470" y="176" width="280" height="50" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>
+  <text x="610" y="198" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#15803D">Redis Cache (Always Warm)</text>
+  <text x="610" y="216" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#166534">Sub-millisecond response (&lt;1 ms)</text>
+
+  <line x1="750" y1="201" x2="896" y2="201" stroke="#10B981" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <text x="823" y="192" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#047857">200 OK (&lt;1 ms)</text>
+
+  <rect x="900" y="176" width="286" height="50" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.3"/>
+  <text x="1043" y="198" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#065F46">Zero DB Read Fan-Out</text>
+  <text x="1043" y="216" text-anchor="middle" class="sans" font-size="11.5" fill="#047857">Latency stays flat even during traffic peaks</text>
+
+  <!-- Bottom Lane: Background Refresh Loop -->
+  <rect x="68" y="260" width="1144" height="108" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="90" y="284" class="sans" font-size="13" font-weight="700" fill="#1E40AF">BACKGROUND WARMING LOOP — Proactive Refresh Every N Minutes (Before TTL Expires)</text>
+
+  <rect x="90" y="298" width="250" height="52" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="215" y="320" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">Background Scheduler</text>
+  <text x="215" y="338" text-anchor="middle" class="mono" font-size="11" fill="#3B82F6">Cron / Celery / Temporal</text>
+
+  <line x1="340" y1="324" x2="466" y2="324" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <text x="403" y="315" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#1D4ED8">1. Single Query</text>
+
+  <rect x="470" y="298" width="280" height="52" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="610" y="320" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">Primary Database</text>
+  <text x="610" y="338" text-anchor="middle" class="mono" font-size="11" fill="#475569">Predictable, steady 1-query load</text>
+
+  <line x1="750" y1="324" x2="896" y2="324" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <text x="823" y="315" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#1D4ED8">2. SET key EX ttl</text>
+
+  <rect x="900" y="298" width="286" height="52" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="1043" y="320" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">Pre-Populate Redis Key</text>
+  <text x="1043" y="338" text-anchor="middle" class="sans" font-size="11.5" fill="#1D4ED8">Overwrites hot key before old TTL expires</text>
+
+  <!-- Vertical connector showing Redis refresh feeding top lane -->
+  <path d="M 1043 298 L 1043 260 L 610 260 L 610 230" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrow-blue)"/>
+</svg>

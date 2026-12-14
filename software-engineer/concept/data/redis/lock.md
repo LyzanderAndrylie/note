@@ -1,50 +1,58 @@
 # Distributed Locks with Redis
 
-A **distributed lock** is a synchronization mechanism that works across multiple servers, worker processes, or microservice instances to ensure that **only one process can access a shared resource or execute a critical section at any given time**.
+| Metadata      | Value                      |
+| ------------- | -------------------------- |
+| Author        | Lyzander Marciano Andrylie |
+| Creation Date | Sep 24, 2026               |
+| Last Updated  | Dec 14, 2026               |
 
-In a single-process application, threads coordinate using local synchronization primitives (such as mutexes, semaphores, or synchronized blocks). In a distributed architecture with multiple nodes communicating over a network, local locks are ineffective. A centralized or distributed consensus store—most commonly **Redis**—is required to arbitrate access.
+## References
+
+- [Redis Official Documentation: Distributed Locks with Redis](https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/): Atomic `SET ... NX PX` acquisition, safe Lua release, and the Redlock algorithm
+- [Redis Official Documentation: `SET` Command](https://redis.io/docs/latest/commands/set/): Atomic `NX`, `EX`, and `PX` options
+- [Martin Kleppmann: How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html): GC pauses, fencing tokens, and Redlock safety analysis
+- [thundering_herd.md](./thundering_herd.md): Using Redis distributed locks (mutex / singleflight) to prevent cache stampedes
+- [lock.md](../postgres/lock.md): Database-level optimistic and pessimistic locking in PostgreSQL
+- [outbox.md](../../distributed-systems/outbox.md): Coordinating state updates and external side effects across distributed services
+
+## Description
+
+A **distributed lock** synchronizes multiple servers, worker processes, or microservice instances so only one node accesses a shared resource or critical section at a time. Because local in-process locks (mutexes, semaphores) only work within a single process, distributed systems rely on an external lock store—commonly **Redis**—to arbitrate access across nodes.
+
+## Concepts
+
+### 1. Why Distributed Locks Are Needed Across Replicas
+
+Stateless replicas behind load balancers, cron workers, or queue consumers can race to run the same task simultaneously—causing duplicate work, corrupted records, double charges, duplicate emails, and wasted cloud/API costs.
+
+- **Scheduled Background Jobs (Cron)**: Ensure only one replica runs a scheduled job (e.g., midnight billing report).
+- **Duplicate External Mutations**: Prevent duplicate third-party API calls (e.g., charging a credit card twice during network retries).
+- **Inventory & Reservations**: Protect finite stock (concert seats, flight tickets, flash-sale inventory) against overselling.
+- **Cache Stampede (Thundering Herd) Protection**: Allow only one worker to rebuild an expired hot cache key while peers wait (see [thundering_herd.md](./thundering_herd.md)).
+
+![redis_lock_coordination.svg](./attachments/redis_lock_coordination.svg)
 
 ---
 
-## 1. Why Do We Need Distributed Locks?
+### 2. Atomic Lock Acquisition (`SET ... NX EX`)
 
-In modern cloud environments, applications run multiple stateless replicas behind load balancers, cron workers, or queue consumers. Without distributed coordination, concurrent instances can race to execute the exact same operation.
+Redis works well as a lock store due to sub-millisecond in-memory latency, single-threaded command execution, and atomic conditional writes.
 
-```mermaid
-flowchart TD
-    subgraph Instances ["Application Nodes"]
-        S1["Server 1"]
-        S2["Server 2"]
-        S3["Server 3"]
-    end
-
-    subgraph Problem ["Without Distributed Lock ❌"]
-        direction TB
-        Task["Process Same Task Simultaneously<br/>(e.g., Send Monthly Invoices, Generate Reports, Deduct Balance)"]
-        Dup["Consequences:<br/>• Duplicate work & resource waste<br/>• Inconsistent / corrupted database records<br/>• Double charging or duplicate emails sent<br/>• Unnecessary cloud compute & API costs"]
-    end
-
-    S1 -.-> Task
-    S2 -.-> Task
-    S3 -.-> Task
-    Task --> Dup
-
-    style Problem fill:#fff1f0,stroke:#cf1322,stroke-width:2px
-    style Dup fill:#fff,stroke:#ffa39e,stroke-dasharray: 4 4
+```text
+SET lock:resource_name <unique_id> NX EX <ttl_seconds>
 ```
 
-### Common Scenarios Requiring Distributed Locks
+| Parameter              | Purpose                                                                      | Why It Matters                                                                         |
+| :--------------------- | :--------------------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| `key`                  | Resource identifier (e.g., `lock:report:2026-09`)                            | Scopes mutual exclusion to a specific entity or task.                                  |
+| `<unique_id>`          | Cryptographically random token (e.g., UUID or `node_id:thread_id:timestamp`) | Identifies the lock owner so a node cannot delete another node's lock.                 |
+| `NX`                   | **Set if Not eXists**                                                        | Writes the key only if absent; returns `nil` when another node already holds the lock. |
+| `EX <sec>` / `PX <ms>` | **Expiration Time (TTL)**                                                    | Automatically purges the lock if the owner crashes, preventing permanent deadlocks.    |
 
-1. **Scheduled Background Jobs (Cron Tasks)**: Multiple worker instances scheduled to run a daily billing report at midnight must guarantee only one instance executes the job.
-2. **Preventing Duplicate External Mutations**: Preventing duplicate API calls to third-party payment gateways (e.g., charging a customer's credit card twice during network retries).
-3. **Inventory & Reservation Systems**: Reserving concert seats, flight tickets, or flash-sale stock where simultaneous purchases could cause overselling.
-4. **Cache Stampede (Thundering Herd) Protection**: When a popular cache entry expires, thousands of incoming requests race to query the primary database. A distributed lock allows only one worker to regenerate the cache while others await the result.
+> [!IMPORTANT]
+> Always acquire locks with a single atomic `SET ... NX EX` (or `PX`) command. Legacy `SETNX` followed by a separate `EXPIRE` can deadlock permanently if the client crashes between the two commands.
 
----
-
-## 2. How It Works (Using Redis as Lock Store)
-
-Redis is an ideal lock provider due to its in-memory speed, single-threaded command execution model, and native atomic primitives.
+#### Interaction
 
 ```mermaid
 sequenceDiagram
@@ -54,123 +62,45 @@ sequenceDiagram
     participant R as Redis (Lock Store)
     participant Res as Shared Resource (DB / API)
 
-    Note over A,B: Both servers want to process the same task
-
-    A->>R: SET lock:order:101 <unique_uuid_A> NX EX 10
+    Note over A,B: Both servers attempt to process the same task
+    A->>R: SET lock:order:101 uuid_A NX EX 10
     R-->>A: OK (Lock Granted)
 
-    B->>R: SET lock:order:101 <unique_uuid_B> NX EX 10
-    R-->>B: nil (Lock Denied / Fail or Retry)
+    B->>R: SET lock:order:101 uuid_B NX EX 10
+    R-->>B: nil (Lock Denied — Fail or Retry)
 
     critical Critical Section
         A->>Res: Perform work (Read, Process, Write)
     end
 
-    Note over A,R: Safe Release using Lua Script (Verify Owner)
-    A->>R: EVAL (if GET(key) == unique_uuid_A then DEL(key))
+    Note over A,R: Safe release via atomic Lua script (verify owner)
+    A->>R: EVAL (if GET(key) == uuid_A then DEL(key))
     R-->>A: 1 (Lock Released)
 
     Note over B,R: Server B retries and acquires the lock
-    B->>R: SET lock:order:101 <unique_uuid_B> NX EX 10
+    B->>R: SET lock:order:101 uuid_B NX EX 10
     R-->>B: OK (Lock Granted)
 ```
 
-### Core Redis Primitives
+---
 
-A reliable Redis lock relies on specific atomic command parameters:
+### 3. Lock Expiry (TTL): Liveness & Crash Recovery
 
-```redis
-SET lock:resource_name <unique_id> NX EX <ttl_in_seconds>
-```
+A distributed lock must guarantee **liveness**: if the lock holder crashes, hits OOM, or loses network connectivity, waiting nodes must eventually recover.
 
-| Parameter              | Purpose                                                                        | Why It Matters                                                                                                    |
-| :--------------------- | :----------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
-| `key`                  | The resource identifier (e.g., `lock:report:2026-09`)                          | Granularly scopes the lock to a specific entity or task.                                                          |
-| `<unique_id>`          | A cryptographically random value (e.g., UUID or `node_id:thread_id:timestamp`) | Identifies lock ownership to prevent one server from deleting another server's lock.                              |
-| `NX`                   | **Set if Not eXists**                                                          | Ensures the key is only written if it does not already exist. If the lock is held, Redis returns `nil` / `false`. |
-| `EX <sec>` / `PX <ms>` | **Expiration Time (TTL)**                                                      | Sets an automatic expiration to prevent deadlocks if the lock holder crashes.                                     |
+- **Without Expiry**: A crashed owner leaves the key in Redis forever, permanently hanging standby workers in an unrecoverable deadlock.
+- **With Expiry (TTL)**: The TTL acts as a fail-safe deadline (`t0` Server A acquires with `EX 10` → `t1` Server A crashes/OOM → `t2` Redis auto-expires key after 10s → `t3` Server B acquires cleanly).
 
-> [!IMPORTANT]
-> The `SET ... NX EX` command is **strictly atomic**. Earlier patterns that executed `SETNX` followed by a separate `EXPIRE` were prone to deadlocks if the server crashed in the microsecond between the two commands.
+![redis_lock_expiry_comparison.svg](./attachments/redis_lock_expiry_comparison.svg)
 
 ---
 
-## 3. Lock with Expiry: Safety & Deadlock Prevention
+### 4. Safe Lock Release: Atomic Check-and-Delete via Lua
 
-A critical design requirement of any distributed lock is **liveness**: if the process holding the lock crashes or is disconnected, other processes must not wait indefinitely.
+Releasing a lock with a naive `DEL lock:key` causes a split-brain race condition when a slow holder finishes after its TTL has already expired and another server has acquired the lock.
 
-```mermaid
-timeline
-    title Distributed Lock Lifecycle & Crash Recovery
-    t0 : Server A acquires lock : SET lock:task uuid_A NX EX 10
-    t1 : Server A crashes / OOM : Process dies while holding lock
-    t2 : Lock expires (after 10s) : Redis automatically removes key
-    t3 : Server B acquires lock : SET lock:task uuid_B NX EX 10 succeeds
-```
-
-### With Expiry vs. Without Expiry
-
-```mermaid
-flowchart LR
-    subgraph WithoutExpiry ["Without Expiry ❌"]
-        direction TB
-        Acq1["Server A acquires lock (No TTL)"] --> Crash1["Server A crashes mid-execution"]
-        Crash1 --> Stuck["Lock persists forever in Redis<br/>Server B & C wait indefinitely<br/>System hangs permanently!"]
-    end
-
-    subgraph WithExpiry ["With Expiry (Safe) ✔️"]
-        direction TB
-        Acq2["Server A acquires lock (EX 10)"] --> Crash2["Server A crashes mid-execution"]
-        Crash2 --> Expire["Redis TTL timer elapses (10s)<br/>Lock is automatically purged"]
-        Expire --> Recover["Server B acquires lock cleanly<br/>System continues normal operations!"]
-    end
-
-    style WithoutExpiry fill:#fff1f0,stroke:#cf1322,stroke-width:1px
-    style WithExpiry fill:#f6ffed,stroke:#52c41a,stroke-width:1px
-```
-
-- **Without Expiry**: If a server crashes, runs out of memory (OOM), or experiences a network partition while holding a lock, the key remains in Redis indefinitely. The system enters an unrecoverable deadlock.
-- **With Expiry**: The TTL acts as a fail-safe deadline. Even if the owner completely dies, the lock expires automatically, allowing standby workers to proceed.
-
----
-
-## 4. The Lock Release Dilemma: Why Atomic Lua is Mandatory
-
-Releasing a lock cannot be performed with a naive `DEL lock:key`. Doing so introduces a dangerous split-brain race condition.
-
-### The Race Condition with Naive `DEL`
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor A as Server A
-    actor B as Server B
-    participant R as Redis
-    participant Res as Shared Resource
-
-    A->>R: SET lock:key uuid_A NX EX 5 (5s TTL)
-    R-->>A: OK
-
-    Note over A: Long GC pause or slow DB query (Takes 7s!)
-    Note over R: 5 seconds elapse -> Lock EXPIRES automatically!
-
-    B->>R: SET lock:key uuid_B NX EX 5
-    R-->>B: OK (Server B acquires lock!)
-    B->>Res: Server B begins critical section
-
-    Note over A: Server A finishes after 7s and calls DEL lock:key
-    A->>R: DEL lock:key
-    Note over R: Server A just deleted SERVER B's lock! ❌
-
-    actor C as Server C
-    C->>R: SET lock:key uuid_C NX EX 5
-    R-->>C: OK (Server C enters while Server B is still running!)
-    Note over Res: Server B & C now execute CONCURRENTLY! 💥
-```
-
-### The Solution: Atomic Check-and-Delete via Lua
-
-To release the lock safely, the application must verify that the stored value matches its own unique identifier before issuing `DEL`. Because Redis executes Lua scripts as a single atomic transaction, no other command can intervene between the check and the deletion.
+- **Split-Brain Failure**: Server A acquires a 5s lock, stalls for 7s (GC pause or slow query), and the lock expires at 5s. Server B legitimately acquires the lock and starts working. Server A resumes and runs naive `DEL lock:key`, deleting **Server B's** lock—allowing Server C to enter concurrently with Server B.
+- **Atomic Lua Fix**: Verify `GET(key) == unique_id` and `DEL(key)` inside a single Lua script. Redis executes Lua atomically, so no command can interleave between the check and delete; if another node owns the key, the script returns `0` and leaves the foreign lock intact.
 
 ```lua
 -- Atomic Lock Release Script
@@ -184,146 +114,165 @@ else
 end
 ```
 
-If the lock expired and was acquired by another process, `GET` returns a different UUID, the script returns `0`, and the foreign lock remains intact.
+#### Interaction
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Server A
+    actor B as Server B
+    actor C as Server C
+    participant R as Redis
+    participant Res as Shared Resource
+
+    A->>R: SET lock:key uuid_A NX EX 5
+    R-->>A: OK
+
+    Note over A: Long GC pause or slow DB query (7s)
+    Note over R: 5s elapse — Lock expires automatically
+
+    B->>R: SET lock:key uuid_B NX EX 5
+    R-->>B: OK (Server B acquires lock)
+    B->>Res: Server B enters critical section
+
+    Note over A: Server A resumes after 7s and runs naive DEL
+    A->>R: DEL lock:key
+    Note over R: Server A deleted Server B's lock
+
+    C->>R: SET lock:key uuid_C NX EX 5
+    R-->>C: OK (Server C enters while Server B is still running)
+    Note over Res: Split-brain — Server B and Server C execute concurrently
+```
 
 ---
 
-## 5. Addressing the "Long Task" Problem: Watchdog / Lock Renewal
+### 5. Long-Running Tasks: Watchdog (Heartbeat) Renewal
 
-What happens if a legitimate task genuinely takes longer than the lock's expiration time?
+Fixed TTLs create a trade-off: an overly long TTL delays crash recovery, while a short TTL risks premature expiry during legitimate long-running work.
 
-1. **Setting an excessively long TTL** delays failure recovery if the node crashes.
-2. **Setting a short TTL** risks the lock expiring while the node is still actively processing.
+- **Watchdog Pattern** _(popularized by Java's **Redisson**)_: Acquire a short TTL (e.g., 10s) and run a background heartbeat timer that renews the TTL every `TTL / 3` (e.g., every 3s) while the worker is alive.
+- **Crash Safety**: If the worker process crashes, its watchdog thread dies with it, so the lock stops renewing and expires within one TTL window.
+- **Ownership-Checked Renewal**: Renewal must also be atomic via Lua (`GET == unique_id` before `PEXPIRE` in **milliseconds**); a raw `EXPIRE`/`PEXPIRE` without checking ownership could accidentally extend another server's lock after a pause.
 
-The standard production solution is a **Watchdog (Heartbeat / Lock Renewal)** pattern, popularized by libraries such as Java's **Redisson**.
+```lua
+-- Atomic Lock Renewal Script (Watchdog Heartbeat)
+-- KEYS[1]: lock key
+-- ARGV[1]: client's unique identifier (e.g., UUID)
+-- ARGV[2]: new TTL in milliseconds (e.g., 10000 for 10s)
+
+if redis.call("get", KEYS[1]) == ARGV[1] then
+    return redis.call("pexpire", KEYS[1], ARGV[2])
+else
+    return 0
+end
+```
+
+#### Interaction
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant Worker as Worker Thread
-    participant Watchdog as Background Watchdog Thread
+    participant Watchdog as Background Watchdog
     participant R as Redis
 
-    Worker->>R: SET lock:key uuid NX EX 10 (Initial 10s TTL)
-    Worker->>Watchdog: Start heartbeat (period = 3s)
-    Worker->>Worker: Executing critical section...
+    Worker->>R: SET lock:key uuid_A NX EX 10
+    Worker->>Watchdog: Start heartbeat (interval = TTL / 3 = 3s)
+    Worker->>Worker: Executing critical section
 
-    Note over Watchdog,R: Periodic Heartbeat (every TTL / 3)
-    Watchdog->>R: HEXPIRE / PEXPIRE lock:key 10 (Renew TTL)
-    R-->>Watchdog: Renewed to 10s
+    Note over Watchdog,R: Periodic ownership-checked renewal
+    Watchdog->>R: EVAL Lua (if GET == uuid_A then PEXPIRE 10000)
+    R-->>Watchdog: 1 (Renewed to 10s)
 
-    Watchdog->>R: PEXPIRE lock:key 10 (Renew TTL)
-    R-->>Watchdog: Renewed to 10s
+    Watchdog->>R: EVAL Lua (if GET == uuid_A then PEXPIRE 10000)
+    R-->>Watchdog: 1 (Renewed to 10s)
 
-    Worker->>Worker: Work finished!
+    Worker->>Worker: Work finished
     Worker->>Watchdog: Stop heartbeat
-    Worker->>R: Atomic Lua Release (Verify uuid & DEL)
-    R-->>Worker: Lock removed cleanly
+    Worker->>R: EVAL Lua (if GET == uuid_A then DEL)
+    R-->>Worker: 1 (Lock released cleanly)
 ```
-
-- While the worker is actively executing, a lightweight background timer renews the key's TTL at regular intervals (typically every $\frac{1}{3}$ of the TTL).
-- If the worker process abruptly crashes, the watchdog thread terminates with it. The TTL stops renewing and expires normally within the remaining seconds.
 
 ---
 
-## 6. Best Practices
+### 6. Fencing Tokens: Guarding Against Zombie Processes
 
-```mermaid
-mindmap
-  root((Distributed Lock<br/>Best Practices))
-    Safety
-      Always set an Expiry (EX/PX)
-      Unique value per requester (UUID)
-      Atomic release via Lua script
-    Performance
-      Keep critical section minimal
-      Avoid blocking I/O while holding lock
-      Release lock immediately in finally block
-    Resilience
-      Retry with exponential backoff & jitter
-      Set bounded max retries
-      Implement Watchdog for long tasks
-    Observability
-      Track acquisition latency
-      Monitor lock contention & failure rates
-      Alert on lock timeouts
+Even with TTLs, watchdogs, and atomic Lua release, a process can suffer a long **stop-the-world GC pause**, **VM live migration**, or **network partition** that outlasts its TTL. When it resumes, it still believes it holds the lock and can corrupt state written by the new lock holder.
+
+- **Monotonically Increasing Token**: Each lock acquisition receives a strictly increasing integer (the **fencing token**).
+- **Token on Every Write**: The lock holder attaches its fencing token to every write sent to the protected resource (database, storage, API).
+- **Resource-Side Enforcement**: The resource stores the highest token seen (`last_fencing_token`) and rejects any write with `token <= last_fencing_token`.
+
+```sql
+-- Resource-side fencing check in PostgreSQL
+UPDATE accounts
+SET balance = 500,
+    fencing_token = 34
+WHERE id = 1
+  AND fencing_token < 34;
+-- Output: 0 rows updated if Token 35 was already committed -> Reject stale zombie write
 ```
 
-1. **Always Set an Expiry (`EX` / `PX`)**: Never create a lock without a TTL. A missing expiration turns any node crash into a permanent deadlock.
-2. **Use Cryptographically Unique Values**: Generate a unique token (`UUID`, `nanoid`, or `machine_id:thread_id:timestamp`) for each lock acquisition attempt.
-3. **Atomic Verification on Release**: Never issue a raw `DEL`. Always use an atomic Lua script to confirm you are the owner before releasing.
-4. **Keep Critical Sections Short**: Minimize work performed under lock contention. Offload heavy computation, unnecessary network roundtrips, or unrelated queries outside the lock scope.
-5. **Handle Acquisition Failures Gracefully**:
-   - For idempotent tasks (e.g., cron jobs), skip execution if lock acquisition fails.
-   - For transactional requests, implement retries with **exponential backoff and randomized jitter** to prevent thundering herd spikes against Redis.
-6. **Use `finally` / Scoped Cleanup**: Always release locks inside a `finally` block (TypeScript/Java), `defer` (Go), or context manager (Python) to guarantee release even when exceptions occur.
-7. **Monitor Lock Telemetry**: Track metrics such as lock acquisition wait time, lock hold duration, and lock acquisition failure rates to identify architectural bottlenecks.
+> [!IMPORTANT]
+> **Resource Cooperation & Monotonicity Caveat**: Fencing tokens require the protected resource to validate tokens on every write (straightforward in databases, often unsupported by third-party APIs). Additionally, a standalone Redis `INCR` counter can regress across asynchronous master-replica failover; for strict crash-safe monotonic tokens, generate them from a consensus-backed store (ZooKeeper `zxid`/sequential znodes, etcd `revision`) or a transactional database sequence.
 
----
-
-## 7. Fencing Tokens: Guarding Against Zombie Processes
-
-Even with TTL-based expiry, watchdog renewal, and atomic Lua release, a subtle race condition remains. A process can experience a long **stop-the-world GC pause**, **VM live migration**, or **network partition** that causes it to lose awareness of time. When the process resumes, it believes it still holds the lock, but the TTL has already expired and another process has legitimately acquired it.
+#### Interaction
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor A as Server A (Zombie)
     actor B as Server B
-    participant R as Redis (Lock Store)
+    participant R as Lock Manager
     participant Res as Shared Resource (DB)
 
-    A->>R: SET lock:key uuid_A NX EX 10 (Token: 34)
-    R-->>A: OK (Lock Granted, Fencing Token = 34)
-    A->>A: Long GC Pause / Network Partition (15+ seconds)
+    A->>R: Acquire lock
+    R-->>A: OK (TTL = 10s, Fencing Token = 34)
+    A->>A: Long GC pause / network partition (15s)
 
-    Note over R: Lock expires after 10s (TTL elapsed)
+    Note over R: Lock expires after 10s
 
-    B->>R: SET lock:key uuid_B NX EX 10 (Token: 35)
-    R-->>B: OK (Lock Granted, Fencing Token = 35)
-    B->>Res: WRITE (Token: 35) → Accepted ✅
-    Note over Res: Last seen token = 35
+    B->>R: Acquire lock
+    R-->>B: OK (TTL = 10s, Fencing Token = 35)
+    B->>Res: WRITE (Token = 35)
+    Res-->>B: Accepted (last_seen_token = 35)
 
-    Note over A: GC pause ends. Server A resumes, believes it holds the lock.
-    A->>Res: WRITE (Token: 34) → REJECTED ❌ (34 < 35)
-    Note over Res: Stale token detected! Write denied.
+    Note over A: Pause ends — Server A resumes thinking it still holds the lock
+    A->>Res: WRITE (Token = 34)
+    Res-->>A: Rejected (34 <= 35 — stale zombie token)
 ```
 
-### How Fencing Tokens Work
-
-1. **Monotonically Increasing Token**: Each time a lock is successfully acquired, the lock manager issues a **strictly increasing integer** (the fencing token). This can be implemented using a Redis `INCR` counter alongside the lock.
-2. **Token Accompanies Every Write**: The lock holder includes its fencing token with every write operation sent to the protected resource (database, file system, external API).
-3. **Resource-Side Enforcement**: The protected resource tracks the highest token it has seen. It **rejects any write carrying a token lower than the current maximum**, guaranteeing that a zombie process with an expired lock cannot corrupt data written by the legitimate current lock holder.
-
-> [!IMPORTANT]
-> Fencing tokens require **cooperation from the protected resource**. The resource must be capable of inspecting and comparing tokens on each write. This is straightforward in databases (store `last_fencing_token` and check with `WHERE fencing_token > last_seen`), but may be infeasible with third-party APIs that do not support custom headers or conditional writes.
-
 ---
 
-## 8. Architectural Comparison: Redis vs. Other Lock Providers
+### 7. Redis vs. Redlock vs. Consensus Stores (ZooKeeper / etcd / Consul)
 
-| Characteristic           | Single Redis Instance / Sentinel                                                                            | Redlock Algorithm (Multi-Master)                             | Apache ZooKeeper / etcd / Consul                                                                                        |
-| :----------------------- | :---------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
-| **Primary Mechanism**    | `SET key uuid NX EX` + Lua `DEL`                                                                            | Multi-instance quorum voting ($N/2 + 1$)                     | Ephemeral Nodes / Distributed Leases + Raft/ZAB consensus                                                               |
-| **Throughput & Latency** | Sub-millisecond, extremely high throughput                                                                  | High throughput, multiple network roundtrips                 | Moderate throughput, higher write latency due to strict quorum consensus                                                |
-| **Consistency Level**    | Eventual consistency (Asynchronous replication)                                                             | Fault-tolerant across independent Redis masters              | **Strong Linearizability** (CP system in CAP theorem)                                                                   |
-| **Failover Behavior**    | Asynchronous master failover can lose un-replicated locks                                                   | Tolerates minority node outages without lock loss            | Leader election guarantees lock state persistence                                                                       |
-| **Recommended Use Case** | **95% of standard applications**: Background jobs, deduplication, cache stampede prevention, rate limiting. | High-reliability scenarios within Redis-only infrastructure. | **High-stakes financial transactions** where split-brain or double-locking is unacceptable under any network partition. |
+Choose the lock backend based on whether the lock is for **efficiency** (avoiding duplicate work) or **strict correctness** (preventing data corruption under partitions/failovers).
+
+| Characteristic           | Single Redis Instance / Sentinel                                       | Redlock Algorithm (Multi-Master)                                       | Apache ZooKeeper / etcd / Consul                                                         |
+| :----------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| **Primary Mechanism**    | `SET key uuid NX EX` + Lua `DEL`                                       | Quorum voting ($N/2 + 1$) across independent Redis masters             | Ephemeral nodes / leases + Raft or ZAB consensus                                         |
+| **Throughput & Latency** | Sub-millisecond, very high throughput                                  | High throughput, multiple network roundtrips                           | Moderate throughput, higher write latency (quorum consensus)                             |
+| **Consistency Level**    | Eventual consistency (async replication)                               | Tolerates minority master outages, but relies on wall-clock TTL timing | **Strong Linearizability** (CP system)                                                   |
+| **Failover Behavior**    | Async failover can drop unreplicated locks                             | Survives minority master loss; still lacks consensus fencing tokens    | Leader election preserves lock state and monotonic revisions                             |
+| **Recommended Use Case** | **~95% of apps**: cron dedup, cache stampede protection, rate limiting | High-availability locks in Redis-only infrastructure                   | **High-stakes financial / correctness-critical locks** where split-brain is unacceptable |
 
 > [!NOTE]
-> **Single Redis vs. Redlock**:
-> In a standard Redis Master-Replica setup, replication is **asynchronous**. If Master acquires a lock and crashes before replicating the key to Replica, the promoted Replica does not have the lock, permitting a second node to acquire it.
-> For the vast majority of web engineering tasks (deduplicating emails, reports, rate limits), single-instance Redis is sufficient and performant. For missions requiring zero-tolerance against double execution, either use **etcd/ZooKeeper** or implement **Fencing Tokens**.
+> **Single Redis Replication Risk**: Standard Redis master-replica replication is **asynchronous**. If the master grants a lock and crashes before replicating the key, the promoted replica has no record of the lock and grants it to a second client. For efficiency locks, single Redis is usually ideal; for zero-tolerance correctness, use **etcd/ZooKeeper** and/or **fencing tokens**.
 
 ---
 
-## 9. Key Takeaways
+### 8. Production Best Practices
 
-> [!IMPORTANT]
->
-> - **Distributed Locks Coordinate Across Nodes**: They ensure only one instance at a time executes a critical task across a distributed cluster.
-> - **Atomic Acquisition**: Always acquire locks using `SET lock:key <unique_id> NX EX <ttl>` in a single atomic command.
-> - **Always Use Expiry (TTL)**: Expiration prevents infinite deadlocks when an instance holding the lock crashes or disconnects.
-> - **Always Release with Identity Check**: Never use plain `DEL`. Use an atomic Lua script to ensure instances only release locks they legitimately own.
-> - **Keep Locks Short**: Keep the critical section lean, and employ a watchdog renewal pattern if task execution times vary.
-> - **Use Fencing Tokens for Critical Resources**: When the protected resource supports it, issue monotonically increasing tokens to guard against zombie processes that resume after lock expiry.
+- **Safety**:
+  - Always set an expiry (`EX` / `PX`); never create a lock without a TTL.
+  - Use a cryptographically unique owner value (`UUID`, `nanoid`, or `node_id:thread_id:timestamp`) per acquisition attempt.
+  - Always verify ownership atomically via Lua on both release (`DEL`) and watchdog renewal (`PEXPIRE`).
+- **Performance & Cleanup**:
+  - Keep critical sections minimal—move heavy computation, unrelated queries, and external network I/O outside the lock whenever possible.
+  - Release locks in scoped cleanup blocks (`finally` in Java/TypeScript, `defer` in Go, `with` in Python) so exceptions never leak locks until TTL expiry.
+- **Resilience**:
+  - Skip execution on lock failure for idempotent periodic tasks (e.g., cron jobs).
+  - For contention retries, use **exponential backoff with randomized jitter** and a bounded max retry count to avoid retry storms against Redis.
+  - Use a watchdog renewal loop for variable-duration tasks, and fencing tokens when protecting critical state against zombie writes.
+- **Observability**:
+  - Track lock acquisition latency/wait time, hold duration, contention and failure rates, and alert on lock timeouts.

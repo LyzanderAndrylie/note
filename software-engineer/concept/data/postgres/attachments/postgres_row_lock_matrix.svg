@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 590" width="1280" height="590">
+  <defs>
+    <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <clipPath id="left-clip">
+      <rect x="40" y="114" width="760" height="444" rx="12"/>
+    </clipPath>
+    <clipPath id="right-clip">
+      <rect x="820" y="114" width="420" height="444" rx="12"/>
+    </clipPath>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="590" fill="#F6F8FA"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" class="sans" font-size="27" font-weight="700" fill="#0F172A">PostgreSQL Row-Level Lock Conflict Matrix</text>
+  <rect x="338" y="64" width="604" height="30" rx="15" fill="#E8EEF5" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="640" y="84" text-anchor="middle" class="sans" font-size="13.5" font-weight="500" fill="#334155">Official Table 13.3 Compatibility — Plain SELECT Is Never Blocked by Row Locks</text>
+
+  <!-- ==================== LEFT CARD: 4x4 CONFLICT MATRIX ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="40" y="114" width="760" height="444" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#left-clip)">
+    <rect x="40" y="114" width="760" height="5" fill="#2563EB"/>
+  </g>
+
+  <text x="68" y="150" class="sans" font-size="17.5" font-weight="700" fill="#0F172A">Row-Level Lock Compatibility (Requested vs. Held)</text>
+  <text x="68" y="170" class="sans" font-size="12" fill="#64748B">Columns = Lock currently held by Tx A  •  Rows = Lock requested by Tx B</text>
+
+  <!-- Column Headers -->
+  <rect x="260" y="190" width="122" height="44" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="321" y="210" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F172A">FOR KEY</text>
+  <text x="321" y="225" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F172A">SHARE</text>
+
+  <rect x="390" y="190" width="122" height="44" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="451" y="210" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F172A">FOR</text>
+  <text x="451" y="225" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F172A">SHARE</text>
+
+  <rect x="520" y="190" width="122" height="44" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="581" y="210" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F172A">FOR NO KEY</text>
+  <text x="581" y="225" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F172A">UPDATE</text>
+
+  <rect x="650" y="190" width="122" height="44" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="711" y="210" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F172A">FOR</text>
+  <text x="711" y="225" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F172A">UPDATE</text>
+
+  <!-- Row 1: FOR KEY SHARE -->
+  <rect x="68" y="244" width="182" height="54" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="82" y="268" class="mono" font-size="12" font-weight="700" fill="#0F172A">FOR KEY SHARE</text>
+  <text x="82" y="286" class="sans" font-size="11" fill="#64748B">Weakest (FK checks)</text>
+
+  <rect x="260" y="244" width="122" height="54" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="321" y="276" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#15803D">✓ Allowed</text>
+
+  <rect x="390" y="244" width="122" height="54" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="451" y="276" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#15803D">✓ Allowed</text>
+
+  <rect x="520" y="244" width="122" height="54" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="581" y="269" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#15803D">✓ Allowed</text>
+  <text x="581" y="286" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#166534">FK + Non-Key OK</text>
+
+  <rect x="650" y="244" width="122" height="54" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="711" y="276" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#B91C1C">✕ Blocks</text>
+
+  <!-- Row 2: FOR SHARE -->
+  <rect x="68" y="306" width="182" height="54" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="82" y="330" class="mono" font-size="12" font-weight="700" fill="#0F172A">FOR SHARE</text>
+  <text x="82" y="348" class="sans" font-size="11" fill="#64748B">Shared read lock</text>
+
+  <rect x="260" y="306" width="122" height="54" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="321" y="338" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#15803D">✓ Allowed</text>
+
+  <rect x="390" y="306" width="122" height="54" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="451" y="338" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#15803D">✓ Allowed</text>
+
+  <rect x="520" y="306" width="122" height="54" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="581" y="338" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#B91C1C">✕ Blocks</text>
+
+  <rect x="650" y="306" width="122" height="54" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="711" y="338" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#B91C1C">✕ Blocks</text>
+
+  <!-- Row 3: FOR NO KEY UPDATE -->
+  <rect x="68" y="368" width="182" height="54" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="82" y="392" class="mono" font-size="12" font-weight="700" fill="#0F172A">FOR NO KEY UPDATE</text>
+  <text x="82" y="410" class="sans" font-size="11" fill="#64748B">Standard UPDATE</text>
+
+  <rect x="260" y="368" width="122" height="54" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="321" y="393" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#15803D">✓ Allowed</text>
+  <text x="321" y="410" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#166534">FK + Non-Key OK</text>
+
+  <rect x="390" y="368" width="122" height="54" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="451" y="400" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#B91C1C">✕ Blocks</text>
+
+  <rect x="520" y="368" width="122" height="54" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="581" y="400" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#B91C1C">✕ Blocks</text>
+
+  <rect x="650" y="368" width="122" height="54" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="711" y="400" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#B91C1C">✕ Blocks</text>
+
+  <!-- Row 4: FOR UPDATE -->
+  <rect x="68" y="430" width="182" height="54" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="82" y="454" class="mono" font-size="12" font-weight="700" fill="#0F172A">FOR UPDATE</text>
+  <text x="82" y="472" class="sans" font-size="11" fill="#64748B">Strongest (Exclusive)</text>
+
+  <rect x="260" y="430" width="122" height="54" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="321" y="462" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#B91C1C">✕ Blocks</text>
+
+  <rect x="390" y="430" width="122" height="54" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="451" y="462" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#B91C1C">✕ Blocks</text>
+
+  <rect x="520" y="430" width="122" height="54" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="581" y="462" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#B91C1C">✕ Blocks</text>
+
+  <rect x="650" y="430" width="122" height="54" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="711" y="462" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#B91C1C">✕ Blocks</text>
+
+  <!-- Bottom Matrix Takeaway -->
+  <rect x="68" y="502" width="704" height="36" rx="18" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="420" y="525" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#1E40AF">Plain SELECT uses MVCC snapshots and never conflicts with any row-level lock mode.</text>
+
+  <!-- ==================== RIGHT CARD: SQL COMMAND MAPPING ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="820" y="114" width="420" height="444" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#right-clip)">
+    <rect x="820" y="114" width="420" height="5" fill="#10B981"/>
+  </g>
+
+  <text x="846" y="150" class="sans" font-size="17.5" font-weight="700" fill="#0F172A">Implicit Lock Acquisition</text>
+  <text x="846" y="170" class="sans" font-size="12" fill="#64748B">Which SQL operations take each lock automatically</text>
+
+  <!-- Mapping 1 -->
+  <rect x="846" y="192" width="368" height="72" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2"/>
+  <text x="862" y="215" class="mono" font-size="12.5" font-weight="700" fill="#B91C1C">FOR UPDATE</text>
+  <text x="862" y="235" class="sans" font-size="12" fill="#7F1D1D">• DELETE or UPDATE modifying key columns</text>
+  <text x="862" y="253" class="sans" font-size="12" fill="#7F1D1D">• Explicit SELECT ... FOR UPDATE</text>
+
+  <!-- Mapping 2 -->
+  <rect x="846" y="276" width="368" height="72" rx="8" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.2"/>
+  <text x="862" y="299" class="mono" font-size="12.5" font-weight="700" fill="#B45309">FOR NO KEY UPDATE</text>
+  <text x="862" y="319" class="sans" font-size="12" fill="#78350F">• UPDATE on non-key columns (e.g., balance)</text>
+  <text x="862" y="337" class="sans" font-size="12" fill="#78350F">• Avoids blocking parent FK checks</text>
+
+  <!-- Mapping 3 -->
+  <rect x="846" y="360" width="368" height="72" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="862" y="383" class="mono" font-size="12.5" font-weight="700" fill="#1D4ED8">FOR SHARE</text>
+  <text x="862" y="403" class="sans" font-size="12" fill="#1E3A8A">• Explicit SELECT ... FOR SHARE</text>
+  <text x="862" y="421" class="sans" font-size="12" fill="#1E3A8A">• Multiple readers lock row against writers</text>
+
+  <!-- Mapping 4 -->
+  <rect x="846" y="444" width="368" height="94" rx="8" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text x="862" y="467" class="mono" font-size="12.5" font-weight="700" fill="#047857">FOR KEY SHARE</text>
+  <text x="862" y="487" class="sans" font-size="12" fill="#065F46">• Acquired automatically on parent row</text>
+  <text x="862" y="505" class="sans" font-size="12" fill="#065F46">  when inserting/updating child FK rows</text>
+  <text x="862" y="525" class="sans" font-size="11.5" font-weight="600" fill="#047857">✓ Lets non-key parent UPDATEs proceed!</text>
+</svg>
