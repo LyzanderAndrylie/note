@@ -258,10 +258,10 @@ sequenceDiagram
     T2->>DB: SELECT type, balance FROM accounts
     DB-->>T2: checking = 0, savings = 0 (withdrawing 11 USD triggers 1 USD fee: 0 - 11 - 1 = -12)
     T2->>DB: UPDATE accounts SET balance = -12 WHERE type = 'checking'
-    Note over T2: Locks 'checking' row only; has NOT committed yet
+    Note over T2: Locks 'checking' row only — has NOT committed yet
     T1->>DB: UPDATE accounts SET balance = balance + 20 WHERE type = 'savings'
     T1->>DB: COMMIT
-    Note over DB: 'savings' = 20 committed (disjoint row, no block); T2 still in-flight
+    Note over DB: 'savings' = 20 committed (disjoint row, no block) — T2 still in-flight
     T3->>DB: SELECT type, balance FROM accounts
     DB-->>T3: checking = 0, savings = 20 (sees T1, misses T2)
     T3->>DB: COMMIT
@@ -385,7 +385,7 @@ sequenceDiagram
     T2->>SSI: COMMIT
     Note over SSI: Dangerous structure committed: T1 -> T2 -> T1 (Write Skew)
     SSI-->>T2: ERROR 40001: could not serialize access due to read/write dependencies
-    Note over T2: T2 aborts! Bob stays on call; invariant preserved.
+    Note over T2: T2 aborts! Bob stays on call — invariant preserved.
 ```
 
 #### e. Read Uncommitted
