@@ -320,7 +320,10 @@ ERROR: could not serialize access due to concurrent update (SQLSTATE 40001)
 - **PostgreSQL vs. MySQL (InnoDB) Repeatable Read**:
   - **MySQL InnoDB**: Plain `SELECT` uses a snapshot ("consistent read"), while `UPDATE`/`DELETE`/`SELECT ... FOR UPDATE` use the latest committed row on disk ("current read"), which can silently overwrite concurrent updates unless locked upfront.
   - **PostgreSQL**: Strictly forbids modifying a tuple newer than the transaction's snapshot, aborting the follower with `40001` and eliminating lost updates.
-- **Limits**: Does **not** prevent **Write Skew**; unique index checks on `INSERT` still validate against the latest committed state (raising `23505` on conflict). Applications must retry on `SQLSTATE 40001`.
+- **Limits**:
+  - **Write Skew & Read-Only Anomalies**: First-Committer-Wins only catches conflicts on the **same row**. Updates to **different rows** can still break cross-row rules (see sections 4a.5–4a.6). Use `SERIALIZABLE` or explicit locks (`SELECT ... FOR UPDATE`; see [lock.md](./lock.md)) to prevent them.
+  - **Unique Index Checks (`SQLSTATE 23505`)**: `UNIQUE` and `PRIMARY KEY` constraints always check the latest committed data, not the frozen snapshot. An `INSERT` can fail with `23505` (duplicate key) even if a `SELECT` in the same transaction cannot see the row that another transaction just committed. (`ON CONFLICT DO NOTHING` skips it; `ON CONFLICT DO UPDATE` fails with `40001`.)
+  - **Application Retries Required (`SQLSTATE 40001`)**: Unlike Read Committed, PostgreSQL does not auto-retry conflicting updates. On `40001`, the app must `ROLLBACK` and re-run the whole transaction from `BEGIN`.
 
 ##### Interaction
 
