@@ -108,56 +108,73 @@
   <text x="1124" y="150" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#047857">Cycle-Free • Safe Queue</text>
 
   <!-- Shared SQL Rule Pill -->
-  <rect x="683" y="176" width="529" height="36" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
-  <text x="947.5" y="199" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#0F172A">SELECT * FROM accounts WHERE id IN (1, 2) ORDER BY id FOR UPDATE;</text>
+  <rect x="683" y="168" width="529" height="32" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="947.5" y="188" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#0F172A">SELECT * FROM accounts WHERE id IN (1, 2) ORDER BY id FOR UPDATE;</text>
 
   <!-- Phase 1: T1 Acquires Row 1 then Row 2 -->
-  <rect x="683" y="232" width="529" height="106" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
-  <text x="703" y="256" class="sans" font-size="13" font-weight="700" fill="#047857">Phase 1: Transaction 1 Locks in Ascending Order</text>
+  <rect x="683" y="210" width="529" height="84" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
+  <text x="703" y="230" class="sans" font-size="12.5" font-weight="700" fill="#047857">Phase 1: Transaction 1 Locks in Ascending Order &amp; Commits</text>
 
-  <rect x="703" y="272" width="110" height="48" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
-  <text x="758" y="301" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">T1</text>
+  <rect x="703" y="240" width="110" height="44" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="758" y="267" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1E40AF">T1</text>
 
-  <line x1="813" y1="296" x2="848" y2="296" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <line x1="813" y1="262" x2="848" y2="262" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
 
-  <rect x="852" y="272" width="116" height="48" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
-  <text x="910" y="293" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#0F172A">Row A (id=1)</text>
-  <text x="910" y="310" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#047857">Lock #1 ✓</text>
+  <rect x="852" y="240" width="116" height="44" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
+  <text x="910" y="259" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#0F172A">Row A (id=1)</text>
+  <text x="910" y="275" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#047857">Lock #1 ✓</text>
 
-  <line x1="968" y1="296" x2="1003" y2="296" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <line x1="968" y1="262" x2="1003" y2="262" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
 
-  <rect x="1007" y="272" width="116" height="48" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
-  <text x="1065" y="293" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#0F172A">Row B (id=2)</text>
-  <text x="1065" y="310" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#047857">Lock #2 ✓</text>
+  <rect x="1007" y="240" width="116" height="44" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
+  <text x="1065" y="259" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#0F172A">Row B (id=2)</text>
+  <text x="1065" y="275" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#047857">Lock #2 ✓</text>
 
-  <line x1="1123" y1="296" x2="1146" y2="296" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <line x1="1123" y1="262" x2="1144" y2="262" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
 
-  <rect x="1146" y="276" width="54" height="40" rx="8" fill="#10B981"/>
-  <text x="1173" y="300" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#FFFFFF">COMMIT</text>
+  <rect x="1146" y="243" width="54" height="38" rx="8" fill="#10B981"/>
+  <text x="1173" y="266" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#FFFFFF">COMMIT</text>
 
-  <!-- Phase 2: T2 Queues on Row 1, then proceeds cleanly -->
-  <rect x="683" y="356" width="529" height="114" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
-  <text x="703" y="380" class="sans" font-size="13" font-weight="700" fill="#B45309">Phase 2: Transaction 2 Requests Row 1 First (Queues, Never Cycles)</text>
+  <!-- Phase 2a: While T1 Holds Locks, T2 Blocks on Row A (Never Touches Row B) -->
+  <rect x="683" y="304" width="529" height="84" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="703" y="324" class="sans" font-size="12.5" font-weight="700" fill="#B45309">Phase 2a: While T1 Holds Locks — T2 Blocks on Row A (0 Locks Held)</text>
 
-  <rect x="703" y="396" width="110" height="48" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.4"/>
-  <text x="758" y="425" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#5B21B6">T2</text>
+  <rect x="703" y="334" width="110" height="44" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.4"/>
+  <text x="758" y="361" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#5B21B6">T2</text>
 
-  <line x1="813" y1="420" x2="848" y2="420" stroke="#D97706" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-amber)"/>
+  <line x1="813" y1="356" x2="848" y2="356" stroke="#D97706" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-amber)"/>
 
-  <rect x="852" y="396" width="116" height="48" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
-  <text x="910" y="417" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#0F172A">Row A (id=1)</text>
-  <text x="910" y="434" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#B45309">Waits → Lock #1</text>
+  <rect x="852" y="334" width="136" height="44" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+  <text x="920" y="353" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#0F172A">Row A (id=1)</text>
+  <text x="920" y="369" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#B45309">Blocked on T1</text>
 
-  <line x1="968" y1="420" x2="1003" y2="420" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <rect x="1018" y="334" width="182" height="44" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <text x="1109" y="353" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#64748B">Row B (id=2)</text>
+  <text x="1109" y="369" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#94A3B8">Not requested yet</text>
 
-  <rect x="1007" y="396" width="116" height="48" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
-  <text x="1065" y="417" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#0F172A">Row B (id=2)</text>
-  <text x="1065" y="434" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#047857">Lock #2 ✓</text>
+  <!-- Phase 2b: After T1 Commits, T2 Unblocks and Locks Row A then Row B -->
+  <rect x="683" y="398" width="529" height="84" rx="10" fill="#F0FDF4" stroke="#10B981" stroke-width="1.3"/>
+  <text x="703" y="418" class="sans" font-size="12.5" font-weight="700" fill="#047857">Phase 2b: After T1 COMMITs — T2 Unblocks &amp; Locks Row A → Row B</text>
 
-  <line x1="1123" y1="420" x2="1146" y2="420" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <rect x="703" y="428" width="110" height="44" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.4"/>
+  <text x="758" y="455" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#5B21B6">T2</text>
 
-  <rect x="1146" y="400" width="54" height="40" rx="8" fill="#10B981"/>
-  <text x="1173" y="424" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#FFFFFF">COMMIT</text>
+  <line x1="813" y1="450" x2="848" y2="450" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <rect x="852" y="428" width="116" height="44" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
+  <text x="910" y="447" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#0F172A">Row A (id=1)</text>
+  <text x="910" y="463" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#047857">Lock #1 ✓</text>
+
+  <line x1="968" y1="450" x2="1003" y2="450" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <rect x="1007" y="428" width="116" height="44" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
+  <text x="1065" y="447" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#0F172A">Row B (id=2)</text>
+  <text x="1065" y="463" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#047857">Lock #2 ✓</text>
+
+  <line x1="1123" y1="450" x2="1144" y2="450" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <rect x="1146" y="431" width="54" height="38" rx="8" fill="#10B981"/>
+  <text x="1173" y="454" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#FFFFFF">COMMIT</text>
 
   <!-- Bottom Success Summary Pill -->
   <rect x="683" y="492" width="529" height="72" rx="10" fill="#DCFCE7" stroke="#10B981" stroke-width="1.2"/>

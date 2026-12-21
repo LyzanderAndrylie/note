@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Sep 24, 2026               |
-| Last Updated  | Dec 14, 2026               |
+| Last Updated  | Dec 21, 2026               |
 
 ## References
 
@@ -249,6 +249,20 @@ DETAIL: Process 12345 waits for ExclusiveLock on tuple...
 > [!IMPORTANT]
 > **Deadlock Prevention Rule**: Acquire locks in a **consistent, deterministic order** across all transactions (e.g., sort target IDs ascending before locking: `SELECT * FROM accounts WHERE id IN (1, 2) ORDER BY id FOR UPDATE`).
 
+- **Sequential Locking (`LockRows`)**: PostgreSQL acquires row locks **one by one**, not all at once atomically. In the query plan, the `LockRows` executor node sits above `Sort` (or `Index Scan`) and pulls tuples one at a time in `ORDER BY id` order:
+
+```text
+LockRows
+  -> Index Scan / Sort (ORDER BY id)
+       -> Filter: id IN (1, 2)
+```
+
+1. Fetches row `id = 1` and acquires its row lock (blocking if another transaction holds it).
+2. Fetches row `id = 2` and acquires its row lock (while still holding the lock on `id = 1`).
+3. Holds both locks until `COMMIT` or `ROLLBACK`.
+
+- **Immutable Sort Key**: Always `ORDER BY` an immutable column (such as primary key `id`). Because `Sort` runs before `LockRows`, sorting by a mutable column (e.g., `balance`) can still race if another transaction updates it before `LockRows` reaches that row.
+
 ![postgres_deadlock_and_ordering.svg](./attachments/postgres_deadlock_and_ordering.svg)
 
 ---
@@ -290,16 +304,14 @@ Match the locking strategy to write contention, transaction duration, and worklo
 
 ```mermaid
 flowchart TD
-    Start["Choose Concurrency Strategy"] --> Contention{"Contention Level?"}
+    Start["Choose Concurrency Strategy"] --> IO{"Spans user think time or external I/O?"}
 
-    Contention -->|"Low (Rare conflicts)"| ThinkTime{"Long Transaction / User Think Time?"}
-    ThinkTime -->|"Yes (Web form / Wizard)"| Opt["Use Optimistic Locking<br/>(version / updated_at column)"]
-    ThinkTime -->|"No (Fast backend call)"| Opt
-
-    Contention -->|"High (Frequent concurrent updates)"| Human{"Holds lock during network / user I/O?"}
-    Human -->|"Yes"| OptErr["Use Optimistic Locking<br/>(Never hold pessimistic locks across network I/O)"]
-    Human -->|"No"| Queue{"Job Queue / Worker Pattern?"}
+    IO -->|"Yes"| Opt["Optimistic Locking<br/>(version / updated_at column)"]
+    IO -->|"No (Short DB transaction)"| Queue{"Job queue / worker pool?"}
 
     Queue -->|"Yes"| SkipLocked["Pessimistic: FOR UPDATE SKIP LOCKED"]
-    Queue -->|"No"| Pess["Pessimistic: SELECT ... FOR UPDATE<br/>(Ensure deterministic lock order)"]
+    Queue -->|"No"| Contention{"High write contention on same row?"}
+
+    Contention -->|"No (Low)"| Opt
+    Contention -->|"Yes (High)"| Pess["Pessimistic: SELECT ... FOR UPDATE<br/>(ORDER BY id + lock_timeout / NOWAIT)"]
 ```
