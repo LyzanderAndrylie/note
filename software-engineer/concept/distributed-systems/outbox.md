@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Sep 24, 2026               |
-| Last Updated  | Dec 14, 2026               |
+| Last Updated  | Dec 25, 2026               |
 
 ## References
 
@@ -114,6 +114,7 @@ CREATE TABLE outbox_events (
     payload JSONB NOT NULL,                        -- Domain event payload in JSON
     headers JSONB DEFAULT '{}'::jsonb,             -- Tracing context (traceparent, correlation_id)
     status VARCHAR(20) NOT NULL DEFAULT 'PENDING', -- 'PENDING', 'PROCESSING', 'PUBLISHED', 'FAILED'
+    locked_until TIMESTAMPTZ,                      -- Lease expiry while status = 'PROCESSING'
     retry_count INT NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     published_at TIMESTAMPTZ,
@@ -125,14 +126,21 @@ CREATE INDEX idx_outbox_pending_events
 ON outbox_events (created_at ASC)
 WHERE status = 'PENDING';
 
+-- Partial index lets the lease reaper locate expired PROCESSING rows cheaply
+CREATE INDEX idx_outbox_processing_leases
+ON outbox_events (locked_until ASC)
+WHERE status = 'PROCESSING';
+
 -- Aggregate lookup index for debugging and auditing
 CREATE INDEX idx_outbox_aggregate
 ON outbox_events (aggregate_type, aggregate_id);
 ```
 
+- **`aggregate_type`**: Identifies the domain entity producing the event (e.g., `Order`, `Payment`) so a shared outbox table can route rows to the target topic (e.g., via Debezium's Outbox Event Router SMT) and disambiguate `aggregate_id` across entity types for indexing, auditing, and replay.
 - **`aggregate_id`**: Used as the Kafka message/partition key so all events for the same aggregate land in the same partition, guaranteeing **strict per-aggregate ordering** (see [kafka.md](./kafka.md)).
 - **`headers`**: Carries distributed tracing metadata (`traceparent`, OpenTelemetry spans, `correlation_id`) across asynchronous broker boundaries.
-- **Partial Index (`WHERE status = 'PENDING'`)**: Keeps the polling index compact and avoids sequential scans as published rows accumulate.
+- **`locked_until`**: Stores the lease deadline when a polling worker claims a row as `PROCESSING`, enabling a lease reaper to recover rows orphaned by crashed workers.
+- **Partial Indexes (`WHERE status = 'PENDING'` / `'PROCESSING'`)**: Keep both pending-event polling and expired-lease reaping compact, avoiding sequential scans as published history accumulates.
 
 ---
 
@@ -175,7 +183,83 @@ COMMIT;
 ```
 
 > [!TIP]
-> Because holding a database transaction open across external broker network I/O holds row locks and a pool connection (see [connection_pool.md](../data/postgres/connection_pool.md)), keep poll batches bounded with strict broker publish timeouts—or transition rows to `status = 'PROCESSING'` with a lease reaper before publishing outside the transaction.
+> Holding a database transaction open across external broker network I/O pins row locks and a pool connection for the full network timeout (see [connection_pool.md](../data/postgres/connection_pool.md)). Either keep inline poll batches small with strict broker timeouts, or use the **two-phase claim + lease reaper** pattern below to publish outside the transaction.
+
+**Two-Phase Claim + Lease Reaper (Publish Outside the Transaction)**:
+
+- **Tx 1 (Claim + Lease)**: Atomically select a `PENDING` batch via `FOR UPDATE SKIP LOCKED`, set `status = 'PROCESSING'` and `locked_until = NOW() + INTERVAL '30 seconds'`, and commit immediately—releasing row locks and the DB connection before any broker I/O.
+- **Publish (No Active Transaction)**: Send the claimed batch to the message broker over the network.
+- **Tx 2 (Finalize)**: Update acknowledged rows to `status = 'PUBLISHED'`, `published_at = NOW()`, and `locked_until = NULL`.
+- **Lease Reaper (Crash Recovery)**: Because Tx 1 already committed, a crashed worker leaves its claimed rows stuck in `PROCESSING`. A periodic reaper job (or an `OR` predicate folded into the claim query) resets rows where `locked_until < NOW()` back to `PENDING` so another worker can retry them.
+- **Duplicate Trade-off**: If a live but slow worker (e.g., GC pause or broker stall) exceeds the lease, another worker may reclaim and republish the same row—safe because downstream consumers are idempotent.
+
+```sql
+-- Tx 1: Claim batch with a 30s lease and commit immediately (frees DB connection & row locks)
+WITH claimed AS (
+    SELECT id
+    FROM outbox_events
+    WHERE status = 'PENDING'
+    ORDER BY created_at ASC
+    LIMIT 100
+    FOR UPDATE SKIP LOCKED
+)
+UPDATE outbox_events o
+SET status = 'PROCESSING',
+    locked_until = NOW() + INTERVAL '30 seconds'
+FROM claimed
+WHERE o.id = claimed.id
+RETURNING o.id, o.aggregate_type, o.aggregate_id, o.event_type, o.payload, o.headers;
+
+-- Publish the returned batch to the message broker here (outside any DB transaction)
+
+-- Tx 2: Mark published after broker ACK
+UPDATE outbox_events
+SET status = 'PUBLISHED',
+    published_at = NOW(),
+    locked_until = NULL
+WHERE id IN ('evt_1', 'evt_2');
+
+-- Lease Reaper (periodic job): Reset orphaned PROCESSING rows whose lease expired
+UPDATE outbox_events
+SET status = 'PENDING',
+    locked_until = NULL
+WHERE status = 'PROCESSING'
+  AND locked_until < NOW();
+```
+
+##### Interaction
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant W1 as Worker 1
+    participant DB as PostgreSQL
+    participant Broker as Message Broker
+    participant Reaper as Lease Reaper
+    participant W2 as Worker 2
+
+    Note over W1,DB: Happy Path — Publish Outside DB Transaction
+    W1->>DB: Tx 1 — Claim PENDING batch (SKIP LOCKED), set PROCESSING + locked_until, COMMIT
+    DB-->>W1: Claimed rows (evt_1, evt_2) — DB conn & locks released
+    W1->>Broker: Publish evt_1, evt_2 (no active DB transaction)
+    Broker-->>W1: ACK
+    W1->>DB: Tx 2 — UPDATE status = PUBLISHED, published_at = NOW(), locked_until = NULL
+
+    Note over W1,W2: Crash Recovery — Lease Expiry & Reaper Reclaim
+    W1->>DB: Tx 1 — Claim evt_3, set PROCESSING, locked_until = T + 30s, COMMIT
+    DB-->>W1: Claimed row (evt_3)
+    Note over W1: Worker 1 crashes before Tx 2 (evt_3 stuck in PROCESSING)
+
+    Note over Reaper,DB: After T + 30s (Lease Expired)
+    Reaper->>DB: UPDATE SET status = PENDING, locked_until = NULL WHERE status = PROCESSING AND locked_until < NOW()
+    DB-->>Reaper: Reclaimed evt_3 (back to PENDING)
+
+    W2->>DB: Tx 1 — Claim evt_3 (SKIP LOCKED), set PROCESSING + new lease, COMMIT
+    DB-->>W2: Claimed row (evt_3)
+    W2->>Broker: Publish evt_3 (consumer deduplicates if W1 published before crash)
+    Broker-->>W2: ACK
+    W2->>DB: Tx 2 — UPDATE status = PUBLISHED, published_at = NOW(), locked_until = NULL
+```
 
 #### b. Change Data Capture (CDC) & Transaction Log Tailing
 
@@ -193,13 +277,27 @@ The Transactional Outbox Pattern guarantees **At-Least-Once Delivery**, not dist
 Consumers must therefore implement the **Idempotent Consumer Pattern**:
 
 - **Global Deduplication Key**: Use `outbox_events.id` (UUID) as the message's unique idempotency key.
-- **Atomic Deduplication Table**: Inside the consumer's own local database transaction (alongside its business update), insert into `processed_messages`; if **0 rows** are inserted, skip business execution safely and acknowledge the message:
+- **Atomic Deduplication Table (`PRIMARY KEY` / Unique Index)**: Define `message_id` as a `PRIMARY KEY` (or `UNIQUE` index) on `processed_messages` and perform the insert inside the same local transaction as the consumer's business update.
+  - **Concurrent Duplicate Protection**: If two consumer instances process the same event concurrently, the unique index forces the second transaction to wait for the first to resolve—if Tx 1 commits, Tx 2 hits the conflict (`0 rows affected` with `ON CONFLICT DO NOTHING`, or a unique-violation error without it) and skips business execution; if Tx 1 rolls back, Tx 2 acquires the key and processes the event.
+  - **Multi-Handler Databases**: If multiple independent consumers share one database, key uniqueness on `(consumer_name, message_id)` instead of `message_id` alone.
 
 ```sql
+-- PRIMARY KEY creates the backing unique index required for ON CONFLICT and concurrent exclusion
+CREATE TABLE processed_messages (
+    message_id UUID PRIMARY KEY,
+    processed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+BEGIN;
+
 INSERT INTO processed_messages (message_id, processed_at)
 VALUES (:messageId, NOW())
 ON CONFLICT (message_id) DO NOTHING;
--- Output: 0 rows affected => duplicate delivery, skip business logic safely
+-- Output: 0 rows affected => duplicate (or concurrent Tx 1 committed first), skip business logic and ACK
+
+-- Execute idempotent business state mutation here only if 1 row was inserted
+
+COMMIT;
 ```
 
 #### Interaction

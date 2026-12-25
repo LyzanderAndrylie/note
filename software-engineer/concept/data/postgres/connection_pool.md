@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Sep 12, 2026               |
-| Last Updated  | Dec 14, 2026               |
+| Last Updated  | Dec 25, 2026               |
 
 ## References
 
@@ -13,7 +13,6 @@
 - [HikariCP Wiki: About Pool Sizing](https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing): Connection sizing formula, context-switching mechanics, and queuing outside the database
 - [lock.md](./lock.md): Row-level lock waits and how long-held transactions cause connection pool starvation
 - [mvcc.md](./mvcc.md): `ProcArrayLock`, MVCC snapshots, and why high active connection counts trigger contention
-- [introduction.md](../bigquery/introduction.md): Serverless stateless REST/gRPC query execution contrasted with stateful PostgreSQL sockets
 - [backpressure.md](../../distributed-systems/backpressure.md): Bounded queues and load shedding to prevent retry storms from exhausting database connection pools
 - [outbox.md](../../distributed-systems/outbox.md): Polling publisher connection pool pressure and keeping transactions short across broker I/O
 
@@ -127,14 +126,20 @@ Application-side pools alone cannot stop the microservice explosion; deploying a
 
 #### b. PostgreSQL Pool Sizing Rule of Thumb
 
-Popularized by PostgreSQL benchmarks and HikariCP research, the optimal number of active PostgreSQL backend connections is far smaller than most teams expect:
+Popularized by PostgreSQL benchmarks and HikariCP research, the optimal number of **total active backend connections hitting the PostgreSQL DB server** (calculated from the **DB server's** CPUs and storage, not client pods or poolers) is far smaller than most teams expect:
 
 $$\text{Connections} = (\text{CPU Cores} \times 2) + \text{Effective Spindle Count}$$
 
-- **$\text{CPU Cores} \times 2$**: Saturates physical cores with hardware hyper-threading (covering L3 cache misses and memory pipeline stalls). Exceeding this multiplier causes context-switching overhead instead of productive work.
+- **$\text{CPU Cores} \times 2$**: Runs ~2 backends per **DB CPU core** so when one query pauses for memory, disk, or network I/O, another can use the core immediately—maximizing throughput without context-switching overhead.
 - **$\text{Effective Spindle Count}$**: Accounts for disk seek I/O waits on mechanical HDDs. On modern **SSDs / NVMe / cloud block storage (e.g., AWS EBS)**, seek time is zero and internal parallelism is high—treat as a small constant (**1–4**) or near **0** when the working set fits in `shared_buffers` / OS page cache.
-- **Core Intuition**: Queuing requests _outside_ PostgreSQL (in PgBouncer or an app pool) and feeding a small saturated set of backends delivers much higher throughput and lower latency than letting hundreds of queries fight over locks and CPU inside PostgreSQL.
-- **Concrete Example**: A dedicated **16-core SSD server** hits peak throughput with roughly **32–50 active PostgreSQL worker processes** fronted by a pooler.
+- **Core Intuition**: Queuing requests _outside_ PostgreSQL (in PgBouncer or an app pool) and feeding a small, fully utilized set of backends delivers much higher throughput and lower latency than letting hundreds of queries fight over locks and CPU inside PostgreSQL.
+- **Applying the Budget Across Layers (Worked Example: 16-Core SSD DB)**:
+  - **Step 1 — Formula Baseline**: `(16 DB cores × 2) + 4 (SSD effective spindles) = 36` active backends → use **40** as the working app budget (benchmark in the **36–50** range depending on I/O wait ratio).
+  - **Step 2 — DB `max_connections`**: `40 (app budget) + ~20 (migrations, monitoring, cron, replication) + superuser reserve → set max_connections = 100`.
+  - **Step 3 — Pooler Backend Cap**: Divide the **40** backend budget across PgBouncer instances (e.g., `2 PgBouncer instances × default_pool_size 20 = 40` real Postgres backends; note `default_pool_size` is per `(database, user)` pair on each instance). Keep `max_client_conn` high **per instance** (e.g., `5,000` each, bounded by `ulimit -n`—the OS open file-descriptor limit, since each TCP socket consumes 1 FD) so a surviving instance can absorb all client sockets if one restarts.
+  - **Step 4 — Client Pods**:
+    - _Direct to DB (no pooler)_: Divide by **max autoscaled pods** (e.g., `40 / 10 pods = 4 conns/pod`; at `20` pods only `2 conns/pod`).
+    - _Behind PgBouncer (transaction pooling)_: Pod pools only hold lightweight TCP sockets to PgBouncer (not Postgres processes), so size each pod for its own concurrent DB requests while keeping `max_pods × pod_pool_size < max_client_conn` (e.g., `100 pods × 20 conns/pod = 2,000` cheap sockets, lent one of the **40** real Postgres backends only for the duration of each transaction).
 
 ---
 
@@ -155,15 +160,3 @@ $$\text{Connections} = (\text{CPU Cores} \times 2) + \text{Effective Spindle Cou
 > - **Pooling reuses warm connections**: Keeps pre-established sockets open to cut latency and eliminate `fork()` churn.
 > - **Right pool size = peak throughput**: Oversized pools degrade performance; small, CPU-aligned pools maximize efficiency.
 > - **Always return borrowed connections**: Any unreturned connection causes leaks that quickly starve the entire pool.
-
----
-
-### 6. Architectural Contrast: PostgreSQL vs. BigQuery
-
-Unlike PostgreSQL's stateful process model, **BigQuery has no connection management** (see [introduction.md](../bigquery/introduction.md)):
-
-| Dimension              | PostgreSQL                                                     | BigQuery                                                                                       |
-| :--------------------- | :------------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
-| **Transport Model**    | Persistent stateful TCP sockets (`fork()` backend per conn)    | Stateless HTTP/REST or gRPC requests (`POST /queries` / `jobs.insert`)                         |
-| **Pooling Middleware** | Required at scale (HikariCP / pgxpool + PgBouncer / RDS Proxy) | None required—no connection pools or sockets to manage                                         |
-| **Client Concurrency** | Tightly coupled to OS process, RAM, and lock limits            | Decoupled—5,000+ pods query simultaneously, governed by cloud compute slots and project quotas |

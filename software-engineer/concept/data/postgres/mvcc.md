@@ -4,7 +4,7 @@
 | ------------- | -------------------------- |
 | Author        | Lyzander Marciano Andrylie |
 | Creation Date | Sep 12, 2026               |
-| Last Updated  | Dec 14, 2026               |
+| Last Updated  | Dec 25, 2026               |
 
 ## References
 
@@ -392,6 +392,60 @@ sequenceDiagram
 
 - **Not Implemented**: Executing `SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED` is syntactically accepted per ANSI SQL but silently mapped to **`READ COMMITTED`**.
 - **Architectural Reason**: Tuple visibility strictly checks `t_xmin` against `pg_xact` commit status; uncommitted versions from other transactions are physically invisible to readers, making dirty reads impossible.
+
+#### f. Concurrent Unique Index `INSERT`s (Dirty Snapshots & `transactionid` Waits)
+
+Although normal MVCC snapshots hide uncommitted rows from `SELECT`, **`PRIMARY KEY` and `UNIQUE` index checks deliberately use a dirty snapshot (`SnapshotDirty`)** so concurrent `INSERT`s can detect each other's uncommitted keys across all isolation levels:
+
+- **Single Duplicate Key (`evt_1`) — `transactionid` Blocking**:
+  - Every write transaction holds an `ExclusiveLock` on its own `transactionid` until `COMMIT` or `ROLLBACK`.
+  - When `T1` inserts `evt_1` (uncommitted) and `T2` concurrently inserts `evt_1`, `T2`'s B-Tree uniqueness check sees `T1`'s index entry pointing to an in-progress `t_xmin`. Instead of failing immediately (since `T1` could still roll back), **`T2` blocks** waiting for a `ShareLock` on `T1`'s `transactionid`.
+  - **If `T1` commits**:
+    - Plain `INSERT`: `T2` fails with `SQLSTATE 23505` (`duplicate key value violates unique constraint`); `T2`'s already-written heap tuple becomes a dead tuple for `VACUUM`.
+    - `INSERT ... ON CONFLICT DO NOTHING`: PostgreSQL uses **speculative insertion** (briefly synchronizing on `T1`'s speculative token if needed, then `T1`'s `transactionid`), cleanly aborts `T2`'s speculative tuple, and returns **`0 rows affected`** without aborting the transaction.
+    - `INSERT ... ON CONFLICT DO UPDATE`: Under `READ COMMITTED`, `T2` updates `T1`'s newly committed row (via EPQ); under `REPEATABLE READ` / `SERIALIZABLE`, `T2` aborts with `SQLSTATE 40001`.
+  - **If `T1` rolls back**: `T2` wakes up, completes its insert (**`1 row affected`**), and continues. (If `T3` was also waiting on `T1`, `T2` and `T3` race for the key—one wins and the other blocks on the new winner's `transactionid`.)
+- **Same Two Rows (`evt_1`, `evt_2`) — Multi-Row Deadlock Risk**:
+  - PostgreSQL inserts rows **one by one in statement / `VALUES` order**, even within a single multi-row `INSERT INTO ... VALUES (...), (...)`.
+  - **Same Order** (`T1` and `T2` both insert `evt_1` then `evt_2`): `T2` blocks on `evt_1` until `T1` commits, then fails on `evt_1` (`23505`) or skips both (`0 rows affected` with `ON CONFLICT DO NOTHING`)—no deadlock.
+  - **Opposite Order** (`T1` inserts `evt_1` then `evt_2`; `T2` inserts `evt_2` then `evt_1`): `T1` blocks on `T2`'s `transactionid` for `evt_2` while `T2` blocks on `T1`'s `transactionid` for `evt_1`—triggering **`SQLSTATE 40P01` (`deadlock detected`)** after `deadlock_timeout` (default **1 s**), **even with `ON CONFLICT DO NOTHING`**.
+  - **Prevention**: Sort multi-row insert batches deterministically by the unique key before executing `INSERT` (same deterministic-ordering rule as [lock.md](./lock.md)).
+
+```sql
+-- Safe batch insert: deterministic key order prevents opposite-order deadlocks
+INSERT INTO processed_messages (message_id)
+VALUES ('evt_1'), ('evt_2')
+ON CONFLICT (message_id) DO NOTHING;
+```
+
+##### Interaction
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant T1 as Transaction 1
+    participant DB as PostgreSQL (Unique Index)
+    participant T2 as Transaction 2
+
+    Note over T1,T2: Case 1 — Same Key (evt_1): transactionid Wait
+    T1->>DB: INSERT (evt_1) — writes heap tuple (xmin = T1) and index entry
+    T2->>DB: INSERT (evt_1) ON CONFLICT DO NOTHING
+    Note over DB,T2: Dirty snapshot sees T1 uncommitted entry — T2 blocks on T1 transactionid
+    alt T1 Commits
+        T1->>DB: COMMIT
+        DB-->>T2: Unblocks — conflict confirmed (0 rows affected, or SQLSTATE 23505 for plain INSERT)
+    else T1 Rolls Back
+        T1->>DB: ROLLBACK
+        DB-->>T2: Unblocks — T2 acquires key (1 row affected)
+    end
+
+    Note over T1,T2: Case 2 — Same Two Keys in Opposite Order: Deadlock
+    T1->>DB: INSERT (evt_1) — uncommitted, holds T1 transactionid
+    T2->>DB: INSERT (evt_2) — uncommitted, holds T2 transactionid
+    T1->>DB: INSERT (evt_2) — blocks waiting on T2 transactionid
+    T2->>DB: INSERT (evt_1) — blocks waiting on T1 transactionid
+    DB-->>T2: ERROR 40P01: deadlock detected (aborts one tx after deadlock_timeout)
+```
 
 ---
 
